@@ -10,8 +10,11 @@ export function formatQie(raw: bigint, maxDecimals = 4): string {
   return trimDecimals(formatUnits(raw, 18), maxDecimals);
 }
 
-/** Health factors are 1e18-scaled on chain. */
+const MAX_UINT256 = 2n ** 256n - 1n;
+
+/** Health factors are 1e18-scaled on chain. The vault reports uint256 max for a borrower with no loan. */
 export function formatHealth(raw: bigint): string {
+  if (raw === MAX_UINT256) return "no loan";
   return trimDecimals(formatUnits(raw, 18), 2);
 }
 

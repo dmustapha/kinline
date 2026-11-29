@@ -7,6 +7,8 @@ describe("format", () => {
     expect(formatUsdc(50_000n)).toBe("0.05");
     expect(formatUsdc(4_012_966_865n)).toBe("4012.9668");
     expect(formatHealth(1_130_000_000_000_000_000n)).toBe("1.13");
+    // The live vault answers uint256 max for a borrower with no loan; it must never print as a 78-digit number.
+    expect(formatHealth(2n ** 256n - 1n)).toBe("no loan");
   });
   it("parses decimals strictly", () => {
     expect(parseUnitsSafe("0.05", 6)).toBe(50_000n);

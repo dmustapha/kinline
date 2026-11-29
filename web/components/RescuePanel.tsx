@@ -86,7 +86,7 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
         {needsGas ? <div className="mt-4"><Notice tone="warn" title="You need a few cents of QIE for gas"><DustButton /></Notice></div> : null}
         <div className="mt-4"><TxStatus state={tx} /></div>
         {tx.phase === "done" && tx.hash ? <p className="mt-2 text-sm"><a href={`/status-truth?tx=${tx.hash}`}>See what the chain and the wallet tool each say about this transaction</a></p> : null}
-        <Details summary="Technical details">Health {formatHealth(preview.hf)} on the lower of feed and pool. Trigger 1.25, target 1.5, cooldown one hour, tip 5 percent of the repaid amount. Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
+        <Details summary="Technical details">Health: {formatHealth(preview.hf)}, read on the lower of feed and pool. Trigger 1.25, target 1.5, cooldown one hour, tip 5 percent of the repaid amount. Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
       </Card>
       <Card>
         <p className="font-serif text-lg">Rescue ledger for this address</p>
