@@ -6,6 +6,48 @@
       "role": "DEPLOYER",
       "label": "TEAM deployer",
       "fundingTx": null
+    },
+    {
+      "address": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+      "role": "BORROWER-NEAR-LINE",
+      "label": "TEAM BORROWER-NEAR-LINE",
+      "fundingTx": null
+    },
+    {
+      "address": "0x0B2f4555166814c6480C58B15422cE65CB564852",
+      "role": "BORROWER-LIVE",
+      "label": "TEAM BORROWER-LIVE",
+      "fundingTx": null
+    },
+    {
+      "address": "0x981f7De16Bee1F6297fa36d751f62D455D599190",
+      "role": "RELATIVE-QUSDC",
+      "label": "TEAM RELATIVE-QUSDC",
+      "fundingTx": null
+    },
+    {
+      "address": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+      "role": "RELATIVE-QIE",
+      "label": "TEAM RELATIVE-QIE",
+      "fundingTx": null
+    },
+    {
+      "address": "0x6e0956A15994e964B558505820E433F3bda89363",
+      "role": "CALLER",
+      "label": "TEAM CALLER",
+      "fundingTx": null
+    },
+    {
+      "address": "0xA3f88EE4ea78024104299b05E06F584212514B13",
+      "role": "KEEPER",
+      "label": "TEAM KEEPER",
+      "fundingTx": null
+    },
+    {
+      "address": "0x38221eADf75924cb3Efc15fd5e7d8E575A27961d",
+      "role": "DUST-DRIP",
+      "label": "TEAM DUST-DRIP",
+      "fundingTx": null
     }
   ]
 }
