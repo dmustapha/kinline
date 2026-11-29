@@ -1,0 +1,32 @@
+Decomposition of claims.json (block 12263517) against team-wallets.json. Re-read 2026-11-29T19:1xZ.
+Method: Blockscout module=logs getLogs on qQUSDC 0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542, topics Borrow(address,uint256,uint256,uint256) and RepayBorrow(address,address,uint256,uint256,uint256), fromBlock 0 toBlock 12263517, classified by address against team-wallets.json.
+
+borrow events 77 repay events 50
+distinct borrowers 16
+  0x8cda928514d6f03a2f3b6d0c592bd45c92218300 1 EXTERNAL
+  0xd374d6734ef222d0eaef8f88f39487d2ebff00ad 1 EXTERNAL
+  0xf16f6a5cdccce051bf3dfc2a9d77656d91259f4e 3 EXTERNAL
+  0xda9991427ab452b20178cabef33aaf4ac3f2072b 1 EXTERNAL
+  0x3187eca49599e4be074a56acb9396aecb9d3ab1e 2 EXTERNAL
+  0x2d0aecc715e105bc223110387f73c35b04d3d2e6 49 EXTERNAL
+  0xfdbee32bcf68bb0ced033200373384a619c71967 1 EXTERNAL
+  0x67f69af62478bd718da1b9639ed387b95759dc83 1 EXTERNAL
+  0x27c4d3b5fde7b9a9f3a4a47336b5fc94ca4fbc8c 1 EXTERNAL
+  0x2d4478e60344bca6e4a8c0e6f5bde821d575f1f7 1 EXTERNAL
+  0xc3b48ad251ac430a3897ef593c7cf7dfc76e4662 4 EXTERNAL
+  0x2c0f8e27fef97186e65de40bdf7fe8046ba180f4 7 EXTERNAL
+  0x5ba62a1e5394b8b8a9dd7b4cd2f29a9cef43db3b 1 EXTERNAL
+  0x90afafe2348e6822e50950bae1671bbd10c9b6d5 2 EXTERNAL
+  0x85dc8944ed69055938b61a5b6478045dffca47df 1 BORROWER-NEAR-LINE
+  0x0b2f4555166814c6480c58b15422ce65cb564852 1 BORROWER-LIVE
+external 14 team 2
+THIRD-PARTY repay payer 0xc4bd90e6b3f7ba72579c708a5c2aa08b28ed034d DEPLOYER borrower 0x8cda928514d6f03a2f3b6d0c592bd45c92218300 EXT blk 12254917
+TEAMREPAY payer DEPLOYER borrower EXT blk 12254917 0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49
+THIRD-PARTY repay payer 0xedf560be4cd840f4cf1b31f980567e9ee9d67873 EXT borrower 0x85dc8944ed69055938b61a5b6478045dffca47df BORROWER-NEAR-LINE blk 12262350
+TEAMREPAY payer EXT borrower BORROWER-NEAR-LINE blk 12262350 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a
+TEAMREPAY payer BORROWER-LIVE borrower BORROWER-LIVE blk 12262374 0x87a8f75b949b5060437844335edf7b4c8344dd4ed8804d5e46b00464759e59f7
+TEAMREPAY payer BORROWER-NEAR-LINE borrower BORROWER-NEAR-LINE blk 12263451 0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a
+repays by external borrowers (not team payer, not team borrower): 46
+repays before block 12261151: 47
+distinct borrowers before 12261151: 14
+Note: payer 0xedf560be4cd840f4cf1b31f980567e9ee9d67873 shown as EXT above is the KinVault contract (ours), not a market participant.

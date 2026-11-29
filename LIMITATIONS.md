@@ -5,7 +5,7 @@
 - A web app on chain 1990: guided borrow with an advisory cap, pledge, rescue with a dry run before every press, public rescue pages, census with TEAM tiers and a one-curl recompute, proof page with recompute commands, status-truth panel, and a presenter guided demo.
 - A keeper that presses activate, rescue and release only, with a free-VM unit and a free scheduled-job fallback.
 - A capped gas drip (0.03 QIE per address, 0.30 QIE total) from a disclosed TEAM wallet.
-- Recomputed headline numbers in `evidence/claims.json`: 14 borrowers ever, 47 RepayBorrow events, 1 third-party repay (our own probe), 0 liquidations.
+- Recomputed headline numbers in `evidence/claims.json`: 16 borrowers ever, 50 RepayBorrow events, 2 third-party repays, 0 liquidations, as of block 12263517. Before our activity: 14 borrowers, 47 repay events, 1 third-party repay (our Phase 0 probe). The rise to 16 / 50 / 2 is our own TEAM-A and TEAM-B (borrowed, repaid) and the vault's rescue repay for TEAM-A, so it is not market growth and not users.
 
 ## Feature-gated (deliberately not built for this scope)
 - Yield-bearing pledge (qQUSDC redeemed at rescue). Reason: adds a redeem step and a cash-availability risk; a documented stretch.
