@@ -1,5 +1,15 @@
 [
   {
+    "ts": "2026-11-29T15:57:00Z",
+    "label": "deploy-gas",
+    "tx": "0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": null,
+    "qieOut": "0.002741216625",
+    "qusdcOut": "0",
+    "note": "Task 1.7 KinVault deploy, gas only (2,436,637 gas x 1.125 gwei); creates 0xedf560be4cd840f4cf1b31f980567e9ee9d67873"
+  },
+  {
     "ts": "2026-11-29T16:02:50Z",
     "label": "fund-TEAM_A",
     "tx": "0x13d8c4b9f4d6ec1428bec64f35d58d1711235a032dd872b9e50efcc79998fbe5",
