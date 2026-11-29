@@ -1,7 +1,7 @@
 // File: scripts/keeper/decide.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ALLOWED_ACTIONS, backoffSeconds, decide, isAllowedAction, isDue, type Snapshot } from "./decide";
+import { ALLOWED_ACTIONS, backoffSeconds, decide, isAllowedAction, isDue, parseWatchOnly, resolveMode, type Snapshot } from "./decide";
 
 const base: Snapshot = { amount: 500_000n, active: true, expiry: 2_000n, debt: 60_000n, allowed: true, nowSec: 1_000n };
 
@@ -46,4 +46,20 @@ test("a retry is due only after its scheduled time", () => {
   assert.equal(isDue(100, undefined), true);
   assert.equal(isDue(100, 160), false);
   assert.equal(isDue(160, 160), true);
+});
+
+test("the keeper is armed only by KEEPER_ARMED=1 and never with --dry-run", () => {
+  assert.deepEqual(resolveMode([], {}), { armed: false, dryRun: true });
+  assert.deepEqual(resolveMode([], { KEEPER_ARMED: "0" }), { armed: false, dryRun: true });
+  assert.deepEqual(resolveMode([], { KEEPER_ARMED: "true" }), { armed: false, dryRun: true });
+  assert.deepEqual(resolveMode(["--once"], { KEEPER_ARMED: "1" }), { armed: true, dryRun: false });
+  assert.deepEqual(resolveMode(["--dry-run"], { KEEPER_ARMED: "1" }), { armed: false, dryRun: true });
+});
+
+test("KEEPER_WATCH_ONLY parses a clean lowercase list and rejects junk", () => {
+  assert.equal(parseWatchOnly(undefined), null);
+  assert.equal(parseWatchOnly(" "), null);
+  const a = "0x00000000000000000000000000000000000000A1";
+  assert.deepEqual(parseWatchOnly(`${a}, ${a.toLowerCase()}`), [a.toLowerCase()]);
+  assert.throws(() => parseWatchOnly("0x123"));
 });
