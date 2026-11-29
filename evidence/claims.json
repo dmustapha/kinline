@@ -1,13 +1,13 @@
 {
   "schema": "kinline.claims.v1",
   "chainId": 1990,
-  "block": "12261203",
-  "blockTimestamp": "1795968009",
+  "block": "12263517",
+  "blockTimestamp": "1795976397",
   "claims": [
     {
       "id": "feed-age",
       "label": "QIE/USD feed age",
-      "value": "102769",
+      "value": "111157",
       "unit": "seconds",
       "source": "rpc",
       "recompute": "cast call 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17 \"latestRoundData()(uint80,int256,uint256,uint256,uint80)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -23,7 +23,7 @@
     {
       "id": "pool-price",
       "label": "WQIE/QUSDC pool spot price",
-      "value": "0.168280110448476868",
+      "value": "0.168272036431565243",
       "unit": "USD",
       "source": "rpc",
       "recompute": "cast call 0x73a3cCF7da7e473ed2e9994aE764f0E30f4e4DFe \"getReserves()(uint112,uint112,uint32)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -31,7 +31,7 @@
     {
       "id": "feed-pool-gap",
       "label": "feed to pool gap",
-      "value": "80",
+      "value": "81",
       "unit": "bps",
       "source": "rpc",
       "recompute": "derived from feed-price and pool-price"
@@ -39,7 +39,7 @@
     {
       "id": "qusdc-cash",
       "label": "qQUSDC cash",
-      "value": "4012.966865",
+      "value": "4012.966867",
       "unit": "QUSDC",
       "source": "rpc",
       "recompute": "cast call 0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542 \"getCash()(uint256)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -55,7 +55,7 @@
     {
       "id": "borrowers-ever",
       "label": "distinct qQUSDC borrowers ever",
-      "value": "14",
+      "value": "16",
       "unit": "addresses",
       "source": "blockscout",
       "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
@@ -79,7 +79,7 @@
     {
       "id": "repays-total",
       "label": "RepayBorrow events ever",
-      "value": "47",
+      "value": "50",
       "unit": "events",
       "source": "blockscout",
       "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
@@ -87,7 +87,7 @@
     {
       "id": "repays-third-party",
       "label": "RepayBorrow events where payer differs from borrower",
-      "value": "1",
+      "value": "2",
       "unit": "events",
       "source": "blockscout",
       "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
