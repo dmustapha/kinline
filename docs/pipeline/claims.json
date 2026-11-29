@@ -1,3 +1,93 @@
 {
-  "claims": []
+  "claims": [
+    {
+      "id": "vault-deployed",
+      "claim": "KinVault is deployed and source-verified on QIE mainnet (1990).",
+      "headline": true,
+      "tier": "T3",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4",
+      "evidence": "Deploy tx; contract 0xedf560be4cd840f4cf1b31f980567e9ee9d67873, Blockscout is_verified true.",
+      "regenerate": "cast receipt 0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 status --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "rescue-fired",
+      "claim": "A caller with no relationship to the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is one test rescue, not a user.",
+      "headline": true,
+      "tier": "T3",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a",
+      "evidence": "Receipt carries a KinVault Rescued event (repaid 45640, tip 2282, debtAfter 168276) and no QIELend Failure topic.",
+      "regenerate": "cast receipt 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a status --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "full-repay",
+      "claim": "The borrower repaid the loan in full after the rescue (TEAM wallet).",
+      "headline": true,
+      "tier": "T3",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a",
+      "evidence": "TEAM A repay transaction.",
+      "regenerate": "cast receipt 0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a status --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "pledge-released",
+      "claim": "The unused pledge was released back to the backer after repay (TEAM wallets).",
+      "headline": true,
+      "tier": "T3",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4",
+      "evidence": "KinVault release transaction for TEAM A.",
+      "regenerate": "cast receipt 0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4 status --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "probe-third-party-repay",
+      "claim": "A third party repaid a QIELend loan on behalf of the borrower before Kinline existed (our Phase-0 probe; this is the call the vault reuses).",
+      "headline": true,
+      "tier": "T3",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49",
+      "evidence": "Phase-0 probe transaction by the team.",
+      "regenerate": "cast receipt 0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49 status --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "refusals",
+      "claim": "A second press is refused (Cooldown, then Healthy).",
+      "headline": true,
+      "tier": "UNVERIFIABLE",
+      "surface": "chain:qie-mainnet",
+      "limitation": "Refusals are reverted read-only calls, so there is no transaction to cite. The calls and their revert data are recorded in evidence/proof-txs.json (refusal-cooldown block 12262356, refusal-healthy block 12263437) and the Healthy revert depends on the position as it stood then; it is not re-derivable on demand.",
+      "regenerate": "cast call with --block <n> on an archive node; not guaranteed on the public RPC"
+    },
+    {
+      "id": "no-liquidations",
+      "claim": "No LiquidateBorrow event has ever fired on QIELend; Kinline has not prevented a liquidation.",
+      "headline": true,
+      "tier": "UNVERIFIABLE",
+      "surface": "chain:qie-mainnet",
+      "limitation": "An absence of events is not provable by one transaction. The count (0) is recomputed from Blockscout logs by pnpm verify-claims at a pinned block and is in evidence/claims.json.",
+      "regenerate": "pnpm verify-claims"
+    },
+    {
+      "id": "demand",
+      "claim": "Kinline has real external users.",
+      "headline": false,
+      "tier": "NOT_CLAIMED"
+    },
+    {
+      "id": "feed-stale",
+      "claim": "The QIE/USD feed is stale at the snapshot block; the guard accepts it only because the pool corroborates it, so PriceDisagree has never fired.",
+      "headline": false,
+      "tier": "T3",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "hash_recompute",
+      "proof": "evidence/claims.json",
+      "regenerate": "pnpm verify-claims"
+    }
+  ]
 }

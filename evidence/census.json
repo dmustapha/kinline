@@ -1,19 +1,43 @@
 {
   "schema": "kinline.census.v1",
-  "block": 12256545,
-  "deployed": false,
-  "headline": "Kinline is not deployed on mainnet yet, so it has no users to count. On QIELend as a whole, 5 addresses hold a loan right now and 14 have ever borrowed (these are the market, not Kinline users).",
+  "block": 12263578,
+  "deployed": true,
+  "headline": "4 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 0 are external. On QIELend as a whole, 5 addresses hold a loan right now and 16 have ever borrowed (these are the market, not Kinline users).",
   "market": {
-    "everBorrowed": 14,
+    "everBorrowed": 16,
     "liveDebtNow": 5,
-    "repaysTotal": 47,
-    "thirdPartyRepays": 1,
+    "repaysTotal": 50,
+    "thirdPartyRepays": 2,
     "liquidationsEver": 0
   },
   "kinline": {
-    "participants": [],
-    "pledgedBorrowers": [],
-    "tierA": 0,
+    "participants": [
+      {
+        "address": "0x85dc8944ed69055938b61a5b6478045dffca47df",
+        "tier": "A",
+        "label": "TEAM BORROWER-NEAR-LINE"
+      },
+      {
+        "address": "0x981f7de16bee1f6297fa36d751f62d455d599190",
+        "tier": "A",
+        "label": "TEAM RELATIVE-QUSDC"
+      },
+      {
+        "address": "0x0b2f4555166814c6480c58b15422ce65cb564852",
+        "tier": "A",
+        "label": "TEAM BORROWER-LIVE"
+      },
+      {
+        "address": "0x61bb0a6c8818362d9fe52d5a4bf54e8ac1c20f09",
+        "tier": "A",
+        "label": "TEAM RELATIVE-QIE"
+      }
+    ],
+    "pledgedBorrowers": [
+      "0x85dc8944ed69055938b61a5b6478045dffca47df",
+      "0x0b2f4555166814c6480c58b15422ce65cb564852"
+    ],
+    "tierA": 4,
     "tierB": 0,
     "externalCount": 0,
     "activePledges": 0
@@ -24,13 +48,83 @@
       "role": "DEPLOYER",
       "label": "TEAM deployer",
       "fundingTx": null
+    },
+    {
+      "address": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+      "role": "BORROWER-NEAR-LINE",
+      "label": "TEAM BORROWER-NEAR-LINE",
+      "fundingTx": "0x13d8c4b9f4d6ec1428bec64f35d58d1711235a032dd872b9e50efcc79998fbe5"
+    },
+    {
+      "address": "0x0B2f4555166814c6480C58B15422cE65CB564852",
+      "role": "BORROWER-LIVE",
+      "label": "TEAM BORROWER-LIVE",
+      "fundingTx": "0x4905e1b123d42671975b7192e48d096715134c490ef9c25845a209d755e62bd4"
+    },
+    {
+      "address": "0x981f7De16Bee1F6297fa36d751f62D455D599190",
+      "role": "RELATIVE-QUSDC",
+      "label": "TEAM RELATIVE-QUSDC",
+      "fundingTx": "0xe2cf7c368470b65063923c3560776bfc51171c3c9d44599f6a103969bf801189"
+    },
+    {
+      "address": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+      "role": "RELATIVE-QIE",
+      "label": "TEAM RELATIVE-QIE",
+      "fundingTx": "0x82588874a4c90ffe9aa829735ea70dc9816a5653deb0f76e9a8998857970f882"
+    },
+    {
+      "address": "0x6e0956A15994e964B558505820E433F3bda89363",
+      "role": "CALLER",
+      "label": "TEAM CALLER",
+      "fundingTx": "0x2b487a964838ec3edadc99b9b64563a999a98aeb8d1536a9c24f569454e006eb"
+    },
+    {
+      "address": "0xA3f88EE4ea78024104299b05E06F584212514B13",
+      "role": "KEEPER",
+      "label": "TEAM KEEPER",
+      "fundingTx": null
+    },
+    {
+      "address": "0x38221eADf75924cb3Efc15fd5e7d8E575A27961d",
+      "role": "DUST-DRIP",
+      "label": "TEAM DUST-DRIP",
+      "fundingTx": null
     }
   ],
   "external": [],
-  "rescues": [],
-  "releases": [],
+  "rescues": [
+    {
+      "borrower": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+      "caller": "0x6e0956A15994e964B558505820E433F3bda89363",
+      "repaid": "45640",
+      "tip": "2282",
+      "debtAfter": "168276",
+      "tx": "0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a",
+      "block": 12262350
+    }
+  ],
+  "releases": [
+    {
+      "borrower": "0x0B2f4555166814c6480C58B15422cE65CB564852",
+      "backer": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+      "amount": "58720",
+      "why": "repaid",
+      "tx": "0xaa778abd822596e41d8f0b886b40aa01110a8edc43aaafbc828f5c9d8bac7047",
+      "block": 12262378
+    },
+    {
+      "borrower": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+      "backer": "0x981f7De16Bee1F6297fa36d751f62D455D599190",
+      "amount": "32078",
+      "why": "repaid",
+      "tx": "0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4",
+      "block": 12263460
+    }
+  ],
   "state": [
     "MARKET_COUNTS_ARE_NOT_KINLINE_USERS",
+    "TEAM_LABELLED",
     "EXTERNAL_COUNT 0"
   ],
   "computedFrom": [
