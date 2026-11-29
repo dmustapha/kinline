@@ -16,13 +16,9 @@ test("every public route renders without a wallet", async ({ page }) => {
     expect(res?.status(), path).toBeLessThan(400);
     await expect(page.locator("main")).toBeVisible();
   }
-  // PD-8: the pledge flow is unreachable without the gift acknowledgement. The checkbox renders once a borrower summary
-  // loads from the deployed vault, so with no vault configured this asserts the honest not-deployed state instead.
+  // PD-8: the pledge flow is unreachable without the gift acknowledgement. The vault address defaults to
+  // deployments/mainnet.json, so the checkbox renders once the borrower summary loads from the deployed vault.
   await page.goto("/app/pledge?borrower=0x000000000000000000000000000000000000dEaD");
-  if (!process.env.NEXT_PUBLIC_KIN_VAULT_ADDRESS) {
-    await expect(page.getByText("Not deployed yet")).toBeVisible();
-    return;
-  }
   await expect(page.getByText("I understand this is a gift")).toBeVisible({ timeout: 30_000 });
   const pledge = page.getByRole("button", { name: /^(Pledge|Connect wallet to pledge)$/ });
   await expect(pledge).toBeDisabled();
