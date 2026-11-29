@@ -15,6 +15,18 @@ test("every public route renders without a wallet", async ({ page }) => {
     expect(res?.status(), path).toBeLessThan(400);
     await expect(page.locator("main")).toBeVisible();
   }
+  // PD-8: the pledge flow is unreachable without the gift acknowledgement. The checkbox renders once a borrower summary
+  // loads from the deployed vault, so with no vault configured this asserts the honest not-deployed state instead.
+  await page.goto("/app/pledge?borrower=0x000000000000000000000000000000000000dEaD");
+  if (!process.env.NEXT_PUBLIC_KIN_VAULT_ADDRESS) {
+    await expect(page.getByText("Not deployed yet")).toBeVisible();
+    return;
+  }
+  await expect(page.getByText("I understand this is a gift")).toBeVisible({ timeout: 30_000 });
+  const pledge = page.getByRole("button", { name: /^(Pledge|Connect wallet to pledge)$/ });
+  await expect(pledge).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await expect(pledge).toBeEnabled();
 });
 
 test("the proof page quotes the corrected claims, never the old figures", async ({ page }) => {
@@ -22,6 +34,7 @@ test("the proof page quotes the corrected claims, never the old figures", async 
   await expect(page.getByText("distinct qQUSDC borrowers ever")).toBeVisible();
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/0 of 60|13 borrowers/);
+  await expect(page.getByText("Add QIE Mainnet to your wallet")).toBeVisible();
 });
 
 test("health endpoint answers", async ({ request }) => {
