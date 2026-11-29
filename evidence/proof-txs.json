@@ -81,5 +81,23 @@
     "tx": "0xba4656702fe79f776947f68204aac2565a29a85e491779c7e539953aaf53e4c0",
     "block": 12261293,
     "explorer": "https://mainnet.qie.digital/tx/0xba4656702fe79f776947f68204aac2565a29a85e491779c7e539953aaf53e4c0"
+  },
+  {
+    "label": "b-borrow",
+    "tx": "0x1eeb84f73b7f4a0c4cc8bcb2def8139cd51b440c710ec056e106861513e57e2f",
+    "block": 12261308,
+    "explorer": "https://mainnet.qie.digital/tx/0x1eeb84f73b7f4a0c4cc8bcb2def8139cd51b440c710ec056e106861513e57e2f"
+  },
+  {
+    "label": "pledge-qie",
+    "tx": "0x4a160d61e61186bbbe52810627d0f7d3ba5075d2a3589908488c8c081aaed434",
+    "block": 12261313,
+    "explorer": "https://mainnet.qie.digital/tx/0x4a160d61e61186bbbe52810627d0f7d3ba5075d2a3589908488c8c081aaed434"
+  },
+  {
+    "label": "activate-b",
+    "tx": "0xa9bd9bae88232d04eee3f9982def1eec23250a3473e35f799eb04667e94c336b",
+    "block": 12261316,
+    "explorer": "https://mainnet.qie.digital/tx/0xa9bd9bae88232d04eee3f9982def1eec23250a3473e35f799eb04667e94c336b"
   }
 ]

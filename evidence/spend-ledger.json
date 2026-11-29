@@ -58,5 +58,25 @@
     "qieOut": "0",
     "qusdcOut": "0",
     "note": "Task 2.3 internal TEAM-A spend, no deployer outflow"
+  },
+  {
+    "ts": "2026-11-29T16:11:14Z",
+    "label": "team-b-supply-2qie",
+    "tx": "n/a",
+    "from": "0x0B2f4555166814c6480C58B15422cE65CB564852",
+    "to": "qWQIE collateral",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Task 2.5 internal TEAM-B spend, no deployer outflow"
+  },
+  {
+    "ts": "2026-11-29T16:11:14Z",
+    "label": "pledge-qie",
+    "tx": "0x4a160d61e61186bbbe52810627d0f7d3ba5075d2a3589908488c8c081aaed434",
+    "from": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0.35",
+    "qusdcOut": "0",
+    "note": "Task 2.5 swapped by vault to 0.05872 QUSDC pledge"
   }
 ]
