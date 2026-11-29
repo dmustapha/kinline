@@ -1,0 +1,25 @@
+# File: deploy/keeper/kinline-keeper.service
+# systemd unit for the Kinline keeper on a free always-on VM. Install with deploy/keeper/install-keeper-vm.sh.
+# The env file (/etc/kinline/keeper.env, chmod 600) holds KEEPER_PRIVATE_KEY (gas dust only), KIN_VAULT_ADDRESS, DEPLOY_BLOCK, KEEPER_ARMED (0 = read-only, 1 = may send; arm only after the demo recording).
+[Unit]
+Description=Kinline keeper (activate, rescue, release on QIE mainnet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kinline
+WorkingDirectory=/opt/kinline
+EnvironmentFile=/etc/kinline/keeper.env
+ExecStart=/usr/bin/env pnpm keeper
+Restart=on-failure
+RestartSec=20
+StartLimitIntervalSec=600
+StartLimitBurst=10
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/kinline/scripts/keeper
+
+[Install]
+WantedBy=multi-user.target

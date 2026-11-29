@@ -1,0 +1,40 @@
+# File: .github/workflows/keeper-once.yml
+# Free scheduled-job FALLBACK for the keeper (use when no free always-on VM is available).
+# Runs one pass every 5 minutes: GitHub's free scheduler is best effort, so a pass can be late. Overlapping runs are harmless:
+# every pass re-reads chain state and the keeper holds a single-instance lock. Repo secrets needed: KEEPER_PRIVATE_KEY (gas dust only).
+# Repo variables needed: KIN_VAULT_ADDRESS, DEPLOY_BLOCK. KEEPER_ARMED stays unset (read-only) until the demo is recorded.
+name: keeper-once
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: keeper-once
+  cancel-in-progress: false
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: scripts/keeper/keeper-state.json
+          key: keeper-state-${{ github.run_id }}
+          restore-keys: keeper-state-
+      - name: One keeper pass
+        env:
+          QIE_RPC_URL: https://rpc5mainnet.qie.digital
+          KIN_VAULT_ADDRESS: ${{ vars.KIN_VAULT_ADDRESS }}
+          DEPLOY_BLOCK: ${{ vars.DEPLOY_BLOCK }}
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          KEEPER_ARMED: ${{ vars.KEEPER_ARMED || '0' }}
+        run: pnpm keeper:once

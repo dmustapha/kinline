@@ -1,0 +1,11 @@
+# File: deploy/keeper/kinline-keeper.logrotate
+# Install to /etc/logrotate.d/kinline-keeper. The keeper appends one JSON line per event to keeper.log.
+/opt/kinline/scripts/keeper/keeper.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}
