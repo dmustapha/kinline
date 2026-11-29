@@ -2,7 +2,7 @@
 // File: contracts/test/KinVault.t.sol
 pragma solidity 0.8.24;
 
-import {Test, console} from "forge-std/Test.sol";
+import {Test, Vm, console} from "forge-std/Test.sol";
 import {KinVault} from "../src/KinVault.sol";
 import {PriceGuard} from "../src/PriceGuard.sol";
 import {IERC20, IQToken, IFeed, IPair} from "../src/interfaces/IQie.sol";
@@ -11,6 +11,12 @@ interface IRouterFull {
     function swapExactETHForTokens(uint256, address[] calldata, address, uint256)
         external
         payable
+        returns (uint256[] memory);
+}
+
+interface IRouterSell {
+    function swapExactTokensForETH(uint256, uint256, address[] calldata, address, uint256)
+        external
         returns (uint256[] memory);
 }
 
@@ -274,7 +280,7 @@ contract KinVaultForkTest is Test {
 
     function test_T4b_manipulated_pool_makes_minout_revert() public {
         // Real manipulation: dump QIE into the real pool so spot falls, then pledge. The feed FRESHNESS is mocked
-        // (TEST DEVICE) so the router floor, not the stale guard, is what refuses the swap, at any hour of the day.
+        // (TEST DEVICE) so the disagreement band (PD-9), not the stale guard, is what refuses the pledge at any hour.
         address whale = address(0xBAD);
         vm.deal(whale, 20_000e18);
         address[] memory path = new address[](2);
@@ -289,7 +295,7 @@ contract KinVaultForkTest is Test {
         console.log("feed price", r.feedPrice);
         vm.deal(backer, 10_000e18);
         vm.prank(backer);
-        vm.expectRevert(bytes("QiedexRouter: INSUFFICIENT_OUTPUT_AMOUNT"));
+        vm.expectRevert(abi.encodeWithSelector(KinVault.PoolDisagrees.selector)); // PD-9: the band trips before the router floor
         v.pledgeQIE{value: 3_000e18}(BORROWER);
     }
 
@@ -431,11 +437,15 @@ contract KinVaultForkTest is Test {
         vm.prank(address(0x5757)); // a stranger has no slot of their own
         vm.expectRevert(KinVault.NotPending.selector);
         v.declinePending();
-        v.activate(BORROWER);
+        v.activate(BORROWER); // a stranger may activate a squat; PD-10: the borrower can still decline it
         vm.prank(BORROWER);
-        vm.expectRevert(KinVault.NotPending.selector); // an active pledge cannot be declined
         v.declinePending();
-        assertEq(_pledgeAmount(BORROWER), 100_000);
+        assertEq(IERC20(QUSDC).balanceOf(backer), 100_000, "stake returns to the squatter");
+        assertEq(IERC20(QUSDC).balanceOf(address(v)), 0);
+        assertEq(_pledgeAmount(BORROWER), 0);
+        vm.prank(BORROWER);
+        vm.expectRevert(KinVault.NotPending.selector); // nothing left to decline
+        v.declinePending();
     }
 
     // ================================================== D3 previewRescue
@@ -703,5 +713,390 @@ contract KinVaultForkTest is Test {
         p.slippageBps = 10_001;
         vm.expectRevert(KinVault.BadParams.selector);
         new KinVault(p);
+    }
+
+    // ================================================== F-series adversarial tests (Task 1.3, Depth Enrichment 5)
+    event PriceDisagree(uint256 feedPrice, uint256 poolPrice, uint256 feedAge);
+
+    function _dumpQie(uint256 qie) internal {
+        address whale = address(0xBAD);
+        vm.deal(whale, qie);
+        address[] memory path = new address[](2);
+        path[0] = WQIE;
+        path[1] = QUSDC;
+        vm.prank(whale);
+        IRouterFull(ROUTER).swapExactETHForTokens{value: qie}(0, path, whale, block.timestamp);
+    }
+
+    function _pumpQusdc(uint256 qusdcIn) internal {
+        address pumper = address(0xB00F);
+        deal(QUSDC, pumper, qusdcIn);
+        address[] memory path = new address[](2);
+        path[0] = QUSDC;
+        path[1] = WQIE;
+        vm.startPrank(pumper);
+        IERC20(QUSDC).approve(ROUTER, qusdcIn);
+        IRouterSell(ROUTER).swapExactTokensForETH(qusdcIn, 0, path, pumper, block.timestamp);
+        vm.stopPrank();
+    }
+
+    function _freshLiveFeed() internal returns (int256 ans) {
+        (, ans,,,) = IFeed(FEED).latestRoundData();
+        _mockFeed(ans, block.timestamp); // TEST DEVICE: only the freshness changes, the answer is the live one
+    }
+
+    /// T_F2: whatever the pledge and the debt, the tip stays inside tipBps of the repaid amount and the repay
+    /// plus the tip never exceed the pledge. Real execution for the pledge, a mocked debt read for the plan.
+    /// forge-config: default.fuzz.runs = 64
+    function test_T_F2_fuzz_tip_and_repay_bounds(uint256 pledgeAmt, uint256 debtIn) public {
+        pledgeAmt = bound(pledgeAmt, 50_000, 500_000);
+        _pledge(pledgeAmt);
+        v.activate(BORROWER);
+        uint256 snap = vm.snapshotState();
+        vm.prank(keeper);
+        (uint256 repaid, uint256 tip) = v.rescue(BORROWER);
+        assertLe(tip, repaid * 500 / 10_000, "real rescue: tip within tipBps");
+        assertLe(repaid + tip, pledgeAmt, "real rescue: never above the pledge");
+        vm.revertToState(snap);
+
+        uint256 debt = bound(debtIn, 1, 50e6);
+        vm.mockCall(QQUSDC, abi.encodeWithSelector(IQToken.borrowBalanceStored.selector, BORROWER), abi.encode(debt)); // TEST DEVICE
+        (,, uint256 pRepaid, uint256 pTip,) = v.previewRescue(BORROWER);
+        assertLe(pTip, pRepaid * 500 / 10_000, "plan: tip within tipBps");
+        assertLe(pRepaid + pTip, pledgeAmt, "plan: never above the pledge");
+    }
+
+    /// T_F3: a feed and pool move of plus or minus 10 percent between preview and execution never makes them
+    /// disagree, and a move that lifts health above the trigger makes rescue revert Healthy.
+    function test_T_F3_feed_move_preview_equals_execution() public {
+        _pledge(500_000);
+        v.activate(BORROWER);
+        (, int256 ans0,,,) = IFeed(FEED).latestRoundData();
+        (uint112 w0, uint112 u0,) = IPair(PAIR).getReserves();
+        (uint256 hf0,) = v.health(BORROWER);
+        uint256 snap = vm.snapshotState();
+
+        uint256[3] memory scale = [uint256(90), 110, hf0 >= 1.3e18 ? 100 : 1.3e18 * 100 / hf0 + 10];
+        for (uint256 i = 0; i < 3; i++) {
+            _mockFeed(int256(uint256(ans0) * scale[i] / 100), block.timestamp); // TEST DEVICE: moved feed and pool
+            _mockPool(w0, uint112(uint256(u0) * scale[i] / 100));
+            (,, uint256 pRepaid, uint256 pTip, bool allowed) = v.previewRescue(BORROWER);
+            vm.prank(keeper);
+            if (i == 2 && hf0 < 1.3e18) {
+                assertFalse(allowed, "healthy: preview refuses");
+                vm.expectPartialRevert(KinVault.Healthy.selector);
+                v.rescue(BORROWER);
+            } else {
+                try v.rescue(BORROWER) returns (uint256 repaid, uint256 tip) {
+                    assertTrue(allowed, "executed, so preview allowed");
+                    assertEq(repaid, pRepaid);
+                    assertEq(tip, pTip);
+                } catch {
+                    assertFalse(allowed, "reverted, so preview refused");
+                }
+            }
+            vm.revertToState(snap);
+            snap = vm.snapshotState();
+        }
+    }
+
+    /// T_F4: a stale feed is accepted only while the pool corroborates it, and PriceDisagree fires only on disagreement.
+    function test_T_F4_live_stale_feed_is_accepted_only_when_the_pool_corroborates() public {
+        (, int256 ans,, uint256 updatedAt,) = IFeed(FEED).latestRoundData();
+        // (a) live: an old feed within the band of the pool is returned, not refused
+        if (block.timestamp - updatedAt > 86_400) {
+            (, uint256 liveFeed, uint256 livePool, uint256 liveAge, bool liveDisagree) = v.guardedPrice();
+            assertFalse(liveDisagree);
+            assertGt(liveAge, 86_400);
+            console.log("live stale feed accepted, age", liveAge);
+            console.log("feed vs pool", liveFeed, livePool);
+        } else {
+            console.log("SKIP part (a): the live feed refreshed, age", block.timestamp - updatedAt);
+        }
+        // (b) feed stale (live if it is, else TEST DEVICE age 25h) and the pool pushed away through the real router
+        if (block.timestamp - updatedAt <= 86_400) _mockFeed(ans, block.timestamp - 25 hours);
+        uint256 snap = vm.snapshotState();
+        _dumpQie(2_000e18);
+        vm.expectPartialRevert(PriceGuard.FeedStaleUncorroborated.selector);
+        v.guardedPrice();
+        vm.revertToState(snap);
+
+        // (c) feed fresh (TEST DEVICE): PriceDisagree is silent in band and fires only when the pool is pushed out
+        _mockFeed(ans, block.timestamp);
+        _pledge(500_000);
+        v.activate(BORROWER);
+        (,,,, bool inBand) = v.guardedPrice();
+        if (!inBand) {
+            vm.recordLogs();
+            vm.prank(keeper);
+            v.rescue(BORROWER);
+            Vm.Log[] memory logs = vm.getRecordedLogs();
+            for (uint256 i = 0; i < logs.length; i++) {
+                assertTrue(logs[i].topics[0] != PriceDisagree.selector, "no PriceDisagree inside the band");
+            }
+            vm.revertToState(snap);
+            _mockFeed(ans, block.timestamp);
+            _pledge(500_000);
+            v.activate(BORROWER);
+        }
+        _dumpQie(2_000e18);
+        (, uint256 fPrice, uint256 pPrice,, bool disagree) = v.guardedPrice();
+        assertTrue(disagree);
+        vm.expectEmit(false, false, false, true, address(v));
+        emit PriceDisagree(fPrice, pPrice, 0);
+        vm.prank(keeper);
+        v.rescue(BORROWER);
+    }
+
+    /// T_F5: a small pump never costs the pledger; a price-impact dump hits the router floor; a pre-dumped pool
+    /// (PD-9) trips PoolDisagrees. In every refusal the pledger keeps their QIE and the vault takes nothing.
+    function test_T_F5_pool_pump_then_dump_never_below_minout() public {
+        _freshLiveFeed(); // TEST DEVICE: freshness only
+        vm.deal(backer, 10_000e18);
+        PriceGuard.Reading memory r0 = new PriceGuardHarnessImpl().peek(FEED, PAIR);
+        (, uint112 us,) = IPair(PAIR).getReserves();
+        _pumpQusdc(uint256(us) * 15 / 1000); // about +3 percent on the pool price, inside the 5 percent band
+        PriceGuard.Reading memory r1 = new PriceGuardHarnessImpl().peek(FEED, PAIR);
+        assertGt(r1.poolPrice, r0.poolPrice, "pump raised the pool price");
+        assertFalse(r1.disagree, "pump stays in band");
+        uint256 minOut = 2e18 * r1.price / 1e30 * 9800 / 10_000;
+        vm.prank(backer);
+        v.pledgeQIE{value: 2e18}(BORROWER);
+        assertGe(_pledgeAmount(BORROWER), minOut, "pumped pool: output at or above minOut");
+
+        _dumpQie(500e18); // back to roughly the feed price, still inside the band
+        vm.prank(backer);
+        vm.expectRevert(bytes("QiedexRouter: INSUFFICIENT_OUTPUT_AMOUNT"));
+        v.pledgeQIE{value: 3_000e18}(address(0xA11CE)); // price impact of 3,000 QIE beats the 2 percent floor
+        assertEq(backer.balance, 10_000e18 - 2e18, "QIE returned on the router floor");
+
+        _dumpQie(20_000e18); // PD-9: now far outside the band
+        vm.prank(backer);
+        vm.expectRevert(abi.encodeWithSelector(KinVault.PoolDisagrees.selector));
+        v.pledgeQIE{value: 1e18}(address(0xA11CE));
+        assertEq(backer.balance, 10_000e18 - 2e18, "QIE returned on the band refusal");
+        assertEq(IERC20(QUSDC).balanceOf(address(v)), _pledgeAmount(BORROWER), "vault holds only the first pledge");
+    }
+
+    function test_T_F6_same_block_double_rescue_reverts_cooldown() public {
+        _pledge(500_000);
+        v.activate(BORROWER);
+        vm.prank(keeper);
+        v.rescue(BORROWER);
+        uint256 left = _pledgeAmount(BORROWER);
+        vm.prank(keeper);
+        vm.expectRevert(KinVault.Cooldown.selector);
+        v.rescue(BORROWER);
+        assertEq(_pledgeAmount(BORROWER), left, "second call changed nothing");
+    }
+
+    /// PD-9: a pool pre-dumped under a FRESH feed sets the low price itself; pledgeQIE must refuse, not fill at it.
+    function test_T_F7_fresh_feed_predumped_pool_reverts_pool_disagrees() public {
+        _freshLiveFeed(); // TEST DEVICE: freshness only
+        _dumpQie(20_000e18);
+        vm.deal(backer, 1e18);
+        vm.prank(backer);
+        vm.expectRevert(abi.encodeWithSelector(KinVault.PoolDisagrees.selector));
+        v.pledgeQIE{value: 1e18}(BORROWER);
+        assertEq(backer.balance, 1e18, "nothing taken");
+        assertEq(IERC20(QUSDC).balanceOf(address(v)), 0);
+        assertEq(_pledgeAmount(BORROWER), 0);
+    }
+
+    /// PD-10: a stranger activates a dust squat; the borrower can still free the slot and the stake returns.
+    function test_T_F8_stranger_activate_does_not_lock_the_slot() public {
+        _pledge(50_000); // `backer` plays the squatter
+        vm.prank(address(0x5757));
+        v.activate(BORROWER);
+        (,,,, bool active) = v.pledges(BORROWER);
+        assertTrue(active, "the stranger's activate took");
+
+        vm.expectEmit(true, true, false, true, address(v));
+        emit KinVault.Released(BORROWER, backer, 50_000, "declined");
+        vm.prank(BORROWER);
+        v.declinePending();
+        assertEq(IERC20(QUSDC).balanceOf(backer), 50_000, "stake returns to the squatter");
+        assertEq(IERC20(QUSDC).balanceOf(address(v)), 0);
+        assertEq(_pledgeAmount(BORROWER), 0);
+
+        address relative = address(0xA11CE);
+        deal(QUSDC, relative, 100_000);
+        vm.startPrank(relative);
+        IERC20(QUSDC).approve(address(v), 100_000);
+        v.pledgeQUSDC(BORROWER, 100_000);
+        vm.stopPrank();
+        (address b,,,, bool active2) = v.pledges(BORROWER);
+        assertEq(b, relative);
+        assertFalse(active2, "a fresh pledge starts pending");
+    }
+}
+
+/// Handler for the invariant run: three borrowers, three backers, random pledge, activate, rescue, release,
+/// refund, decline and time moves. Only BORROWER holds real QIELend debt; the other two read a mocked debt
+/// (TEST DEVICE) so activation, refund and decline reach their states.
+contract KinVaultHandler is Test {
+    address constant QUSDC = 0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5;
+    address constant QQUSDC = 0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542;
+    address constant BORROWER = 0x8CdA928514D6F03A2F3B6d0c592bd45C92218300;
+
+    KinVault public vault;
+    address[3] public borrowers;
+    address[3] public backers = [address(0xB0B1), address(0xB0B2), address(0xB0B3)];
+    uint256[7] public calls; // pledge, activate, rescue, release, refund, decline, warp
+    uint256[6] public ok; // successful: pledge, activate, rescue, release, refund, decline
+
+    constructor(KinVault v) {
+        vault = v;
+        borrowers = [BORROWER, address(0xD001), address(0xD002)];
+        for (uint256 i = 0; i < 3; i++) {
+            setDebt(borrowers[i], 1e6);
+            vm.prank(backers[i]);
+            IERC20(QUSDC).approve(address(v), type(uint256).max);
+            deal(QUSDC, backers[i], 1e12); // once here: deal() inside the fuzz loop searches storage on every call
+        }
+    }
+
+    /// The borrower the call is aimed at: the first one from the fuzzed start that already holds a pledge,
+    /// so transitions (activate, rescue, release, refund, decline) are reached, not just attempted on empty slots.
+    function _target(uint256 b) internal view returns (address) {
+        for (uint256 k = 0; k < 3; k++) {
+            address candidate = borrowers[(b + k) % 3];
+            (, uint128 amount,,,) = vault.pledges(candidate);
+            if (amount != 0) return candidate;
+        }
+        return borrowers[b % 3];
+    }
+
+    /// Test device: the two synthetic borrowers have no real QIELend loan, so their debt read is mocked.
+    function setDebt(address borrower, uint256 debt) public {
+        if (borrower == BORROWER) return; // the real borrower keeps its real QIELend debt
+        vm.mockCall(QQUSDC, abi.encodeWithSelector(IQToken.borrowBalanceStored.selector, borrower), abi.encode(debt));
+    }
+
+    function pledge(uint256 b, uint256 amt) external {
+        calls[0]++;
+        address borrower = borrowers[b % 3];
+        amt = bound(amt, 50_000, 500_000);
+        vm.prank(backers[b % 3]); // one backer per borrower; WrongBacker has its own unit test
+        try vault.pledgeQUSDC(borrower, amt) { ok[0]++; } catch {}
+    }
+
+    function activate(uint256 b) external {
+        calls[1]++;
+        address borrower = _target(b);
+        setDebt(borrower, 1e6);
+        try vault.activate(borrower) { ok[1]++; } catch {}
+    }
+
+    function rescue(uint256 b) external {
+        calls[2]++;
+        try vault.rescue(_target(b)) { ok[2]++; } catch {}
+    }
+
+    /// Repays the (mocked) debt to zero first on half the calls, so release is reachable.
+    function release(uint256 b) external {
+        calls[3]++;
+        address borrower = _target(b);
+        if (b % 2 == 0) setDebt(borrower, 0);
+        try vault.release(borrower) { ok[3]++; } catch {}
+    }
+
+    function refund(uint256 b) external {
+        calls[4]++;
+        try vault.refund(_target(b)) { ok[4]++; } catch {}
+    }
+
+    function decline(uint256 b) external {
+        calls[5]++;
+        address borrower = _target(b);
+        vm.prank(borrower);
+        try vault.declinePending() { ok[5]++; } catch {}
+    }
+
+    function warp(uint256 secs) external {
+        calls[6]++;
+        vm.warp(block.timestamp + bound(secs, 1, 10 days));
+    }
+
+    function sumPledges() external view returns (uint256 sum) {
+        for (uint256 i = 0; i < 3; i++) {
+            (, uint128 amount,,,) = vault.pledges(borrowers[i]);
+            sum += amount;
+        }
+    }
+}
+
+/// T_F1: the vault's QUSDC balance always covers what it owes in pledges (no code path can create a shortfall).
+contract KinVaultInvariantTest is Test {
+    address constant QUSDC = 0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5;
+
+    KinVault v;
+    KinVaultHandler handler;
+
+    function setUp() public {
+        v = new KinVault(
+            KinVault.Params({
+                qusdc: QUSDC,
+                qQusdc: 0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542,
+                qWqie: 0x25A9bD97C90161A622a75A4Fd87ea0e7507324CA,
+                comptroller: 0x69a31E3D361C69B37463aa67Ef93067dC760fBD4,
+                router: 0x08cd2e72e156D8563B4351eb4065C262A9f553Ef,
+                feed: 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17,
+                pair: 0x73a3cCF7da7e473ed2e9994aE764f0E30f4e4DFe,
+                wqie: 0x0087904D95BEe9E5F24dc8852804b547981A9139,
+                tipBps: 500,
+                triggerHf: 1.25e18,
+                targetHf: 1.5e18,
+                cooldown: 1 hours,
+                maxFeedAge: 24 hours,
+                bandBps: 500,
+                slippageBps: 200,
+                baseCap: 500_000,
+                capStep: 500_000,
+                minPledge: 50_000
+            })
+        );
+        handler = new KinVaultHandler(v);
+        targetContract(address(handler));
+        bytes4[] memory sel = new bytes4[](7);
+        sel[0] = KinVaultHandler.pledge.selector;
+        sel[1] = KinVaultHandler.activate.selector;
+        sel[2] = KinVaultHandler.rescue.selector;
+        sel[3] = KinVaultHandler.release.selector;
+        sel[4] = KinVaultHandler.refund.selector;
+        sel[5] = KinVaultHandler.decline.selector;
+        sel[6] = KinVaultHandler.warp.selector;
+        targetSelector(FuzzSelector({addr: address(handler), selectors: sel}));
+    }
+
+    /// The handler reaches every transition the invariant is meant to cover (a vacuous invariant proves nothing).
+    function test_T_F1_handler_reaches_every_transition() public {
+        handler.pledge(0, 500_000);
+        handler.activate(0);
+        handler.rescue(0);
+        handler.pledge(1, 100_000);
+        handler.activate(1);
+        handler.setDebt(address(0xD001), 0); // the mocked borrower repays in full
+        handler.release(1);
+        handler.pledge(2, 100_000);
+        handler.decline(2);
+        handler.pledge(2, 100_000);
+        handler.warp(8 days);
+        handler.refund(2);
+        for (uint256 i = 0; i < 6; i++) {
+            assertGt(handler.ok(i), 0, "transition unreachable");
+        }
+        assertGe(IERC20(QUSDC).balanceOf(address(v)), handler.sumPledges());
+    }
+
+    function afterInvariant() public view {
+        console.log("successful calls: pledge/activate/rescue", handler.ok(0), handler.ok(1), handler.ok(2));
+        console.log("successful calls: release/refund/decline", handler.ok(3), handler.ok(4), handler.ok(5));
+    }
+
+    /// forge-config: default.invariant.runs = 256
+    /// forge-config: default.invariant.depth = 15
+    function invariant_vault_balance_covers_every_pledge() public view {
+        assertGe(IERC20(QUSDC).balanceOf(address(v)), handler.sumPledges());
     }
 }

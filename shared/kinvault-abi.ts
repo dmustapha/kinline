@@ -51,6 +51,7 @@ export const kinVaultAbi = parseAbi([
   "error ZeroAmount()",
   "error TipTooHigh()",
   "error BadParams()",
+  "error PoolDisagrees()",
   "error FeedStaleUncorroborated(uint256 age, uint256 feedPrice, uint256 poolPrice)",
   "error BadFeed()",
   "error BadPool()",

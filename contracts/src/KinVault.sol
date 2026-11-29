@@ -95,6 +95,7 @@ contract KinVault {
     error ZeroAmount();
     error TipTooHigh();
     error BadParams();
+    error PoolDisagrees();
 
     modifier nonReentrant() {
         if (locked != 1) revert Reentrant();
@@ -147,6 +148,7 @@ contract KinVault {
     function pledgeQIE(address borrower) external payable nonReentrant {
         if (msg.value == 0) revert ZeroAmount();
         PriceGuard.Reading memory r = _price();
+        if (r.disagree) revert PoolDisagrees();
         uint256 minOut = msg.value * r.price / 1e30 * (10_000 - slippageBps) / 10_000;
         address[] memory path = new address[](2);
         path[0] = wqie;
@@ -199,10 +201,10 @@ contract KinVault {
         emit Released(borrower, p.backer, p.amount, "expired");
     }
 
-    /// The borrower frees an unactivated slot; the stake returns to its backer.
+    /// The borrower frees their slot, pending or active (a stranger can activate a squat); the stake returns to its backer.
     function declinePending() external nonReentrant {
         Pledge memory p = pledges[msg.sender];
-        if (p.amount == 0 || p.active) revert NotPending();
+        if (p.amount == 0) revert NotPending();
         delete pledges[msg.sender];
         _push(p.backer, p.amount);
         emit Released(msg.sender, p.backer, p.amount, "declined");
