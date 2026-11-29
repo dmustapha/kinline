@@ -1,0 +1,49 @@
+// File: scripts/keeper/decide.test.ts
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ALLOWED_ACTIONS, backoffSeconds, decide, isAllowedAction, isDue, type Snapshot } from "./decide";
+
+const base: Snapshot = { amount: 500_000n, active: true, expiry: 2_000n, debt: 60_000n, allowed: true, nowSec: 1_000n };
+
+test("no pledge means nothing to do", () => {
+  assert.equal(decide({ ...base, amount: 0n }).action, "none");
+});
+
+test("pending pledge with confirmed debt is activated", () => {
+  assert.deepEqual(decide({ ...base, active: false }), { action: "activate", reason: "DEBT_CONFIRMED" });
+});
+
+test("pending pledge without debt waits, and an expired one is left to refund", () => {
+  assert.equal(decide({ ...base, active: false, debt: 0n }).reason, "WAITING_FOR_BORROW");
+  assert.equal(decide({ ...base, active: false, expiry: 1_000n }).reason, "PENDING_EXPIRED");
+});
+
+test("active pledge below the trigger is rescued, healthy or cooling down is left alone", () => {
+  assert.equal(decide(base).action, "rescue");
+  assert.equal(decide({ ...base, allowed: false }).action, "none");
+});
+
+test("active pledge with a repaid loan is released", () => {
+  assert.equal(decide({ ...base, debt: 0n }).action, "release");
+});
+
+test("the keeper may only press activate, rescue and release", () => {
+  assert.deepEqual([...ALLOWED_ACTIONS], ["activate", "rescue", "release"]);
+  assert.equal(isAllowedAction("refund"), false);
+  assert.equal(isAllowedAction("declinePending"), false);
+  assert.equal(isAllowedAction("rescue"), true);
+});
+
+test("backoff doubles from 60s and caps at 3600s", () => {
+  assert.equal(backoffSeconds(0), 0);
+  assert.equal(backoffSeconds(1), 60);
+  assert.equal(backoffSeconds(2), 120);
+  assert.equal(backoffSeconds(3), 240);
+  assert.equal(backoffSeconds(30), 3600);
+});
+
+test("a retry is due only after its scheduled time", () => {
+  assert.equal(isDue(100, undefined), true);
+  assert.equal(isDue(100, 160), false);
+  assert.equal(isDue(160, 160), true);
+});
