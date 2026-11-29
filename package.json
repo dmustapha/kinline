@@ -1,0 +1,35 @@
+{
+  "name": "kinline",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Kinline: a named relative's pledge that can only repay one person's QIELend dollar loan.",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p scripts/keeper/tsconfig.json && pnpm --filter @kinline/web typecheck",
+    "test:ts": "tsx --test scripts/keeper/decide.test.ts scripts/dust/drip-core.test.ts",
+    "test:contracts": "cd contracts && forge test --fork-url https://rpc5mainnet.qie.digital",
+    "keeper": "pnpm --filter @kinline/keeper start",
+    "keeper:once": "pnpm --filter @kinline/keeper once",
+    "verify-claims": "tsx scripts/verify-claims.ts",
+    "test:web": "pnpm --filter @kinline/web test",
+    "test:web:live": "pnpm --filter @kinline/web test:live",
+    "e2e": "pnpm --filter @kinline/web e2e",
+    "build:web": "pnpm --filter @kinline/web build",
+    "census": "tsx --tsconfig web/tsconfig.json scripts/census.mjs",
+    "seed:plan": "tsx --env-file-if-exists=.env.team scripts/seed-demo.ts --plan",
+    "seed:execute": "tsx --env-file-if-exists=.env.team scripts/seed-demo.ts --execute",
+    "delete-smoke": "bash scripts/delete-status-truth-smoke.sh",
+    "keeper:health": "bash scripts/keeper/healthcheck.sh"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "viem": "2.21.54"
+  }
+}

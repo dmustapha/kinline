@@ -1,0 +1,4 @@
+# File: pnpm-workspace.yaml
+packages:
+  - "scripts/keeper"
+  - "web"
