@@ -182,5 +182,53 @@
       },
       "rescueRevert": "0xe2c7262c00000000000000000000000000000000000000000000000014d10ca5db723db2 = Healthy(uint256) with hf 1499994057381920178"
     }
+  },
+  {
+    "label": "a-swap-qusdc",
+    "tx": "0xce3f17b8d24c2492fcb62295ad72e23f32b3c4dec861aa3af496215ae2ee1da4",
+    "block": 12263446,
+    "explorer": "https://mainnet.qie.digital/tx/0xce3f17b8d24c2492fcb62295ad72e23f32b3c4dec861aa3af496215ae2ee1da4"
+  },
+  {
+    "label": "a-approve",
+    "tx": "0xdcdd1c1541ce44df08d470a47f058fc55861e3bb0b5330d325ae4c692b3f8bd3",
+    "block": 12263448,
+    "explorer": "https://mainnet.qie.digital/tx/0xdcdd1c1541ce44df08d470a47f058fc55861e3bb0b5330d325ae4c692b3f8bd3"
+  },
+  {
+    "label": "a-repay-full",
+    "tx": "0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a",
+    "block": 12263451,
+    "explorer": "https://mainnet.qie.digital/tx/0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a"
+  },
+  {
+    "label": "release",
+    "tx": "0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4",
+    "block": 12263460,
+    "explorer": "https://mainnet.qie.digital/tx/0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4"
+  },
+  {
+    "label": "a-redeem",
+    "tx": "0x6c8eeaba707c30f20a7ceeada62ab11fc05d5290bea74aed700bf1cacef5b03f",
+    "block": 12263466,
+    "explorer": "https://mainnet.qie.digital/tx/0x6c8eeaba707c30f20a7ceeada62ab11fc05d5290bea74aed700bf1cacef5b03f"
+  },
+  {
+    "label": "a-unwrap",
+    "tx": "0x1d58bcadf61c41cf587447d78c7568feeb33b6363f8d2077c9e71d4ed8d4ee87",
+    "block": 12263468,
+    "explorer": "https://mainnet.qie.digital/tx/0x1d58bcadf61c41cf587447d78c7568feeb33b6363f8d2077c9e71d4ed8d4ee87"
+  },
+  {
+    "label": "b-redeem",
+    "tx": "0x488f2fb645dc45ec51c0a0de2da45b51047391f24c71d22fadc07f23d72f0fae",
+    "block": 12263474,
+    "explorer": "https://mainnet.qie.digital/tx/0x488f2fb645dc45ec51c0a0de2da45b51047391f24c71d22fadc07f23d72f0fae"
+  },
+  {
+    "label": "b-unwrap",
+    "tx": "0x2750532a542bcfa8d2db8216785c41de0082c517ce6b1ff8d98f675a8930d5e9",
+    "block": 12263476,
+    "explorer": "https://mainnet.qie.digital/tx/0x2750532a542bcfa8d2db8216785c41de0082c517ce6b1ff8d98f675a8930d5e9"
   }
 ]

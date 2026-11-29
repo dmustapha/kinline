@@ -108,5 +108,25 @@
     "qieOut": "0",
     "qusdcOut": "0",
     "note": "TEAM-CALLER pressed rescue on TEAM-A; gas only"
+  },
+  {
+    "ts": "2026-11-29T17:10:44Z",
+    "label": "b-swap-dust",
+    "tx": "0xe348c84f456f775e4211f3644c72cdb7801844aaa653dff02d302e6983487bee",
+    "from": "0x0B2f4555166814c6480C58B15422cE65CB564852",
+    "to": "0x08cd2e72e156D8563B4351eb4065C262A9f553Ef",
+    "qieOut": "0.02",
+    "qusdcOut": "0",
+    "note": "TEAM-B swaps 0.02 QIE for dust QUSDC to cover accrued interest"
+  },
+  {
+    "ts": "2026-11-29T18:15:45Z",
+    "label": "a-swap-qusdc",
+    "tx": "0xce3f17b8d24c2492fcb62295ad72e23f32b3c4dec861aa3af496215ae2ee1da4",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x08cd2e72e156D8563B4351eb4065C262A9f553Ef",
+    "qieOut": "0.3",
+    "qusdcOut": "0",
+    "note": "TEAM-A buys missing QUSDC to repay in full"
   }
 ]
