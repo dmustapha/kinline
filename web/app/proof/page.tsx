@@ -1,0 +1,61 @@
+// File: web/app/proof/page.tsx
+// Proof for judges: addresses, deploy tx, claims with recompute commands, the QIE components with delete-smoke lines, limitations.
+import { AddChainCard } from "@/components/AddChainCard";
+import { Card, AddressLink, Details, TxLink } from "@/components/ui";
+import { CLAIMS } from "@/lib/claims";
+import { OFFICIAL } from "@/lib/chain";
+import { DEPLOY_TX, FAILED_BORROWS, KIN_VAULT } from "@/lib/config";
+
+const COMPONENTS = [
+  { name: "QIELend (qQUSDC, comptroller)", role: "The only thing the rescue calls: repayBorrowBehalf on the bound borrower's loan. The pledge activates only on borrowBalanceStored.", smoke: "Remove it and there is no loan to back; the whole product stops." },
+  { name: "QUSDC (official stable coin)", role: "The loan unit and the unit every pledge ends up in.", smoke: "Remove it and the borrow returns nothing and the rescue has nothing to repay with." },
+  { name: "QIEDEX (router and WQIE/QUSDC pool)", role: "Swaps a QIE pledge to QUSDC behind a price floor, and gives the second price opinion.", smoke: "A QIE-only backer cannot pledge; a QUSDC backer still can." },
+  { name: "QIE Oracle (QIE/USD feed)", role: "Partial: one price opinion the guard compares with the pool.", smoke: "A stale read makes the cap and trigger unsafe; a safety layer, not the core move." },
+  { name: "Official wallet tool (presentation only)", role: "Shown beside the chain's own reading on /status-truth. Not on the core path.", smoke: "The contradiction panel disappears; the loop is unaffected." },
+];
+
+export default function ProofPage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="font-serif text-3xl">Proof</h1>
+      <Card>
+        <p className="font-serif text-lg">Contract</p>
+        {KIN_VAULT ? (
+          <p className="mt-2 text-sm">KinVault <AddressLink address={KIN_VAULT} label={KIN_VAULT} /> {DEPLOY_TX ? <>deployed in <TxLink hash={DEPLOY_TX} /></> : null}. The explorer page shows whether the source is verified; this page does not claim it.</p>
+        ) : <p className="mt-2 text-sm text-dim">KinVault is not deployed yet. This page fills in when the address is set. Nothing here claims otherwise.</p>}
+        <Details summary="Official addresses the contract is hard-wired to">
+          <ul className="space-y-1">{Object.entries(OFFICIAL).map(([k, v]) => <li key={k}>{k}: <AddressLink address={v} label={v} /></li>)}</ul>
+        </Details>
+      </Card>
+      <AddChainCard />
+      <Card>
+        <p className="font-serif text-lg">Numbers, with the command that recomputes each one</p>
+        <p className="mt-1 text-xs text-dim">Snapshot at block {CLAIMS.block} from evidence/claims.json. Live recompute: <code>pnpm verify-claims</code> or <a href="/api/claims">/api/claims</a>.</p>
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
+          <thead className="text-dim"><tr><th className="py-1 pr-3">What</th><th className="py-1 pr-3">Value</th><th className="py-1">Recompute</th></tr></thead>
+          <tbody>{CLAIMS.claims.map((c) => <tr key={c.id} className="border-t border-line align-top"><td className="py-2 pr-3">{c.label}</td><td className="py-2 pr-3 font-mono">{c.value} {c.unit}</td><td className="py-2"><code className="break-all text-xs text-dim">{c.recompute}</code></td></tr>)}</tbody>
+        </table></div>
+      </Card>
+      <Card id="status-truth">
+        <p className="font-serif text-lg">Three real borrows that mined and did nothing</p>
+        <p className="mt-1 text-sm text-dim">Each has receipt status 1 and a QIELend failure event. Open one in <a href="/status-truth">status-truth</a> to see the wallet tool and the chain side by side.</p>
+        <ul className="mt-2 space-y-1 text-sm">{FAILED_BORROWS.map((h) => <li key={h}><TxLink hash={h} /> <a href={`/status-truth?tx=${h}`}>compare</a></li>)}</ul>
+      </Card>
+      <Card>
+        <p className="font-serif text-lg">QIE components and what happens without each</p>
+        <ul className="mt-2 space-y-3 text-sm">{COMPONENTS.map((c) => <li key={c.name}><p className="font-semibold">{c.name}</p><p className="text-dim">{c.role}</p><p className="text-dim">Without it: {c.smoke}</p></li>)}</ul>
+      </Card>
+      <Card>
+        <p className="font-serif text-lg">Limitations, stated plainly</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-dim">
+          <li>No liquidation has ever fired on QIELend. Kinline has not prevented one and never claims to.</li>
+          <li>Demand today is zero. The census counts addresses, with our own wallets labelled.</li>
+          <li>The keeper is run by the team through Dec 5. After that anyone can press Rescue by hand.</li>
+          <li>A pledge is a gift once a rescue fires. It earns nothing.</li>
+          <li>The price guard reads spot prices, not a time-weighted average. It bounds the loss; it does not remove manipulation risk.</li>
+          <li>Not audited, not insured. There is no QIE ID integration.</li>
+        </ul>
+      </Card>
+    </div>
+  );
+}
