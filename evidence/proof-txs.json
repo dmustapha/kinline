@@ -28,5 +28,40 @@
     "tx": "0x2b487a964838ec3edadc99b9b64563a999a98aeb8d1536a9c24f569454e006eb",
     "block": 12261254,
     "explorer": "https://mainnet.qie.digital/tx/0x2b487a964838ec3edadc99b9b64563a999a98aeb8d1536a9c24f569454e006eb"
+  },
+  {
+    "label": "seed-wrap",
+    "tx": "0x2a0bc0aaf167c4af855f0b272f8ed869cadcf74e6c1c867aa1a250b388e4393d",
+    "block": 12261269,
+    "explorer": "https://mainnet.qie.digital/tx/0x2a0bc0aaf167c4af855f0b272f8ed869cadcf74e6c1c867aa1a250b388e4393d"
+  },
+  {
+    "label": "seed-approve",
+    "tx": "0xf76faa3c456fd409c2a301d1224227312978912e1a3b9e7cb22b90946107aa29",
+    "block": 12261270,
+    "explorer": "https://mainnet.qie.digital/tx/0xf76faa3c456fd409c2a301d1224227312978912e1a3b9e7cb22b90946107aa29"
+  },
+  {
+    "label": "seed-supply",
+    "tx": "0x456844124b65983272b9255d4eaf3c3c610d88387fc6780e47b4ff4147abb3aa",
+    "block": 12261272,
+    "explorer": "https://mainnet.qie.digital/tx/0x456844124b65983272b9255d4eaf3c3c610d88387fc6780e47b4ff4147abb3aa"
+  },
+  {
+    "label": "seed-enter",
+    "tx": "0xddee804b304444d7976bda57567484b814c634734bcf7b4c78a95a4b76f76c95",
+    "block": 12261274,
+    "explorer": "https://mainnet.qie.digital/tx/0xddee804b304444d7976bda57567484b814c634734bcf7b4c78a95a4b76f76c95"
+  },
+  {
+    "label": "seed-borrow",
+    "tx": "0x18fd4d6b5fddd8ab1761fb71c3ee994d44c3943f6b8bb2b1166f4b821f5b011d",
+    "block": 12261275,
+    "explorer": "https://mainnet.qie.digital/tx/0x18fd4d6b5fddd8ab1761fb71c3ee994d44c3943f6b8bb2b1166f4b821f5b011d"
+  },
+  {
+    "label": "team-a-armed-at",
+    "at": "2026-11-29T16:04:58Z",
+    "note": "near-line position built; aging rule starts here"
   }
 ]

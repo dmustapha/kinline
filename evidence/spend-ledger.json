@@ -48,5 +48,15 @@
     "qieOut": "0.05",
     "qusdcOut": "0",
     "note": "Task 2.2"
+  },
+  {
+    "ts": "2026-11-29T16:04:58Z",
+    "label": "seed-team-a-3qie",
+    "tx": "n/a",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "QIELend qWQIE (collateral) + gas",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Task 2.3 internal TEAM-A spend, no deployer outflow"
   }
 ]
