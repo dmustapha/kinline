@@ -27,3 +27,5 @@ Honesty first: the TEAM wallets (deployer, demo borrowers, backers, caller, drip
 How to read row 10 fairly: the loan, the pledge and the caller in the recorded rescue are all our own TEAM wallets. It proves that the same `rescue` call any stranger can make works against real QIELend, not that anyone outside has used it.
 
 Pages that show the same facts: `/proof` (recompute commands), `/census` (TEAM table and the recompute button), `/status-truth` (row 5), `/demo` (presenter run). Limits and proposals: `LIMITATIONS.md`, `PROPOSALS.md`.
+
+Explorer badge note: the explorer lists KinVault as a partial match. To check the source is the deployed code yourself: `bash scripts/wire/bytecode-match.sh` (needs solc 0.8.24, cast, jq, python3) prints MATCH-OUTSIDE-IMMUTABLES.

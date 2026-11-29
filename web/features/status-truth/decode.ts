@@ -1,10 +1,14 @@
 // File: web/features/status-truth/decode.ts
 // Chain-side reading of one receipt: did QIELend itself say it failed? Pure over a list of logs.
-import { decodeEventLog, type Hex } from "viem";
+import { decodeEventLog, toEventSelector, type Hex } from "viem";
 import { failureAbi } from "../../lib/abis";
 import { qTokenAbi } from "@shared/kinvault-abi";
 import { OFFICIAL } from "@adapters/qie/chain";
-import { readFailure, type FailureReading } from "./codes";
+import { readFailure, type FailureReading } from "../../lib/qielend-codes";
+
+/** viem skips the signature check for a one-event ABI (decodeEventLog: `if (abi.length === 1) return abi[0]`), so every
+ * qQUSDC log with three or more data words (AccrueInterest, Borrow, RepayBorrow) decoded as a Failure. Compare the topic ourselves (wire W-4). */
+const FAILURE_TOPIC = toEventSelector("Failure(uint256,uint256,uint256)");
 
 export interface ReceiptLike {
   status: "success" | "reverted";
@@ -24,15 +28,15 @@ export function readReceipt(receipt: ReceiptLike): ChainReading {
   let borrowEventSeen = false;
   for (const log of receipt.logs) {
     if (log.address.toLowerCase() !== OFFICIAL.qQUSDC.toLowerCase()) continue;
-    try {
-      const e = decodeEventLog({ abi: failureAbi, data: log.data, topics: log.topics as [Hex, ...Hex[]] });
-      if (e.eventName === "Failure") {
+    if (log.topics[0]?.toLowerCase() === FAILURE_TOPIC.toLowerCase()) {
+      try {
+        const e = decodeEventLog({ abi: failureAbi, data: log.data, topics: log.topics as [Hex, ...Hex[]] });
         const a = e.args as unknown as { code: bigint; info: bigint; detail: bigint };
         failure = readFailure(Number(a.code), Number(a.info), Number(a.detail));
+      } catch {
+        // a Failure-shaped topic with undecodable data: leave failure unset
       }
       continue;
-    } catch {
-      // not a Failure event, try the market events
     }
     try {
       const e = decodeEventLog({ abi: qTokenAbi, data: log.data, topics: log.topics as [Hex, ...Hex[]] });

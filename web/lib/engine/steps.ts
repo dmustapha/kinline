@@ -52,6 +52,10 @@ export function onlyOfficialTargets(steps: readonly { to: string }[]): boolean {
   return steps.every((s) => ALLOWED_TARGETS.has(s.to.toLowerCase()));
 }
 
+/** Ids the live builder uses that differ from ours for the same call (wire W-3: it answers `enableCollateral` where we say `enter`).
+ * The alias only renames; the call still has to be byte for byte ours. */
+const BUILDER_ID_ALIAS: Readonly<Record<string, string>> = { enableCollateral: "enter" };
+
 const sameHex = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 /**
@@ -64,7 +68,7 @@ export function verifyBuilderSteps(builder: readonly { id: string; to: string; d
   const verified: Step[] = [];
   let lastIndex = -1;
   for (const s of builder) {
-    const index = expected.findIndex((e) => e.id === s.id);
+    const index = expected.findIndex((e) => e.id === (BUILDER_ID_ALIAS[s.id] ?? s.id));
     const ours = expected[index];
     if (!ours || index <= lastIndex) return null;
     if (!sameHex(ours.to, s.to) || !sameHex(ours.data, s.data) || ours.value !== s.value) return null;

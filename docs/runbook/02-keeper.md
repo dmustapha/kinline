@@ -37,3 +37,6 @@ Needs the repo secret `KEEPER_PRIVATE_KEY` and repo variables `KIN_VAULT_ADDRESS
 
 ## Honest scope
 The keeper is run by the team through Dec 5. After that anyone can press Rescue by hand. The feed is stale; the guard accepts it only because the pool price corroborates it.
+
+## RPC nodes
+The keeper reads and sends through a list of nodes. Unset `QIE_RPC_URL` (or set it to an official node) and it uses rpc5, rpc1 and rpc2 in order; set `QIE_RPC_URLS=a,b,c` to choose the exact list. A non-official URL (a local stub or a fork) is used alone and never fails over to mainnet. The START log line prints `rpcNodes`.

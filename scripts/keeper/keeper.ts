@@ -16,6 +16,7 @@ import {
   createPublicClient,
   createWalletClient,
   encodeFunctionData,
+  fallback,
   formatEther,
   getAbiItem,
   http,
@@ -29,7 +30,8 @@ import {
 } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { kinVaultAbi } from "../../shared/kinvault-abi";
-import { explorerTx, QIE_RPC_URL, qieMainnet } from "../../adapters/qie/chain";
+import { explorerTx, qieMainnet } from "../../adapters/qie/chain";
+import { keeperRpcUrls } from "./rpc";
 import {
   NO_PLEDGE_DROP_AFTER,
   backoffSeconds,
@@ -52,7 +54,7 @@ const LOW_GAS = parseEther("0.005");
 const pledgedEvent = getAbiItem({ abi: kinVaultAbi, name: "Pledged" });
 
 interface Config {
-  rpcUrl: string;
+  rpcUrls: string[];
   vault: Address;
   pollSec: number;
   deployBlock: bigint;
@@ -116,7 +118,7 @@ function loadConfig(argv: string[], env: NodeJS.ProcessEnv): { cfg: Config; key:
   const vault = env.KIN_VAULT_ADDRESS ?? "";
   if (!isAddress(vault)) throw new Error("KIN_VAULT_ADDRESS missing or not an address");
   const cfg: Config = {
-    rpcUrl: env.QIE_RPC_URL ?? QIE_RPC_URL,
+    rpcUrls: keeperRpcUrls(env),
     vault,
     pollSec: Number(env.POLL_SECONDS ?? "60"),
     deployBlock: BigInt(env.DEPLOY_BLOCK ?? "0"),
@@ -331,7 +333,7 @@ async function sleepInterruptible(seconds: number): Promise<void> {
 
 function buildContext(cfg: Config, key: Hex): Ctx {
   const account = privateKeyToAccount(key);
-  const transport = http(cfg.rpcUrl);
+  const transport = fallback(cfg.rpcUrls.map((url) => http(url, { timeout: 15_000, retryCount: 1 })));
   return {
     cfg,
     account,
@@ -356,7 +358,7 @@ async function main(): Promise<void> {
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
   const ctx = buildContext(cfg, key);
-  log({ event: "START", keeper: ctx.account.address, vault: cfg.vault, once: cfg.once, armed: !cfg.dryRun, watchOnly: cfg.watchOnly?.length ?? 0 });
+  log({ event: "START", rpcNodes: cfg.rpcUrls.length, keeper: ctx.account.address, vault: cfg.vault, once: cfg.once, armed: !cfg.dryRun, watchOnly: cfg.watchOnly?.length ?? 0 });
   try {
     do {
       await tick(ctx).catch((err) => log({ event: "TICK_ERROR", error: shortError(err) }));

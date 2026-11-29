@@ -11,7 +11,7 @@
   "packageManager": "pnpm@10.0.0",
   "scripts": {
     "typecheck": "tsc --noEmit -p scripts/keeper/tsconfig.json && pnpm --filter @kinline/web typecheck",
-    "test:ts": "tsx --test scripts/keeper/decide.test.ts scripts/keeper/keeper.stub.test.ts scripts/dust/drip-core.test.ts scripts/dust/debug-p6-drip-core.test.ts scripts/debug-p6-seed-demo.test.ts scripts/keeper/debug-p6-keeper-state.test.ts scripts/keeper/debug-p6-keeper-stub.test.ts",
+    "test:ts": "tsx --test scripts/keeper/decide.test.ts scripts/keeper/keeper.stub.test.ts scripts/dust/drip-core.test.ts scripts/dust/debug-p6-drip-core.test.ts scripts/debug-p6-seed-demo.test.ts scripts/keeper/debug-p6-keeper-state.test.ts scripts/keeper/debug-p6-keeper-stub.test.ts scripts/keeper/wire-w2-rpc.test.ts",
     "test:contracts": "cd contracts && forge test --fork-url https://rpc5mainnet.qie.digital",
     "keeper": "pnpm --filter @kinline/keeper start",
     "keeper:once": "pnpm --filter @kinline/keeper once",

@@ -4,7 +4,7 @@ import { formatUnits, type Address } from "viem";
 import { comptrollerAbi, qTokenAbi } from "@shared/kinvault-abi";
 import { qTokenUserAbi } from "./abis";
 import { publicClient, OFFICIAL } from "./chain";
-import { COMPOUND_ERROR } from "@/features/status-truth/codes";
+import { COMPOUND_ERROR } from "@/lib/qielend-codes";
 
 export interface MarketState {
   collateralFactor: number;

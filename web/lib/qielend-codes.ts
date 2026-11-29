@@ -1,4 +1,4 @@
-// File: web/features/status-truth/codes.ts
+// File: web/lib/qielend-codes.ts (moved from web/features/status-truth/codes.ts by wire W-5: lib/market.ts depends on it, so it must survive deleting the status-truth feature)
 // Decoder tables for QIELend (a Compound V2 fork). The market answers failures with a return code and a
 // `Failure(error, info, detail)` event instead of reverting, so a mined transaction can still have done nothing.
 // Source: Compound V2 ErrorReporter.sol (Error enum, ComptrollerErrorReporter detail codes, FailureInfo subset).

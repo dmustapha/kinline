@@ -158,7 +158,7 @@ describe("GET /api/census (N-1, N-2)", () => {
 
 describe("blockscout paging (N-3)", () => {
   it("throws instead of truncating when one block holds a full page of logs", async () => {
-    const full = Array.from({ length: 1000 }, (_, i) => ({ ...pledgeLog, logIndex: `0x${i.toString(16)}`, blockNumber: "0x5" }));
+    const full = Array.from({ length: 500 }, (_, i) => ({ ...pledgeLog, logIndex: `0x${i.toString(16)}`, blockNumber: "0x5" }));
     vi.stubGlobal("fetch", vi.fn(async () => json({ status: "1", message: "OK", result: full })));
     const { getLogs } = await import("@adapters/qie/blockscout");
     await expect(getLogs({ address: pledgeLog.address, topic0: "0x01", fromBlock: 5, toBlock: 10 })).rejects.toThrow(/refusing to truncate/);

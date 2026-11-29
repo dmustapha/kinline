@@ -1,7 +1,7 @@
 // File: web/features/status-truth/status-truth.test.ts
 import { describe, expect, it } from "vitest";
 import { encodeAbiParameters, encodeEventTopics, type Hex } from "viem";
-import { readFailure, repayCodeMeaning } from "./codes";
+import { readFailure, repayCodeMeaning } from "../../lib/qielend-codes";
 import { readReceipt } from "./decode";
 import { extractStatus, parseSse } from "./mcp";
 import { failureAbi } from "../../lib/abis";

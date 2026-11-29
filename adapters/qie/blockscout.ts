@@ -28,7 +28,9 @@ export interface GetLogsParams {
   signal?: AbortSignal;
 }
 
-const PAGE_SIZE = 1000;
+/** The live explorer returns at most 500 rows per getLogs call and ignores page and offset (wire W-1, measured 2026-11-29).
+ * A window that returns 500 rows is therefore full, so it must be continued; with 1000 here a full page looked complete and truncated silently. */
+export const PAGE_SIZE = 500;
 
 function requestSignal(outer: AbortSignal | undefined): AbortSignal {
   const perRequest = AbortSignal.timeout(20_000);
