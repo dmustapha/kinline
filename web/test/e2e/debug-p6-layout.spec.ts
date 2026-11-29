@@ -42,14 +42,28 @@ test("a demo step link navigates without a full page reload (F-17)", async ({ pa
   expect(marker).toBe(42);
 });
 
+// The staged TEAM positions are idle between demos, so the gauge has nothing to draw there. Any real QIELend borrower with live
+// debt draws the same gauge, so the spec tries the staged positions first and then three public mainnet borrowers (read only).
+// It skips only when none of them can be read, so a green run now means the legend was measured (verify milestone, DH-8).
+const GAUGE_CANDIDATES = [
+  NEAR_LINE,
+  "0x0b2f4555166814c6480c58b15422ce65cb564852",
+  "0x8cda928514d6f03a2f3b6d0c592bd45c92218300",
+  "0x67f69af62478bd718da1b9639ed387b95759dc83",
+  "0x2d0aecc715e105bc223110387f73c35b04d3d2e6",
+];
+
 test("the health gauge labels do not overlap at 360 px (F-21)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto(`/rescue/${NEAR_LINE}`);
-  await expect(page.locator("main")).toBeVisible();
-  // The gauge is drawn only when the vault can read a health for this live position; otherwise there is nothing to pin.
   const meter = page.getByRole("meter");
-  const drawn = await meter.waitFor({ timeout: 30_000 }).then(() => true).catch(() => false);
-  test.skip(!drawn, "no readable live health for the staged position right now");
+  let drawn = false;
+  for (const borrower of GAUGE_CANDIDATES) {
+    await page.goto(`/rescue/${borrower}`);
+    await expect(page.locator("main")).toBeVisible();
+    drawn = await meter.waitFor({ timeout: 20_000 }).then(() => true).catch(() => false);
+    if (drawn) break;
+  }
+  test.skip(!drawn, "no candidate position has a readable live health right now");
   // Below md the labels are a legend list right after the bar.
   const legend = meter.locator("xpath=following-sibling::ul[1]/li");
   await expect(legend).toHaveCount(2);
@@ -59,4 +73,5 @@ test("the health gauge labels do not overlap at 360 px (F-21)", async ({ page })
   if (!a || !b) return;
   const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   expect(overlap).toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

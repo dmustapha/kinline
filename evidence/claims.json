@@ -1,13 +1,13 @@
 {
   "schema": "kinline.claims.v1",
   "chainId": 1990,
-  "block": "12263517",
-  "blockTimestamp": "1795976397",
+  "block": "12266169",
+  "blockTimestamp": "1795986008",
   "claims": [
     {
       "id": "feed-age",
       "label": "QIE/USD feed age",
-      "value": "111157",
+      "value": "120768",
       "unit": "seconds",
       "source": "rpc",
       "recompute": "cast call 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17 \"latestRoundData()(uint80,int256,uint256,uint256,uint80)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -23,7 +23,7 @@
     {
       "id": "pool-price",
       "label": "WQIE/QUSDC pool spot price",
-      "value": "0.168272036431565243",
+      "value": "0.168296656044955169",
       "unit": "USD",
       "source": "rpc",
       "recompute": "cast call 0x73a3cCF7da7e473ed2e9994aE764f0E30f4e4DFe \"getReserves()(uint112,uint112,uint32)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -31,7 +31,7 @@
     {
       "id": "feed-pool-gap",
       "label": "feed to pool gap",
-      "value": "81",
+      "value": "79",
       "unit": "bps",
       "source": "rpc",
       "recompute": "derived from feed-price and pool-price"

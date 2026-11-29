@@ -1,16 +1,17 @@
 // File: scripts/verify-claims.ts
 // Recomputes every headline number from chain state (RPC at one pinned block plus Blockscout logs to that block)
 // and writes evidence/claims.json for the clean-room diff. Read-only: no key, no transaction.
-// Exit code 1 if any check fails. Vault checks are SKIPPED, and recorded as skipped, until KIN_VAULT_ADDRESS is set.
+// Exit code 1 if any check fails. Vault checks use KIN_VAULT_ADDRESS, else deployments/mainnet.json; they are SKIPPED, and recorded as skipped, only when neither exists.
 //
 // Run: pnpm verify-claims          (optional env: KIN_VAULT_ADDRESS, QIE_RPC_URL)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, formatUnits, getAbiItem, http, isAddress, toEventSelector, type Address } from "viem";
+import { createPublicClient, formatUnits, getAbiItem, http, toEventSelector, type Address } from "viem";
 import { comptrollerAbi, feedAbi, kinVaultAbi, pairAbi, qTokenAbi } from "../shared/kinvault-abi";
 import { OFFICIAL, QIE_RPC_URL, qieMainnet } from "../adapters/qie/chain";
 import { getLogs, wordAsAddress } from "../adapters/qie/blockscout";
+import { resolveVaultAddress } from "./vault-address";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "..", "evidence", "claims.json");
@@ -101,11 +102,11 @@ async function main(): Promise<void> {
   const block = await client.getBlockNumber();
   const blockTime = (await client.getBlock({ blockNumber: block })).timestamp;
   const claims = [...(await marketClaims(block, blockTime)), ...(await censusClaims(block))];
-  const vaultEnv = process.env.KIN_VAULT_ADDRESS;
+  const vault = resolveVaultAddress(process.env.KIN_VAULT_ADDRESS, join(HERE, "..", "deployments", "mainnet.json"));
   const checks: Check[] = [];
   const skipped: string[] = [];
-  if (vaultEnv && isAddress(vaultEnv)) checks.push(...(await vaultChecks(vaultEnv, block)));
-  else skipped.push("vault-code", "vault-params: KIN_VAULT_ADDRESS not set");
+  if (vault) checks.push(...(await vaultChecks(vault, block)));
+  else skipped.push("vault-code", "vault-params: no KIN_VAULT_ADDRESS and no readable deployments/mainnet.json");
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, `${JSON.stringify({ schema: "kinline.claims.v1", chainId: 1990, block: block.toString(), blockTimestamp: blockTime.toString(), claims, checks, skipped }, null, 2)}\n`);
   for (const c of claims) console.log(`${c.id.padEnd(20)} ${c.value} ${c.unit}`);

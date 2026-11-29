@@ -1,6 +1,6 @@
 {
   "schema": "kinline.census.v1",
-  "block": 12263578,
+  "block": 12266301,
   "deployed": true,
   "headline": "4 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 0 are external. On QIELend as a whole, 5 addresses hold a loan right now and 16 have ever borrowed (these are the market, not Kinline users).",
   "market": {
@@ -129,8 +129,10 @@
   ],
   "computedFrom": [
     "Blockscout module=logs getLogs on qQUSDC (Borrow, RepayBorrow, LiquidateBorrow) and on KinVault (Pledged, Rescued, Released), toBlock pinned",
-    "qQUSDC.borrowBalanceStored(address) for every distinct borrower",
-    "team-wallets.json for TEAM labels; funding hops from Blockscout transaction lists"
+    "qQUSDC.borrowBalanceStored(address) and KinVault.pledges(address) at the pinned block",
+    "team-wallets.json for TEAM labels",
+    "funding hops: the first 50 normal transactions of each address from Blockscout txlist, two hops deep; funding through internal transactions is not seen, and a failed lookup fails the whole census instead of counting anyone as external",
+    "participants are pledge borrowers, pledge backers and rescued borrowers; the address that called rescue is not counted as a participant"
   ],
   "stale": false
 }

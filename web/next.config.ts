@@ -13,6 +13,11 @@ const config: NextConfig = {
   async rewrites() {
     return [{ source: "/api/census.json", destination: "/api/census" }];
   },
+  // /app used to redirect inside the page, which the browser followed after hydration and logged "Failed to fetch RSC
+  // payload" console errors on about 2 loads in 5 (verify milestone). A server redirect leaves no client work to fail.
+  async redirects() {
+    return [{ source: "/app", destination: "/app/borrow", permanent: false }];
+  },
   async headers() {
     return [
       {
