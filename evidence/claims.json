@@ -1,13 +1,13 @@
 {
   "schema": "kinline.claims.v1",
   "chainId": 1990,
-  "block": "12258287",
-  "blockTimestamp": "1795957429",
+  "block": "12261203",
+  "blockTimestamp": "1795968009",
   "claims": [
     {
       "id": "feed-age",
       "label": "QIE/USD feed age",
-      "value": "92189",
+      "value": "102769",
       "unit": "seconds",
       "source": "rpc",
       "recompute": "cast call 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17 \"latestRoundData()(uint80,int256,uint256,uint256,uint80)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -23,7 +23,7 @@
     {
       "id": "pool-price",
       "label": "WQIE/QUSDC pool spot price",
-      "value": "0.168430973981320919",
+      "value": "0.168280110448476868",
       "unit": "USD",
       "source": "rpc",
       "recompute": "cast call 0x73a3cCF7da7e473ed2e9994aE764f0E30f4e4DFe \"getReserves()(uint112,uint112,uint32)\" --rpc-url https://rpc5mainnet.qie.digital"
@@ -31,7 +31,7 @@
     {
       "id": "feed-pool-gap",
       "label": "feed to pool gap",
-      "value": "72",
+      "value": "80",
       "unit": "bps",
       "source": "rpc",
       "recompute": "derived from feed-price and pool-price"
@@ -93,9 +93,17 @@
       "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
     }
   ],
-  "checks": [],
-  "skipped": [
-    "vault-code",
-    "vault-params: KIN_VAULT_ADDRESS not set"
-  ]
+  "checks": [
+    {
+      "id": "vault-code",
+      "pass": true,
+      "detail": "runtime code present at 0xedf560be4cd840f4cf1b31f980567e9ee9d67873"
+    },
+    {
+      "id": "vault-params",
+      "pass": true,
+      "detail": "tip 500, trigger 1250000000000000000, target 1500000000000000000, cooldown 3600, maxFeedAge 86400, band 500, slippage 200, baseCap 500000, capStep 500000, minPledge 50000"
+    }
+  ],
+  "skipped": []
 }
