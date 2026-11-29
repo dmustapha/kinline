@@ -1,0 +1,12 @@
+{
+  "chainId": 1990,
+  "kinVault": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+  "deployTx": "0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4",
+  "deployBlock": 12261151,
+  "deployer": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+  "verified": true,
+  "deployedAt": "2026-11-29T15:57:11Z",
+  "explorer": "https://mainnet.qie.digital/address/0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+  "verifiedMethod": "blockscout standard-json upload (API), via_ir true, paris, optimizer 200",
+  "verifiedAt": "2026-11-29T16:00:15Z"
+}
