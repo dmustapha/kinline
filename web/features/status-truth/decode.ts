@@ -52,3 +52,8 @@ export function readReceipt(receipt: ReceiptLike): ChainReading {
   }
   return { receiptStatus: "success", failure: null, borrowEventSeen, verdict: "UNCLEAR", sentence: "The transaction mined and QIELend reported no failure, but it is not a borrow." };
 }
+
+/** The wallet tool said "success" (any casing) while the chain says the call failed quietly or reverted. */
+export function toolDisagrees(txStatus: string | null, verdict: ChainReading["verdict"]): boolean {
+  return txStatus?.trim().toLowerCase() === "success" && (verdict === "FAILED_QUIETLY" || verdict === "REVERTED");
+}

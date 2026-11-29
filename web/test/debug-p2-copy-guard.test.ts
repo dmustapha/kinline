@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = resolve(__dirname, "../..");
-const DASH = /[–—]/;
+const DASH = new RegExp(String.fromCharCode(91, 0x2013, 0x2014, 93));
 const SKIP = new Set(["node_modules", ".next", "test-results", "playwright-report", "lib-ignored"]);
 
 function walk(dir: string, exts: string[], out: string[] = []): string[] {

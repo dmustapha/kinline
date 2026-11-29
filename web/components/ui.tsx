@@ -1,5 +1,6 @@
 // File: web/components/ui.tsx
 // Small presentational primitives. Warm editorial dark: neutral black, amber accent, muted jewel verdicts.
+import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { explorerAddress, explorerTx } from "@/lib/chain";
 import { shortAddress, shortHash } from "@/lib/format";
@@ -40,7 +41,7 @@ export function Button({ variant = "primary", className = "", ...rest }: ButtonH
 export function LinkButton({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: "primary" | "ghost" }) {
   const base = "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold no-underline transition";
   const look = variant === "primary" ? "bg-amber text-ink hover:bg-[#ffc766] hover:text-ink" : "border border-line text-text hover:border-amber hover:text-amber";
-  return <a href={href} className={`${base} ${look}`}>{children}</a>;
+  return <Link href={href} className={`${base} ${look}`}>{children}</Link>;
 }
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
@@ -63,16 +64,16 @@ export function Details({ summary, children }: { summary: string; children: Reac
 }
 
 export function TxLink({ hash }: { hash: string }) {
-  return <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="font-mono text-xs">{shortHash(hash)}</a>;
+  return <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="break-all font-mono text-xs">{shortHash(hash)}</a>;
 }
 
 export function AddressLink({ address, label }: { address: string; label?: string }) {
-  return <a href={explorerAddress(address)} target="_blank" rel="noreferrer" className="font-mono text-xs">{label ?? shortAddress(address)}</a>;
+  return <a href={explorerAddress(address)} target="_blank" rel="noreferrer" className="break-all font-mono text-xs">{label ?? shortAddress(address)}</a>;
 }
 
 export function Skeleton({ lines = 3 }: { lines?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading" className="space-y-2">
+    <div role="status" aria-busy="true" aria-label="Loading" className="space-y-2">
       {Array.from({ length: lines }, (_, i) => (
         <div key={i} className="h-4 animate-pulse rounded bg-raised" style={{ width: `${90 - i * 15}%` }} />
       ))}

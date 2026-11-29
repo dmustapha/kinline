@@ -62,3 +62,21 @@ export function cooldownSentence(secondsLeft: number): string {
   const minutes = Math.ceil(secondsLeft / 60);
   return `A rescue just happened. Try again in ${minutes <= 1 ? "about a minute" : `${minutes} minutes`}.`;
 }
+
+export type AmountCheck = { ok: true; raw: bigint } | { ok: false; message: string };
+
+/** One validator for every typed amount (F-11, F-15): empty, not a plain decimal, too many decimals, or zero. */
+export function validateAmount(text: string, decimals: number): AmountCheck {
+  const clean = text.trim();
+  if (clean === "") return { ok: false, message: "Type an amount." };
+  if (!/^\d*\.?\d*$/.test(clean) || clean === ".") return { ok: false, message: "That is not a number. Type a plain amount such as 0.10." };
+  const raw = parseUnitsSafe(clean, decimals);
+  if (raw === null) return { ok: false, message: `Use at most ${decimals} digits after the point.` };
+  if (raw === 0n) return { ok: false, message: "Type an amount above zero." };
+  return { ok: true, raw };
+}
+
+/** Feed age in plain words, in days once it is a day or more (the stale-feed line on the rescue screens). */
+export function feedAgeWords(seconds: number): string {
+  return seconds >= 86400 ? `${(seconds / 86400).toFixed(1)} days` : formatAge(seconds);
+}

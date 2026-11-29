@@ -17,10 +17,13 @@ export function DustButton() {
     setBusy(true);
     try {
       const res = await fetch("/api/dust", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: account }) });
-      const body = (await res.json()) as { ok: boolean; message?: string; txHash?: string; label?: string };
+      // Refusals (LEDGER_UNAVAILABLE, RPC_UNAVAILABLE, BUSY_TRY_AGAIN, SEND_UNCERTAIN, ...) carry their own plain-language
+      // message; SEND_UNCERTAIN also carries the hash, so the visitor can check the explorer before asking again.
+      const body = (await res.json().catch(() => null)) as { ok: boolean; message?: string; txHash?: string; label?: string } | null;
+      if (!body) { setResult({ ok: false, message: "The drip service answered with an error. It may not have sent anything; check your wallet, then try again in a minute." }); return; }
       setResult({ ok: body.ok, message: body.ok ? (body.label ?? "Sent.") : (body.message ?? "Refused."), tx: body.txHash });
     } catch {
-      setResult({ ok: false, message: "Could not reach the drip service. Ask the team for a few cents of QIE." });
+      setResult({ ok: false, message: "Could not reach the drip service. Check your wallet in case a drip arrived, otherwise ask the team for a few cents of QIE." });
     } finally { setBusy(false); }
   }
 

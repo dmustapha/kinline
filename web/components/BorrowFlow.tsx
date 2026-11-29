@@ -2,22 +2,26 @@
 // Guided borrow (C4): type the QIE, read one sentence, tap Borrow, approve each step. Every step is verified on chain.
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatUnits } from "viem";
 import { fetchQuote, type Quote } from "@adapters/qie/qielend-api";
 import { adviseCap } from "@/lib/engine/cap";
 import { planBorrowSteps, repayMaxSteps, stepTookEffect, type Step, type StepPlan } from "@/lib/engine/steps";
-import { readMarket, readPosition, type MarketState } from "@/lib/market";
+import { codeSentence, dryRunStep, readMarket, readPosition, type MarketState } from "@/lib/market";
 import { readPrices, type PriceSnapshot } from "@/lib/prices";
-import { formatAge, formatUsdc } from "@/lib/format";
+import { formatAge, formatUsdc, validateAmount } from "@/lib/format";
 import { explainError } from "@/lib/errors";
 import { publicClient } from "@/lib/chain";
 import { walletClientFor } from "@/lib/wallet";
 import { Button, Card, Details, Field, Notice, Skeleton, TxLink, inputClass } from "./ui";
 import { ShareCard } from "./ShareCard";
 import { useWallet } from "./WalletProvider";
+import { guarded } from "./async-guards";
 
-type ChipState = "waiting" | "active" | "done" | "rejected";
+type ChipState = "waiting" | "active" | "done" | "rejected" | "refused" | "cancelled" | "failed";
+
+/** Thrown when the dry run says QIELend would answer the step with a failure code; nothing has been signed. */
+class StepRefused extends Error {}
 
 export function BorrowFlow() {
   const { account, provider, connect } = useWallet();
@@ -32,6 +36,7 @@ export function BorrowFlow() {
   const [message, setMessage] = useState<{ tone: "good" | "bad" | "info"; text: string; tx?: string } | null>(null);
   const [debt, setDebt] = useState<bigint | null>(null);
   const [busy, setBusy] = useState(false);
+  const flight = useRef(false); // a double tap never starts a second sequence (F-4)
 
   useEffect(() => {
     Promise.all([readPrices(), readMarket()]).then(([p, m]) => { setPrices(p); setMarket(m); }).catch((e) => setLoadError(explainError(e).body));
@@ -42,17 +47,26 @@ export function BorrowFlow() {
     readPosition(account).then((p) => setDebt(p.debt)).catch(() => setDebt(null));
   }, [account, message]);
 
-  const qieAmount = Number(qieText);
+  // One parser for the typed amount (F-15): "1e3", " 2 " with junk, or "0x10" are not amounts.
+  const qieCheck = validateAmount(qieText, 18);
+  const qieNormalized = qieCheck.ok ? formatUnits(qieCheck.raw, 18) : null;
+  const qieAmount = qieNormalized ? Number(qieNormalized) : Number.NaN;
   const advice = useMemo(() => {
     if (!prices || !market || !Number.isFinite(qieAmount) || qieAmount <= 0) return null;
     const existingDebtUsd = debt ? Number(formatUnits(debt, 6)) : 0;
     return adviseCap({ qieIn: qieAmount, collateralFactor: market.collateralFactor, priceUsd: prices.worseUsd, existingDebtUsd, poolCashUsd: market.cashUsd });
   }, [prices, market, qieAmount, debt]);
 
+  // Debounced, and a reply for an earlier amount never lands after a newer one (F-15).
   useEffect(() => {
-    if (!advice || advice.safeBorrowUsd <= 0) { setQuote(null); return; }
-    fetchQuote(qieText, (Math.floor(advice.safeBorrowUsd * 1e6) / 1e6).toString()).then(setQuote).catch(() => setQuote(null));
-  }, [advice, qieText]);
+    setQuote(null);
+    if (!advice || advice.safeBorrowUsd <= 0 || !qieNormalized) return;
+    let stale = false;
+    const timer = setTimeout(() => {
+      fetchQuote(qieNormalized, (Math.floor(advice.safeBorrowUsd * 1e6) / 1e6).toString()).then((q) => { if (!stale) setQuote(q); }).catch(() => { if (!stale) setQuote(null); });
+    }, 400);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [advice, qieNormalized]);
 
   const borrowText = advice ? (Math.floor(advice.safeBorrowUsd * 1e6) / 1e6).toFixed(6) : "0";
 
@@ -64,12 +78,31 @@ export function BorrowFlow() {
     return hash;
   }
 
+  /** Dry run first (F-14): a nonzero QIELend code stops the flow before the wallet opens. */
+  async function checkStep(step: Step, from: `0x${string}`) {
+    const code = await dryRunStep(step, from);
+    if (code === null) return;
+    setChips((c) => ({ ...c, [step.id]: "refused" }));
+    throw new StepRefused(codeSentence(step.label, code));
+  }
+
+  async function oneStep(step: Step, from: `0x${string}`): Promise<`0x${string}`> {
+    setChips((c) => ({ ...c, [step.id]: "active" }));
+    try {
+      await checkStep(step, from);
+      return await sendStep(step, from);
+    } catch (err) {
+      // A cancelled or failed step never stays "active".
+      if (!(err instanceof StepRefused)) setChips((c) => ({ ...c, [step.id]: explainError(err).name === "UserRejected" ? "cancelled" : "failed" }));
+      throw err;
+    }
+  }
+
   async function runSteps(steps: Step[]): Promise<boolean> {
     if (!account) return false;
     for (const step of steps) {
-      setChips((c) => ({ ...c, [step.id]: "active" }));
       const before = await readPosition(account);
-      const hash = await sendStep(step, account);
+      const hash = await oneStep(step, account);
       setHashes((h) => ({ ...h, [step.id]: hash }));
       const after = await readPosition(account);
       if (!stepTookEffect(step.id, before, after)) {
@@ -82,28 +115,38 @@ export function BorrowFlow() {
     return true;
   }
 
-  async function onBorrow() {
-    if (!account) { await connect(); return; }
+  function onBorrow() {
+    if (!account) return connect();
+    return guarded(flight, borrowSequence);
+  }
+
+  async function borrowSequence() {
+    if (!account) return;
     setBusy(true); setMessage(null); setChips({}); setHashes({});
     try {
-      const built = await planBorrowSteps(account, qieText, borrowText);
+      if (!qieNormalized) return;
+      const built = await planBorrowSteps(account, qieNormalized, borrowText);
       setPlan(built);
       if (!built.ready) { setMessage({ tone: "bad", text: built.blockers.join(" ") || "QIELend says this cannot be built right now." }); return; }
       const ok = await runSteps(built.steps);
       if (ok) setMessage({ tone: "good", text: "Your loan is live. Invite someone to back it with the link below." });
     } catch (err) {
-      setMessage({ tone: "bad", text: explainError(err).body });
+      setMessage({ tone: "bad", text: err instanceof StepRefused ? err.message : explainError(err).body });
     } finally { setBusy(false); }
   }
 
-  async function onRepayAll() {
+  function onRepayAll() {
+    return guarded(flight, repaySequence);
+  }
+
+  async function repaySequence() {
     if (!account || debt === null || debt === 0n) return;
     setBusy(true); setMessage(null);
     try {
       const ok = await runSteps(repayMaxSteps(debt));
       if (ok) setMessage({ tone: "good", text: "Loan repaid in full. If someone pledged, they can now release their pledge." });
     } catch (err) {
-      setMessage({ tone: "bad", text: explainError(err).body });
+      setMessage({ tone: "bad", text: err instanceof StepRefused ? err.message : explainError(err).body });
     } finally { setBusy(false); }
   }
 
@@ -115,14 +158,14 @@ export function BorrowFlow() {
       {loadError ? <Notice tone="bad" title="Could not read the market">{loadError}</Notice> : null}
       <Card>
         <Field label="How much QIE will you put in?" hint="QIE">
-          <input className={inputClass} inputMode="decimal" value={qieText} onChange={(e) => setQieText(e.target.value)} aria-describedby="advice" />
+          <input className={inputClass} inputMode="decimal" value={qieText} onChange={(e) => setQieText(e.target.value)} aria-describedby="advice" aria-invalid={!qieCheck.ok} />
         </Field>
         <div id="advice" className="mt-4 min-h-16">
           {!prices || !market ? <Skeleton lines={2} /> : advice && advice.safeBorrowUsd > 0 ? (
             <p className="font-serif text-xl leading-snug">
               You can safely borrow up to <span className="text-amber">{advice.safeBorrowUsd.toFixed(4)} QUSDC</span>. Your loan is in danger if QIE falls below <span className="text-amber">${advice.dangerPriceUsd.toFixed(4)}</span>.
             </p>
-          ) : <p className="text-dim">Type an amount of QIE above zero.</p>}
+          ) : <p className="text-dim">Type an amount of QIE above zero.{!qieCheck.ok && qieText.trim() !== "" ? ` ${qieCheck.message}` : ""}</p>}
           {advice && advice.safeBorrowUsd > 0 ? <p className="mt-2 text-xs text-dim">This is advice, not a promise. QIELend decides the real limit, and every step below is checked against what QIELend actually did.</p> : null}
         </div>
         {prices ? (
@@ -143,7 +186,7 @@ export function BorrowFlow() {
             {plan.steps.map((s, i) => (
               <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm">
                 <span>{i + 1}. {s.label}</span>
-                <span className={chips[s.id] === "done" ? "text-emerald" : chips[s.id] === "rejected" ? "text-garnet" : "text-dim"}>
+                <span className={chips[s.id] === "done" ? "text-emerald" : chips[s.id] === "rejected" || chips[s.id] === "refused" || chips[s.id] === "failed" ? "text-garnet" : "text-dim"}>
                   {chips[s.id] ?? "waiting"} {hashes[s.id] ? <TxLink hash={hashes[s.id] ?? ""} /> : null}
                 </span>
               </li>

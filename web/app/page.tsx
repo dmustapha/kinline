@@ -1,9 +1,10 @@
 // File: web/app/page.tsx
 // Landing. First visit shows real state with no wallet: the one-line rule, the honest premise, the census strip, one CTA.
+import Link from "next/link";
 import { CensusStrip } from "@/components/CensusStrip";
 import { Card, LinkButton, Notice } from "@/components/ui";
 import { getCensus } from "@/lib/census";
-import { ARMED_BORROWER } from "@/lib/config";
+import { ARMED_BORROWER, TRIGGER_HF } from "@/lib/config";
 import { claimValue, CLAIMS } from "@/lib/claims";
 import { formatAge } from "@/lib/format";
 
@@ -37,9 +38,9 @@ export default async function Landing() {
     <div className="space-y-8">
       <section className="relative">
         <HealthLineArt />
-        <h1 className="relative max-w-2xl font-serif text-4xl leading-tight text-text sm:text-5xl">A bound backer's pledge can repay your QIELend loan, and only that, whenever anyone presses Rescue.</h1>
+        <h1 className="relative max-w-2xl font-serif text-4xl leading-tight text-text sm:text-5xl">A bound backer's pledge can repay your QIELend loan, and only that, when the loan nears the line and anyone presses Rescue.</h1>
         <p className="mt-4 max-w-2xl text-dim">
-          No liquidation has fired on QIELend yet; any stranger can trigger one at any block. The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old
+          No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old
           (read at block {CLAIMS.block}).
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
@@ -47,13 +48,13 @@ export default async function Landing() {
           <LinkButton href="/app/borrow" variant="ghost">Borrow against QIE</LinkButton>
           <LinkButton href="/app/pledge" variant="ghost">Back someone</LinkButton>
         </div>
-        <p className="mt-3 text-xs text-dim">New to QIE? <a href="/proof#add-chain">Add QIE Mainnet to your wallet</a> first.</p>
+        <p className="mt-3 text-xs text-dim">New to QIE? <Link href="/proof#add-chain">Add QIE Mainnet to your wallet</Link> first.</p>
       </section>
       {result ? <CensusStrip census={result.census} stale={result.stale} /> : <Notice tone="warn" title="Census unavailable">The explorer did not answer. The numbers on the <a href="/proof">proof page</a> are a stamped snapshot you can recompute.</Notice>}
       <section className="grid gap-4 sm:grid-cols-3">
         <Card><p className="font-serif text-lg text-text">1. Borrow</p><p className="mt-2 text-sm text-dim">Hold QIE, want dollars, do not want to sell. The page caps the loan with room to spare and shows the price where it turns dangerous.</p></Card>
         <Card><p className="font-serif text-lg text-text">2. A backer pledges</p><p className="mt-2 text-sm text-dim">One backer, bound to your address, locks a small pledge: a gift that can repay your loan and nothing else. Whatever is not spent returns to them.</p></Card>
-        <Card><p className="font-serif text-lg text-text">3. Anyone presses Rescue</p><p className="mt-2 text-sm text-dim">When health drops under 1.25, any wallet can press one button. QIELend must answer yes or the whole thing is undone.</p></Card>
+        <Card><p className="font-serif text-lg text-text">3. Anyone presses Rescue</p><p className="mt-2 text-sm text-dim">When health drops under {TRIGGER_HF} and a pledge is active, any wallet can press one button. QIELend must answer yes or the whole thing is undone.</p></Card>
       </section>
       <Card id="families-abroad">
         <p className="font-serif text-lg text-text">For families spread across borders</p>

@@ -61,3 +61,36 @@ export function parseWatchOnly(raw: string | undefined): string[] | null {
   if (!list.every((a) => /^0x[0-9a-f]{40}$/.test(a))) throw new Error("KEEPER_WATCH_ONLY holds a malformed address");
   return [...new Set(list)];
 }
+
+export interface KeeperState {
+  vault: string;
+  lastBlock: string;
+  borrowers: string[];
+  lastOkRefreshAt: number;
+}
+
+/** A saved state is trusted only when it has the exact shape and belongs to this vault. Anything else means rescan. */
+export function parseState(raw: unknown, vault: string): KeeperState | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const s = raw as Record<string, unknown>;
+  if (typeof s.vault !== "string" || s.vault.toLowerCase() !== vault.toLowerCase()) return null;
+  if (typeof s.lastBlock !== "string" || !/^\d+$/.test(s.lastBlock)) return null;
+  if (!Array.isArray(s.borrowers) || !s.borrowers.every((b) => typeof b === "string" && /^0x[0-9a-f]{40}$/.test(b))) return null;
+  const at = typeof s.lastOkRefreshAt === "number" && Number.isFinite(s.lastOkRefreshAt) ? s.lastOkRefreshAt : 0;
+  return { vault: vault.toLowerCase(), lastBlock: s.lastBlock, borrowers: [...s.borrowers], lastOkRefreshAt: at };
+}
+
+/** The lock file holds "pid" (old format) or "pid:startTime". The start time guards against a reused PID. */
+export function parseLock(text: string): { pid: number; start: string } {
+  const [pidPart = "", ...rest] = text.trim().split(":");
+  const pid = Number(pidPart);
+  return { pid: Number.isInteger(pid) && pid > 0 ? pid : 0, start: rest.join(":") };
+}
+
+/** A borrower leaves the watch list only after this many consecutive NO_PLEDGE reads (one lagging read must not unwatch it). */
+export const NO_PLEDGE_DROP_AFTER = 2;
+
+/** True when a pending transaction should still block a new send: it has no receipt yet and is younger than maxAgeMs. */
+export function pendingBlocksSend(hasReceipt: boolean, ageMs: number, maxAgeMs = 600_000): boolean {
+  return !hasReceipt && ageMs < maxAgeMs;
+}

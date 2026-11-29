@@ -8,19 +8,38 @@ import { useState } from "react";
 import { encodeFunctionData, type Address } from "viem";
 import { kinVaultAbi } from "@shared/kinvault-abi";
 import { ARMED_BORROWER, FAILED_BORROWS, KIN_VAULT, SPARE_BORROWER } from "@/lib/config";
-import { formatHealth, formatUsdc, healthNumber, shortAddress } from "@/lib/format";
-import { requireVault } from "@/lib/vault";
-import { teamLabel } from "@/lib/team";
+import { formatHealth } from "@/lib/format";
+import { describeParams, healthReading, previewSentence, requireVault } from "@/lib/vault";
+import { labelFor } from "@/lib/team";
 import { Button, Card, LinkButton, Notice, Pill, Skeleton, TxLink } from "./ui";
 import { DustButton } from "./DustButton";
 import { TxStatus } from "./TxStatus";
 import { useRescueState } from "./useRescueState";
+import { SLOW_TEXT, useSlow } from "./useSlow";
 import { useTx } from "./useTx";
 import { useWallet } from "./WalletProvider";
 
 const RECORDED_TX = process.env.NEXT_PUBLIC_RECORDED_RESCUE_TX ?? "";
 
 type Mode = "presenter" | "judge";
+
+/**
+ * What the presenter says at each step, as data so the copy is pinned by a test (F-1, F-8). `cooldown` is read from the
+ * vault ("1 hour"). Step 6: the chain checks the cooldown BEFORE health (PD-6), so a second press right after a rescue
+ * reverts Cooldown; never say it was refused for being healthy.
+ */
+export function demoSay(cooldown = "1 hour"): Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, string> {
+  return {
+    1: "No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. This page counts every address, and our wallets are marked TEAM.",
+    2: "A fresh wallet holds two QIE and wants dollars. The page caps the loan with room to spare. Each step is checked on chain.",
+    3: "A backer is bound to exactly one borrower address, with dollars or plain QIE. A pledge turns active only when QIELend itself reports debt.",
+    4: "This borrow mined with status one. The wallet tool says success, QIELend says failed. The vault never calls that tool.",
+    5: "This is the same call any stranger can make. The position, the backer and the caller here are all our own labelled TEAM wallets, so this is a proof of the mechanism, not a customer. The vault repays only what is needed, and the whole press is undone unless QIELend says yes.",
+    6: `Press it again right away and the vault refuses: a rescue just happened, so the ${cooldown} cooldown applies. Once the cooldown is over, the same press is refused because the loan is back above the line. There is no function that sends the pledge anywhere else.`,
+    7: "When the borrower repays, the rest of the pledge returns to the backer and the borrower's record grows by one.",
+    8: "Recompute it yourself. The external count reads what the chain says.",
+  };
+}
 
 function Step({ n, title, say, children }: { n: number; title: string; say: string; children: React.ReactNode }) {
   return (
@@ -32,28 +51,38 @@ function Step({ n, title, say, children }: { n: number; title: string; say: stri
   );
 }
 
+/** The small health pill; an unreadable health (price check refusing, or no QIE collateral) is never shown as 0 (F-2). */
+function HealthPill({ reading }: { reading: ReturnType<typeof healthReading> }) {
+  if (reading.kind === "no-loan") return <Pill>no loan</Pill>;
+  if (reading.kind === "unreadable") return <Pill>health not shown: price check or collateral</Pill>;
+  return <Pill tone={reading.kind === "above-line" ? "good" : "warn"}>health {reading.value.toFixed(2)}</Pill>;
+}
+
 export function DemoGuided() {
   const { account } = useWallet();
   const [mode, setMode] = useState<Mode>("presenter");
   const [useSpare, setUseSpare] = useState(false);
   const target: Address | null = useSpare ? SPARE_BORROWER : ARMED_BORROWER;
   const { state, refresh } = useRescueState(target, account);
-  const { state: tx, run, reset } = useTx();
+  const { state: tx, run, busy, lastBlock } = useTx();
+  const slow = useSlow(state.loading);
 
   if (!KIN_VAULT) return <Notice tone="warn" title="Not deployed yet">KinVault is not on mainnet yet, so the guided run has nothing to run. It lights up when the address is set.</Notice>;
 
   const preview = state.preview;
   const ready = Boolean(preview?.allowed && state.dry?.ok);
-  const banner = !target ? { tone: "warn" as const, text: "No staged position is configured (NEXT_PUBLIC_ARMED_BORROWER)." }
-    : state.loading ? { tone: "info" as const, text: "Reading the chain" }
+  const say = demoSay(state.params ? describeParams(state.params).cooldown : undefined);
+  const sentence = previewSentence(preview, state.params);
+  const reading = preview ? healthReading(preview.hf, preview.debt, state.params?.triggerHf) : null;
+  const banner = !target ? { tone: "warn" as const, text: "No staged position is set for this run, so there is nothing to press. The recorded rescue below still opens." }
+    : state.loading ? { tone: "info" as const, text: slow ? `Reading the chain. ${SLOW_TEXT}` : "Reading the chain" }
     : state.error ? { tone: "bad" as const, text: state.error }
-    : ready ? { tone: "good" as const, text: `READY: ${teamLabel(target) ?? shortAddress(target)} is under the rescue line (health ${preview ? formatHealth(preview.hf) : "?"}) and the dry run passed. Press when you are on the scene.` }
+    : ready ? { tone: "good" as const, text: `READY: ${labelFor(target)} is under the rescue line (health ${preview ? formatHealth(preview.hf) : "?"}) and the dry run passed. Press when you are on the scene.` }
     : { tone: "warn" as const, text: `NOT READY: ${state.dry?.reason?.body ?? "the position is not under the rescue line."} Use the recovery options below.` };
 
   async function press() {
     if (!target) return;
-    reset();
-    if (await run({ to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: "rescue", args: [target] }) })) await refresh();
+    if (await run({ to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: "rescue", args: [target] }) })) await refresh(lastBlock());
   }
 
   return (
@@ -68,21 +97,21 @@ export function DemoGuided() {
 
       {mode === "presenter" ? (
         <ol className="space-y-4">
-          <Step n={1} title="The honest census" say="Any stranger can liquidate a borrower at any block. Nobody has been liquidated yet. This page counts everyone, and our wallets are marked TEAM."><LinkButton href="/census">Open the census</LinkButton></Step>
-          <Step n={2} title="A guided borrow" say="A fresh wallet holds two QIE and wants dollars. The page caps the loan with room to spare. Each step is checked on chain."><LinkButton href="/app/borrow">Open borrow</LinkButton></Step>
-          <Step n={3} title="A backer pledges" say="A backer is bound to exactly one borrower address, with dollars or plain QIE. A pledge turns active only when QIELend itself reports debt."><LinkButton href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
-          <Step n={4} title="The contradiction, a 10-second beat" say="This borrow mined with status one. The wallet tool says success, QIELend says failed. The vault never calls that tool."><LinkButton href={`/status-truth?tx=${FAILED_BORROWS[0]}`}>Open status-truth</LinkButton></Step>
-          <Step n={5} title="Press Rescue" say="This is the same call any stranger can make. The position, the backer and the caller here are all our own labelled TEAM wallets, so this is a proof of the mechanism, not a customer. The vault repays only what is needed, and the whole press is undone unless QIELend says yes.">
-            {preview ? <p className="w-full text-sm">Repay about {formatUsdc(preview.repaid)} QUSDC, health {formatHealth(preview.hf)} to about 1.5, tip {formatUsdc(preview.tip)}.</p> : <Skeleton lines={1} />}
-            <Button disabled={!ready || !account || tx.phase === "signing" || tx.phase === "mining"} onClick={() => void press()}>{account ? "Press Rescue" : "Connect the presenter wallet first"}</Button>
+          <Step n={1} title="The honest census" say={say[1]}><LinkButton href="/census">Open the census</LinkButton></Step>
+          <Step n={2} title="A guided borrow" say={say[2]}><LinkButton href="/app/borrow">Open borrow</LinkButton></Step>
+          <Step n={3} title="A backer pledges" say={say[3]}><LinkButton href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
+          <Step n={4} title="The contradiction, a 10-second beat" say={say[4]}><LinkButton href={`/status-truth?tx=${FAILED_BORROWS[0]}`}>Open status-truth</LinkButton></Step>
+          <Step n={5} title="Press Rescue" say={say[5]}>
+            {!preview ? <Skeleton lines={1} /> : <p className="w-full text-sm">{sentence ?? `Not available right now: ${state.dry?.reason?.body ?? "a rescue is not allowed for this position."}`}</p>}
+            <Button disabled={!ready || !account || busy} onClick={() => void press()}>{account ? "Press Rescue" : "Connect the presenter wallet first"}</Button>
             <TxStatus state={tx} />
             {tx.phase === "done" && tx.hash ? <LinkButton variant="ghost" href={`/status-truth?tx=${tx.hash}`}>Show what the chain says</LinkButton> : null}
           </Step>
-          <Step n={6} title="The second press is refused" say="Press it again and the vault refuses, because the loan is healthy. There is no function that sends the pledge anywhere else.">
+          <Step n={6} title="The second press is refused" say={say[6]}>
             <p className="text-sm text-dim">Live dry run now: {state.dry ? (state.dry.ok ? "would go through" : state.dry.reason?.body) : "reading"}</p>
           </Step>
-          <Step n={7} title="Repay in full, the pledge goes home" say="When the borrower repays, the rest of the pledge returns to the backer and the borrower's record grows by one."><LinkButton href="/app/borrow">Repay</LinkButton>{target ? <LinkButton variant="ghost" href={`/rescue/${target}`}>Release</LinkButton> : null}</Step>
-          <Step n={8} title="Recompute the census" say="Recompute it yourself. The external count reads what the chain says."><LinkButton href="/census">Open the census</LinkButton></Step>
+          <Step n={7} title="Repay in full, the pledge goes home" say={say[7]}><LinkButton href="/app/borrow">Repay</LinkButton>{target ? <LinkButton variant="ghost" href={`/rescue/${target}`}>Release</LinkButton> : null}</Step>
+          <Step n={8} title="Recompute the census" say={say[8]}><LinkButton href="/census">Open the census</LinkButton></Step>
         </ol>
       ) : (
         <Card>
@@ -103,7 +132,7 @@ export function DemoGuided() {
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button variant="ghost" disabled={!SPARE_BORROWER} onClick={() => setUseSpare((v) => !v)}>{useSpare ? "Back to the main position" : "Switch to the spare position"}</Button>
-          {preview ? <Pill tone={healthNumber(preview.hf) < 1.25 ? "warn" : "good"}>health {formatHealth(preview.hf)}</Pill> : null}
+          {reading ? <HealthPill reading={reading} /> : null}
         </div>
       </Card>
     </div>

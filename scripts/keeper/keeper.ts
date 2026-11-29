@@ -8,7 +8,8 @@
 //       pnpm --filter @kinline/keeper dry   (one pass, eth_call only, sends nothing)
 // SAFETY: the keeper is read-only unless KEEPER_ARMED=1 is set. Unset, 0 or anything else means it can never send.
 //         KEEPER_WATCH_ONLY=0xabc,0xdef replaces the log-scanned watch list (used for dry passes on a chosen borrower).
-import { appendFileSync, readFileSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { appendFileSync, readFileSync, renameSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -29,7 +30,21 @@ import {
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { kinVaultAbi } from "../../shared/kinvault-abi";
 import { explorerTx, QIE_RPC_URL, qieMainnet } from "../../adapters/qie/chain";
-import { backoffSeconds, decide, isAllowedAction, isDue, parseWatchOnly, resolveMode, type Action, type Snapshot } from "./decide";
+import {
+  NO_PLEDGE_DROP_AFTER,
+  backoffSeconds,
+  decide,
+  isAllowedAction,
+  isDue,
+  parseLock,
+  parseState,
+  parseWatchOnly,
+  pendingBlocksSend,
+  resolveMode,
+  type Action,
+  type KeeperState,
+  type Snapshot,
+} from "./decide";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOG_WINDOW = 8_999n; // the RPC caps eth_getLogs at 10,000 blocks
@@ -44,14 +59,18 @@ interface Config {
   logFile: string;
   stateFile: string;
   lockFile: string;
+  receiptTimeoutMs: number;
+  backoffBaseSec: number;
   once: boolean;
   dryRun: boolean;
   watchOnly: string[] | null;
 }
 
-interface State {
-  lastBlock: string;
-  borrowers: string[];
+type State = KeeperState;
+
+interface PendingTx {
+  hash: Hex;
+  sentAt: number;
 }
 
 interface Retry {
@@ -66,6 +85,8 @@ interface Ctx {
   account: PrivateKeyAccount;
   state: State;
   retries: Map<string, Retry>;
+  pending: Map<string, PendingTx>;
+  noPledgeReads: Map<string, number>;
   lastReason: Map<string, string>;
 }
 
@@ -102,6 +123,8 @@ function loadConfig(argv: string[], env: NodeJS.ProcessEnv): { cfg: Config; key:
     logFile: env.KEEPER_LOG_FILE ?? join(HERE, "keeper.log"),
     stateFile: env.KEEPER_STATE_FILE ?? join(HERE, "keeper-state.json"),
     lockFile: env.KEEPER_LOCK_FILE ?? join(HERE, ".keeper.lock"),
+    receiptTimeoutMs: Number(env.KEEPER_RECEIPT_TIMEOUT_MS ?? "90000"),
+    backoffBaseSec: Number(env.KEEPER_BACKOFF_BASE_SEC ?? "60"),
     once: argv.includes("--once"),
     dryRun: resolveMode(argv, env).dryRun,
     watchOnly: parseWatchOnly(env.KEEPER_WATCH_ONLY),
@@ -121,37 +144,67 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+function processStart(pid: number): string {
+  try {
+    return execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8" }).trim();
+  } catch {
+    return "";
+  }
+}
+
+function lockToken(): string {
+  return `${process.pid}:${processStart(process.pid)}`;
+}
+
+function holderAlive(text: string): number {
+  const { pid, start } = parseLock(text);
+  if (pid === 0 || !pidAlive(pid)) return 0;
+  return start === "" || processStart(pid) === start ? pid : 0;
+}
+
 function acquireLock(path: string): void {
   try {
-    writeFileSync(path, String(process.pid), { flag: "wx" });
+    writeFileSync(path, lockToken(), { flag: "wx" });
     return;
   } catch {
-    const holder = Number(existsSync(path) ? readFileSync(path, "utf8") : "0");
-    if (holder > 0 && pidAlive(holder)) throw new Error(`another keeper instance is running (pid ${holder})`);
+    const holder = holderAlive(existsSync(path) ? readFileSync(path, "utf8") : "");
+    if (holder > 0) throw new Error(`another keeper instance is running (pid ${holder})`);
     unlinkSync(path);
-    writeFileSync(path, String(process.pid), { flag: "wx" });
+    writeFileSync(path, lockToken(), { flag: "wx" });
   }
 }
 
 function releaseLock(path: string): void {
-  if (existsSync(path) && readFileSync(path, "utf8") === String(process.pid)) unlinkSync(path);
+  if (existsSync(path) && readFileSync(path, "utf8") === lockToken()) unlinkSync(path);
 }
 
 // ----------------------------------------------------------------------------- watch list
+function freshState(cfg: Config): State {
+  return { vault: cfg.vault.toLowerCase(), lastBlock: (cfg.deployBlock > 0n ? cfg.deployBlock - 1n : 0n).toString(), borrowers: [], lastOkRefreshAt: 0 };
+}
+
 function loadState(cfg: Config): State {
-  const fresh = { lastBlock: (cfg.deployBlock > 0n ? cfg.deployBlock - 1n : 0n).toString(), borrowers: [] as string[] };
-  if (!existsSync(cfg.stateFile)) return fresh;
+  if (!existsSync(cfg.stateFile)) return freshState(cfg);
   try {
-    return JSON.parse(readFileSync(cfg.stateFile, "utf8")) as State;
+    const state = parseState(JSON.parse(readFileSync(cfg.stateFile, "utf8")), cfg.vault);
+    if (state) return state;
+    log({ event: "STATE_INVALID", note: "state file malformed or for another vault, rescanning from the deploy block" });
   } catch {
     log({ event: "STATE_UNREADABLE", note: "state file unreadable, rescanning from the deploy block" });
-    return fresh;
   }
+  return freshState(cfg);
+}
+
+function saveState(ctx: Ctx): void {
+  const tmp = `${ctx.cfg.stateFile}.tmp`;
+  writeFileSync(tmp, JSON.stringify(ctx.state));
+  renameSync(tmp, ctx.cfg.stateFile);
 }
 
 async function refreshWatchlist(ctx: Ctx): Promise<void> {
   if (ctx.cfg.watchOnly) {
     ctx.state.borrowers = [...ctx.cfg.watchOnly];
+    ctx.state.lastOkRefreshAt = Date.now();
     return;
   }
   const head = await ctx.pc.getBlockNumber();
@@ -166,7 +219,8 @@ async function refreshWatchlist(ctx: Ctx): Promise<void> {
     ctx.state.lastBlock = to.toString();
     from = to + 1n;
   }
-  writeFileSync(ctx.cfg.stateFile, JSON.stringify(ctx.state));
+  ctx.state.lastOkRefreshAt = Date.now();
+  saveState(ctx);
 }
 
 // ----------------------------------------------------------------------------- reads
@@ -197,7 +251,9 @@ async function execute(ctx: Ctx, action: Action, borrower: Address): Promise<voi
     return;
   }
   const hash = await ctx.wc.sendTransaction({ account: ctx.account, chain: qieMainnet, to: ctx.cfg.vault, data });
-  const receipt = await ctx.pc.waitForTransactionReceipt({ hash, timeout: 90_000 });
+  ctx.pending.set(`${borrower}:${action}`, { hash, sentAt: Date.now() }); // kept if the wait below times out
+  const receipt = await ctx.pc.waitForTransactionReceipt({ hash, timeout: ctx.cfg.receiptTimeoutMs });
+  ctx.pending.delete(`${borrower}:${action}`);
   if (receipt.status !== "success") throw new Error(`transaction ${hash} reverted`);
   const rescued = parseEventLogs({ abi: kinVaultAbi, logs: receipt.logs, eventName: "Rescued" })[0]?.args;
   log({ event: "SENT", action, borrower, tx: hash, url: explorerTx(hash), gasUsed: receipt.gasUsed, rescued });
@@ -206,16 +262,36 @@ async function execute(ctx: Ctx, action: Action, borrower: Address): Promise<voi
 function noteFailure(ctx: Ctx, key: string, err: unknown): void {
   const prev = ctx.retries.get(key)?.failures ?? 0;
   const failures = prev + 1;
-  const wait = backoffSeconds(failures);
+  const wait = backoffSeconds(failures, ctx.cfg.backoffBaseSec);
   ctx.retries.set(key, { failures, nextAt: Math.floor(Date.now() / 1000) + wait });
   log({ event: "FAILED", key, failures, retryInSec: wait, error: shortError(err) });
 }
 
 // ----------------------------------------------------------------------------- one borrower, one pass
+/** True when an earlier send for this key has no receipt yet, so a second send would double-press. */
+async function awaitingEarlierSend(ctx: Ctx, key: string): Promise<boolean> {
+  const sent = ctx.pending.get(key);
+  if (!sent) return false;
+  const receipt = await ctx.pc.getTransactionReceipt({ hash: sent.hash }).catch(() => null);
+  if (pendingBlocksSend(receipt !== null, Date.now() - sent.sentAt)) {
+    log({ event: "PENDING", key, tx: sent.hash, note: "earlier transaction has no receipt yet, not sending again" });
+    return true;
+  }
+  ctx.pending.delete(key);
+  return false;
+}
+
+function noteNoPledge(ctx: Ctx, borrower: Address, isNoPledge: boolean): void {
+  const addr = borrower.toLowerCase();
+  const reads = isNoPledge ? (ctx.noPledgeReads.get(addr) ?? 0) + 1 : 0;
+  ctx.noPledgeReads.set(addr, reads);
+  if (reads >= NO_PLEDGE_DROP_AFTER) ctx.state.borrowers = ctx.state.borrowers.filter((b) => b !== addr);
+}
+
 async function processBorrower(ctx: Ctx, borrower: Address): Promise<void> {
   const snap = await readSnapshot(ctx, borrower);
   const d = decide(snap);
-  if (d.reason === "NO_PLEDGE") ctx.state.borrowers = ctx.state.borrowers.filter((b) => b !== borrower.toLowerCase());
+  noteNoPledge(ctx, borrower, d.reason === "NO_PLEDGE");
   if (d.action === "none") {
     if (ctx.lastReason.get(borrower) !== d.reason) log({ event: "IDLE", borrower, reason: d.reason });
     ctx.lastReason.set(borrower, d.reason);
@@ -223,6 +299,7 @@ async function processBorrower(ctx: Ctx, borrower: Address): Promise<void> {
   }
   const key = `${borrower}:${d.action}`;
   if (!isDue(Math.floor(Date.now() / 1000), ctx.retries.get(key)?.nextAt)) return;
+  if (await awaitingEarlierSend(ctx, key)) return;
   try {
     log({ event: "ACTING", action: d.action, borrower, reason: d.reason });
     await execute(ctx, d.action, borrower);
@@ -239,12 +316,12 @@ async function checkGas(ctx: Ctx): Promise<void> {
 
 async function tick(ctx: Ctx): Promise<void> {
   await refreshWatchlist(ctx).catch((err) => log({ event: "WATCHLIST_ERROR", error: shortError(err), note: "using the last known watch list" }));
-  await checkGas(ctx);
+  await checkGas(ctx).catch((err) => log({ event: "GAS_CHECK_ERROR", error: shortError(err) }));
   for (const b of [...ctx.state.borrowers]) {
     if (stopping) return;
     await processBorrower(ctx, b as Address).catch((err) => log({ event: "ERROR", borrower: b, error: shortError(err) }));
   }
-  writeFileSync(ctx.cfg.stateFile, JSON.stringify(ctx.state));
+  saveState(ctx);
 }
 
 // ----------------------------------------------------------------------------- main
@@ -262,6 +339,8 @@ function buildContext(cfg: Config, key: Hex): Ctx {
     wc: createWalletClient({ chain: qieMainnet, transport, account }),
     state: loadState(cfg),
     retries: new Map(),
+    pending: new Map(),
+    noPledgeReads: new Map(),
     lastReason: new Map(),
   };
 }

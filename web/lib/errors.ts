@@ -14,7 +14,10 @@ export interface FriendlyError {
 
 type Args = readonly unknown[] | undefined;
 
-export function copyFor(name: string, args: Args): { title: string; body: string } {
+/** Rule numbers read from the vault (F-18). Each falls back to today's immutable when the read is not in yet. */
+export interface CopyRules { minPledge?: string; trigger?: string }
+
+export function copyFor(name: string, args: Args, rules: CopyRules = {}): { title: string; body: string } {
   const a0 = args?.[0];
   switch (name) {
     case "NoDebt":
@@ -29,13 +32,13 @@ export function copyFor(name: string, args: Args): { title: string; body: string
         body: `That is more than this borrower's limit of ${typeof a0 === "bigint" ? formatUsdc(a0) : "the cap"} QUSDC for now.`,
       };
     case "BelowMin":
-      return { title: "Too small", body: "The smallest pledge is 0.05 QUSDC." };
+      return { title: "Too small", body: `The smallest pledge is ${rules.minPledge ?? "0.05"} QUSDC.` };
     case "WrongBacker":
       return { title: "Already backed", body: "Another person already backs this borrower." };
     case "Healthy":
       return {
         title: "Loan is healthy",
-        body: `This loan is healthy (${typeof a0 === "bigint" ? formatHealth(a0) : "above the line"}). A rescue is only allowed below 1.25.`,
+        body: `This loan is healthy (${typeof a0 === "bigint" ? formatHealth(a0) : "above the line"}). A rescue is only allowed below ${rules.trigger ?? "1.25"}.`,
       };
     case "Cooldown":
       // The chain checks the cooldown before health (PD-6), so a second press right after a rescue lands here, not on Healthy.
@@ -100,12 +103,34 @@ function findRevertData(err: unknown): Hex | null {
   return null;
 }
 
+/** Raised by useTx when a receipt says the transaction was mined but reverted. Gas was spent; nothing else changed. */
+export const MINED_REVERTED = "The transaction was mined but did not go through.";
+
+const SENT_UNCONFIRMED: Omit<FriendlyError, "detail"> = {
+  name: "SentUnconfirmed",
+  title: "Sent, not confirmed yet",
+  body: "Sent, but the network has not confirmed it yet. Do not press again. Check the transaction on the explorer.",
+};
+
+/** Failures that happen AFTER the wallet broadcast: the transaction exists, so "Nothing was spent" would be false (F-5). */
+function afterSendProblem(err: unknown, detail: string): Omit<FriendlyError, "detail"> | null {
+  const name = (err as { name?: string } | null)?.name;
+  if (name === "WaitForTransactionReceiptTimeoutError" || /timed out while waiting for transaction/i.test(detail)) return SENT_UNCONFIRMED;
+  if (detail.includes(MINED_REVERTED)) return { name: "MinedReverted", title: "Mined, but reverted", body: "It was mined but reverted; only gas was spent. Nothing else changed." };
+  return null;
+}
+
+/** Only these wallet problems are fixed by adding the network by hand, so only these get that link (F-25). */
+export function needsManualAdd(name: string | null | undefined): boolean {
+  return name === "WrongChain" || name === "AddChainUnsupported";
+}
+
 const MANUAL_ADD = "Add QIE Mainnet by hand: the card on the Proof page lists the five values. Then press Connect again.";
 
 /** Wallet-side failures (wrong chain, no add-chain support, a prompt already open) in plain words. */
 function walletProblem(err: unknown, detail: string): Omit<FriendlyError, "detail"> | null {
   const code = (err as { code?: number | string } | null)?.code;
-  if (code === "WRONG_CHAIN") return { name: "WrongChain", title: "Wrong network", body: `Your wallet is not on QIE Mainnet. ${MANUAL_ADD}` };
+  if (code === "WRONG_CHAIN" || /ChainMismatch|does not match the target chain/i.test(detail)) return { name: "WrongChain", title: "Wrong network", body: `Your wallet is not on QIE Mainnet. ${MANUAL_ADD}` };
   if (code === -32002) return { name: "RequestPending", title: "Wallet is waiting", body: "A request is already open in your wallet. Open the wallet and answer it, then try again." };
   if (code === -32601 || code === 4200 || /wallet_addEthereumChain|unsupported method|method .{0,40}not (supported|found)/i.test(detail)) {
     return { name: "AddChainUnsupported", title: "Wallet cannot add the network", body: `Your wallet cannot add the network for you. ${MANUAL_ADD}` };
@@ -113,7 +138,7 @@ function walletProblem(err: unknown, detail: string): Omit<FriendlyError, "detai
   return null;
 }
 
-export function explainError(err: unknown): FriendlyError {
+export function explainError(err: unknown, rules: CopyRules = {}): FriendlyError {
   const detail = collectReason(err);
   const code = (err as { code?: number } | null)?.code;
   if (code === 4001 || /user (rejected|denied)/i.test(detail)) {
@@ -124,17 +149,22 @@ export function explainError(err: unknown): FriendlyError {
   }
   const wallet = walletProblem(err, detail);
   if (wallet) return { ...wallet, detail };
+  const sent = afterSendProblem(err, detail);
+  if (sent) return { ...sent, detail };
+  if (/insufficient funds/i.test(detail)) {
+    return { name: "InsufficientFunds", title: "Not enough QIE", body: "Your wallet does not hold enough QIE for this and the gas. Nothing was sent. On the Demo page, the judge-try card can send a little QIE for gas once.", detail };
+  }
   const data = findRevertData(err);
   if (data) {
     try {
       const decoded = decodeErrorResult({ abi: kinVaultAbi, data });
-      return { name: decoded.errorName, ...copyFor(decoded.errorName, decoded.args), detail };
+      return { name: decoded.errorName, ...copyFor(decoded.errorName, decoded.args, rules), detail };
     } catch {
       // fall through to the generic copy
     }
   }
   const named = /(NoDebt|NotPending|NotActive|OverCap|BelowMin|WrongBacker|Healthy|Cooldown|RepayFailed|NotReleasable|NotExpired|FeedStaleUncorroborated|BadFeed|BadPool|PoolDisagrees|NoCollateral|ZeroAmount|TransferFailed)/.exec(detail);
-  if (named?.[1]) return { name: named[1], ...copyFor(named[1], undefined), detail };
+  if (named?.[1]) return { name: named[1], ...copyFor(named[1], undefined, rules), detail };
   if (/fetch|network|timeout|ECONN/i.test(detail)) {
     return { name: "Network", title: "Cannot reach QIE", body: "The network did not answer. Check your connection and try again. Nothing was spent.", detail };
   }

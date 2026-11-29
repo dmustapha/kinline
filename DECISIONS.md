@@ -103,7 +103,7 @@ One ADR per load-bearing choice, transcribed from INVARIANTS.md RESOLVED DECISIO
 
 ## ADR-015: Build on a mainnet fork, deploy to mainnet
 - Context: QIELend and QIEDEX parity on testnet 1983 is unchecked.
-- Decision: 35 fork tests against live state; no testnet step.
+- Decision: fork tests against live state; no testnet step. The first build had 35; the suite is now 44 contract tests (42 fork tests plus an invariant run with a reachability check) and 5 debug witnesses, 47 of them in the standing gate `--no-match-contract KinVaultInvariantTest`.
 - Rejected: Testnet first (PULSE's earlier plan).
 - Consequence: Tests depend on live state, so a healed or liquidated demo borrower changes two tests.
 - Where: contracts/test/KinVault.t.sol, D-14

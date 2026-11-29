@@ -88,3 +88,22 @@ export async function ensureChain1990(provider: EIP1193Provider): Promise<void> 
 export function walletClientFor(provider: EIP1193Provider, account: Address) {
   return createWalletClient({ account, chain: qieMainnet, transport: custom(provider) });
 }
+
+export function isQieChain(chainId: unknown): boolean {
+  return typeof chainId === "string" && chainId.toLowerCase() === CHAIN_HEX;
+}
+
+/**
+ * Silent restore on page load (F-16, F-17): eth_accounts never opens a prompt; it lists accounts only for a site the
+ * person already connected. Returns null when there is none or the wallet does not answer.
+ */
+export async function restoreAccount(provider: EIP1193Provider): Promise<{ account: Address; onQie: boolean } | null> {
+  try {
+    const accounts = (await provider.request({ method: "eth_accounts" })) as Address[];
+    const first = accounts[0];
+    if (!first) return null;
+    return { account: first, onQie: isQieChain(await provider.request({ method: "eth_chainId" })) };
+  } catch {
+    return null;
+  }
+}

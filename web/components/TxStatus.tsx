@@ -13,10 +13,10 @@ const WORDS: Record<string, string> = {
 
 export function TxStatus({ state }: { state: TxState }) {
   if (state.phase === "idle") return null;
-  if (state.phase === "error" && state.error) {
+  if ((state.phase === "error" || state.phase === "unconfirmed") && state.error) {
     return (
-      <Notice tone="bad" title={state.error.title}>
-        {state.error.body}
+      <Notice tone={state.phase === "unconfirmed" ? "warn" : "bad"} title={state.error.title}>
+        {state.error.body} {state.hash ? <TxLink hash={state.hash} /> : null}
         <Details summary="Technical details">
           <code className="break-all text-xs">{state.error.name}: {state.error.detail}</code>
         </Details>

@@ -1,7 +1,9 @@
 // File: scripts/dust/drip-core.ts
-// Deterministic core of the judge gas-dust drip. Pure functions, no imports, no I/O, no clock, no key.
+// Deterministic core of the judge gas-dust drip. Pure functions, no I/O, no clock, no key. The only import is viem's
+// pure EIP-55 checksum check, so a mistyped checksummed address is refused instead of funded.
 // Rule: a disclosed TEAM key may send a tiny amount of QIE (default 0.03) to a visitor address so the visitor can
 // pay gas for one rescue press. Capped per address and in total. The HTTP route and the signer live in part B.
+import { isAddress } from "viem";
 
 export const DRIP_PER_ADDRESS_WEI = 30_000_000_000_000_000n; // 0.03 QIE
 export const DRIP_TOTAL_CAP_WEI = 300_000_000_000_000_000n; // 0.30 QIE, ten addresses at the default
@@ -49,8 +51,15 @@ export const EMPTY_DRIP_STATE: DripState = { dripped: {}, totalWei: 0n };
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
+/** Mixed-case input claims an EIP-55 checksum, so it must carry a correct one. All-lower and all-upper hex stay accepted. */
+function checksumHolds(address: string): boolean {
+  const hex = address.slice(2);
+  if (hex === hex.toLowerCase() || hex === hex.toUpperCase()) return true;
+  return isAddress(address, { strict: true });
+}
+
 export function normalizeAddress(address: string): string | null {
-  if (!ADDRESS_RE.test(address)) return null;
+  if (!ADDRESS_RE.test(address) || !checksumHolds(address)) return null;
   const lower = address.toLowerCase();
   return lower === ZERO_ADDRESS ? null : lower;
 }

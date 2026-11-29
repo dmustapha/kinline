@@ -3,6 +3,7 @@ import { CensusStrip } from "@/components/CensusStrip";
 import { Recompute } from "@/components/Recompute";
 import { Card, Notice, Pill } from "@/components/ui";
 import { AddressLink, TxLink } from "@/components/ui";
+import { Who } from "@/components/Who";
 import { getCensus } from "@/lib/census";
 import { formatUsdc } from "@/lib/format";
 import type { Participant, Tier } from "@/lib/census-core";
@@ -64,7 +65,7 @@ export default async function CensusPage() {
         <Card>
           <p className="font-serif text-lg">Rescue ledger</p>
           {result.census.rescues.length === 0 ? <p className="mt-2 text-sm text-dim">No rescue yet.</p> : (
-            <ul className="mt-2 space-y-1 text-sm">{result.census.rescues.map((r) => <li key={r.tx}><AddressLink address={r.caller} /> repaid {formatUsdc(BigInt(r.repaid))} QUSDC for <AddressLink address={r.borrower} /> <TxLink hash={r.tx} /></li>)}</ul>
+            <ul className="mt-2 space-y-1 text-sm">{result.census.rescues.map((r) => <li key={r.tx}><Who address={r.caller} link /> repaid {formatUsdc(BigInt(r.repaid))} QUSDC for <Who address={r.borrower} link /> <TxLink hash={r.tx} /></li>)}</ul>
           )}
           <p className="mt-3 text-xs text-dim">Computed from: {result.census.computedFrom.join("; ")}.</p>
         </Card>

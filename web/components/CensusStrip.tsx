@@ -2,8 +2,9 @@
 // The census strip shown on the landing page and /census. Server component; takes already-computed data.
 import type { Census } from "@/lib/census-core";
 import { explorerTx } from "@/lib/chain";
-import { formatUsdc, shortAddress } from "@/lib/format";
+import { formatUsdc } from "@/lib/format";
 import { Card, Notice, Pill, Stat } from "./ui";
+import { Who } from "./Who";
 
 export function CensusStrip({ census, stale }: { census: Census; stale: boolean }) {
   const k = census.kinline;
@@ -24,7 +25,7 @@ export function CensusStrip({ census, stale }: { census: Census; stale: boolean 
       <div className="mt-4 text-sm text-dim">
         {lastRescue ? (
           <p>
-            Latest rescue: {shortAddress(lastRescue.caller)} repaid {formatUsdc(BigInt(lastRescue.repaid))} QUSDC for {shortAddress(lastRescue.borrower)}{" "}
+            Latest rescue: <Who address={lastRescue.caller} /> repaid {formatUsdc(BigInt(lastRescue.repaid))} QUSDC for <Who address={lastRescue.borrower} />{" "}
             (<a href={explorerTx(lastRescue.tx)} target="_blank" rel="noreferrer">transaction</a>).
           </p>
         ) : (

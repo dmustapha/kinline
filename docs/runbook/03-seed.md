@@ -32,3 +32,5 @@ Record every send with `rec <label> <tx>` (see `01-deploy.md`) and every deploye
 
 ## If a borrow prints success but debt is 0
 QIELend returned a Failure code with status 1 (the status-truth contradiction). Read the Failure topic, decide on the cause, and stop and ask Dami before any extra spend. Never substitute a fabricated position, a testnet loan or a mocked health value.
+
+Seed limits (enforced before any network read): `SEED_TARGET_HF` must be between 1.10 and 1.24 and `SEED_QIE` above 0 and at most 5. A re-run after a partial failure skips the wrap and approve steps that already cover the amount.

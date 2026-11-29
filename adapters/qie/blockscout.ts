@@ -24,16 +24,24 @@ export interface GetLogsParams {
   topic0: string;
   fromBlock?: number;
   toBlock: number;
+  /** Optional overall deadline shared by every request of one caller (the census compute). */
+  signal?: AbortSignal;
 }
 
 const PAGE_SIZE = 1000;
+
+function requestSignal(outer: AbortSignal | undefined): AbortSignal {
+  const perRequest = AbortSignal.timeout(20_000);
+  return outer ? AbortSignal.any([outer, perRequest]) : perRequest;
+}
 
 async function fetchWindow(p: GetLogsParams, from: number): Promise<RawLog[]> {
   const url =
     `${QIE_EXPLORER_URL}/api?module=logs&action=getLogs&fromBlock=${from}&toBlock=${p.toBlock}` +
     `&address=${p.address}&topic0=${p.topic0}`;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    p.signal?.throwIfAborted();
+    const res = await fetch(url, { signal: requestSignal(p.signal) });
     if (res.ok) {
       const body = (await res.json()) as LogsResponse;
       if (Array.isArray(body.result)) return body.result;
@@ -52,7 +60,7 @@ export async function getLogs(p: GetLogsParams): Promise<RawLog[]> {
     for (const log of page) seen.set(`${log.transactionHash}:${log.logIndex}`, log);
     if (page.length < PAGE_SIZE) break;
     const last = Number(BigInt(page[page.length - 1]?.blockNumber ?? "0x0"));
-    if (last <= from) break; // cannot advance, stop rather than loop forever
+    if (last <= from) throw new Error(`blockscout getLogs: one block holds ${PAGE_SIZE} or more logs for ${p.address}, refusing to truncate`);
     from = last;
   }
   return [...seen.values()];

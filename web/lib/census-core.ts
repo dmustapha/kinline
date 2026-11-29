@@ -56,28 +56,59 @@ export function distinct(values: readonly string[]): string[] {
   return [...new Set(values.map(lower))];
 }
 
-/** Breadth-first funding search, two hops deep. `funders(a)` returns the addresses that sent QIE to `a`. */
+/** Wraps `fn` so at most `limit` calls run at once and each address is looked up once. Rejections are kept, never swallowed. */
+export function limitedLookup(fn: (address: string) => Promise<string[]>, limit: number): (address: string) => Promise<string[]> {
+  const memo = new Map<string, Promise<string[]>>();
+  const waiting: Array<() => void> = [];
+  let running = 0;
+  const release = (): void => {
+    const next = waiting.shift();
+    if (next) next(); // hand the slot straight to the next waiter
+    else running--;
+  };
+  const run = async (address: string): Promise<string[]> => {
+    if (running >= limit) await new Promise<void>((resolve) => waiting.push(resolve));
+    else running++;
+    try {
+      return await fn(address);
+    } finally {
+      release();
+    }
+  };
+  return (address) => {
+    const key = lower(address);
+    let hit = memo.get(key);
+    if (!hit) memo.set(key, (hit = run(key)));
+    return hit;
+  };
+}
+
+async function fundedWithinHops(start: string, team: ReadonlySet<string>, funders: (address: string) => Promise<string[]>, maxHops: number): Promise<boolean> {
+  let frontier = [start];
+  for (let hop = 0; hop < maxHops && frontier.length > 0; hop++) {
+    const next = (await Promise.all(frontier.map(funders))).flat().map(lower);
+    if (next.some((f) => team.has(f))) return true;
+    frontier = distinct(next);
+  }
+  return false;
+}
+
+/**
+ * Breadth-first funding search, two hops deep. `funders(a)` returns the addresses that sent QIE to `a`.
+ * Fails closed: if any lookup rejects, the whole search rejects, so a failed lookup can never turn a TEAM-funded
+ * address into an external one. At most `concurrency` lookups run at once.
+ */
 export async function findFundedByTeam(
   addresses: readonly string[],
   team: ReadonlySet<string>,
   funders: (address: string) => Promise<string[]>,
   maxHops = 2,
+  concurrency = 4,
 ): Promise<Set<string>> {
-  const funded = new Set<string>();
-  for (const start of addresses.map(lower)) {
-    if (team.has(start)) continue;
-    let frontier = [start];
-    for (let hop = 0; hop < maxHops && frontier.length > 0; hop++) {
-      const next: string[] = [];
-      for (const node of frontier) next.push(...(await funders(node)).map(lower));
-      if (next.some((f) => team.has(f))) {
-        funded.add(start);
-        break;
-      }
-      frontier = distinct(next);
-    }
-  }
-  return funded;
+  const lookup = limitedLookup(funders, concurrency);
+  const starts = distinct(addresses).filter((a) => !team.has(a));
+  const hits = await Promise.all(starts.map((a) => fundedWithinHops(a, team, lookup, maxHops)));
+  return new Set(starts.filter((_, i) => hits[i]));
 }
 
 export function classify(address: string, team: readonly TeamWallet[], fundedByTeam: ReadonlySet<string>): Participant {
@@ -123,8 +154,10 @@ export function computeCensus(input: CensusInput): Census {
     state,
     computedFrom: [
       "Blockscout module=logs getLogs on qQUSDC (Borrow, RepayBorrow, LiquidateBorrow) and on KinVault (Pledged, Rescued, Released), toBlock pinned",
-      "qQUSDC.borrowBalanceStored(address) for every distinct borrower",
-      "team-wallets.json for TEAM labels; funding hops from Blockscout transaction lists",
+      "qQUSDC.borrowBalanceStored(address) and KinVault.pledges(address) at the pinned block",
+      "team-wallets.json for TEAM labels",
+      "funding hops: the first 50 normal transactions of each address from Blockscout txlist, two hops deep; funding through internal transactions is not seen, and a failed lookup fails the whole census instead of counting anyone as external",
+      "participants are pledge borrowers, pledge backers and rescued borrowers; the address that called rescue is not counted as a participant",
     ],
   };
 }

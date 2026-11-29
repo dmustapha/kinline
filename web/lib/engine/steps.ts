@@ -1,6 +1,7 @@
 // File: web/lib/engine/steps.ts
 // Builds the guided borrow steps. First choice is the QIELend unsigned-transaction builder (adapters/qie/qielend-api.ts);
-// if the API is unreachable or answers with an unexpected shape, the same calls are built from ABIs with viem.
+// if the API is unreachable, answers with an unexpected shape, or returns any call that is not byte for byte the one we
+// build from ABIs with viem, the viem steps are used instead.
 // Every step is verified by what changed on chain, never by the receipt alone: QIELend returns a failure code, not a revert.
 import { encodeFunctionData, parseUnits, type Address, type Hex } from "viem";
 import { fetchSupplyAndBorrow } from "@adapters/qie/qielend-api";
@@ -30,10 +31,6 @@ const LABELS: Record<string, string> = {
   borrow: "Borrow dollars (QUSDC)",
 };
 
-function asStepId(id: string): Step["id"] {
-  return (["wrap", "approve", "supply", "enter", "borrow"].includes(id) ? id : "supply") as Step["id"];
-}
-
 export function fallbackSteps(qieIn: string, borrowQusdc: string): Step[] {
   const wqieAmount = parseUnits(qieIn, 18);
   const borrowAmount = parseUnits(borrowQusdc, 6);
@@ -55,18 +52,34 @@ export function onlyOfficialTargets(steps: readonly { to: string }[]): boolean {
   return steps.every((s) => ALLOWED_TARGETS.has(s.to.toLowerCase()));
 }
 
+const sameHex = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * The builder is a third-party API and the user signs what it returns under our label, so checking the target is not
+ * enough (an approve to an attacker on an official token would pass). Every builder step must be, byte for byte, the
+ * call we would build ourselves for the same id: same target, same calldata, same value. Unknown ids, repeats and
+ * out-of-order steps are rejected. Returns our own steps (our labels) for the ids the builder sent, or null.
+ */
+export function verifyBuilderSteps(builder: readonly { id: string; to: string; data: string; value: bigint }[], expected: readonly Step[]): Step[] | null {
+  const verified: Step[] = [];
+  let lastIndex = -1;
+  for (const s of builder) {
+    const index = expected.findIndex((e) => e.id === s.id);
+    const ours = expected[index];
+    if (!ours || index <= lastIndex) return null;
+    if (!sameHex(ours.to, s.to) || !sameHex(ours.data, s.data) || ours.value !== s.value) return null;
+    verified.push(ours);
+    lastIndex = index;
+  }
+  return verified;
+}
+
 export async function planBorrowSteps(address: Address, qieIn: string, borrowQusdc: string): Promise<StepPlan> {
   try {
     const plan = await fetchSupplyAndBorrow(address, qieIn, borrowQusdc);
     if (plan.steps.length === 0 && plan.ready) throw new Error("builder returned no steps");
-    const steps: Step[] = plan.steps.map((s) => ({
-      id: asStepId(s.id),
-      label: LABELS[s.id] ?? s.description,
-      to: s.to,
-      data: s.data,
-      value: s.value,
-    }));
-    if (!onlyOfficialTargets(steps)) throw new Error("builder returned a step for a contract outside the official set");
+    const steps = verifyBuilderSteps(plan.steps, fallbackSteps(qieIn, borrowQusdc));
+    if (!steps) throw new Error("builder returned a step that differs from the calls we build ourselves");
     return { source: "qielend-api", ready: plan.ready, blockers: plan.blockers, steps };
   } catch {
     return { source: "viem-fallback", ready: true, blockers: [], steps: fallbackSteps(qieIn, borrowQusdc) };
