@@ -18,4 +18,10 @@
 - Demand. Reason: D0; no outside user is claimed and the census prints `EXTERNAL_COUNT 0` when it is 0.
 - A liquidation claim. Reason: no liquidation has ever fired on QIELend; Kinline never says it saved or prevented one.
 - The Wallet MCP on the core path. Reason: INVARIANT 7; it appears only in the disclosed status-truth presentation feature.
+- Thin-pool trigger hazard: a push on a thin QIEDEX pool can force an early rescue that spends a bounded pledge (bounded by the tip cap, the minimum repay and the one-hour cooldown); pools that disagree with the feed are refused for QIE pledges (PD-9). A feed-health-only trigger is a post-hackathon option.
 - Keys off the web host: one exception. The dust drip signer is a fresh disclosed key holding about 0.35 QIE, set as a server env var on Vercel. Reason: a capped drip needs a signer; it holds cents, the drip has an off switch, and no deployer, keeper or TEAM demo key is ever on the host.
+
+## Diaspora framing and the protocol-as-backer proposal
+- Diaspora framing is a description of the mechanism, not a user claim. A relative abroad could pledge instead of sending a remittance, so the borrower keeps their QIE; the pledge is a gift that can only repay one loan, part of it can be spent by a rescue, and the rest returns to the backer. The invite card on the borrow page (link, WhatsApp message, QR code) is how a borrower would ask. No outside backer has used it: demand is D0.
+- Protocol-as-backer is a PROPOSAL only (see PROPOSALS.md). QIELend or a treasury funding pledges for new borrowers is not built, not agreed with anyone and not claimed. No protocol backer exists; every backer to date is a labelled TEAM wallet.
+- The invite link is a link, not an on-chain relationship. Anyone who opens it can pledge for that borrower; the vault binds a backer to a borrower only when the pledge is made.
