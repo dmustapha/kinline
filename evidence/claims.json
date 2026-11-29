@@ -1,0 +1,101 @@
+{
+  "schema": "kinline.claims.v1",
+  "chainId": 1990,
+  "block": "12258287",
+  "blockTimestamp": "1795957429",
+  "claims": [
+    {
+      "id": "feed-age",
+      "label": "QIE/USD feed age",
+      "value": "92189",
+      "unit": "seconds",
+      "source": "rpc",
+      "recompute": "cast call 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17 \"latestRoundData()(uint80,int256,uint256,uint256,uint80)\" --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "feed-price",
+      "label": "QIE/USD feed price",
+      "value": "0.16965346",
+      "unit": "USD",
+      "source": "rpc",
+      "recompute": "cast call 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17 \"latestRoundData()(uint80,int256,uint256,uint256,uint80)\" --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "pool-price",
+      "label": "WQIE/QUSDC pool spot price",
+      "value": "0.168430973981320919",
+      "unit": "USD",
+      "source": "rpc",
+      "recompute": "cast call 0x73a3cCF7da7e473ed2e9994aE764f0E30f4e4DFe \"getReserves()(uint112,uint112,uint32)\" --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "feed-pool-gap",
+      "label": "feed to pool gap",
+      "value": "72",
+      "unit": "bps",
+      "source": "rpc",
+      "recompute": "derived from feed-price and pool-price"
+    },
+    {
+      "id": "qusdc-cash",
+      "label": "qQUSDC cash",
+      "value": "4012.966865",
+      "unit": "QUSDC",
+      "source": "rpc",
+      "recompute": "cast call 0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542 \"getCash()(uint256)\" --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "qwqie-cf",
+      "label": "qWQIE collateral factor",
+      "value": "0.5",
+      "unit": "ratio",
+      "source": "rpc",
+      "recompute": "cast call 0x69a31E3D361C69B37463aa67Ef93067dC760fBD4 \"markets(address)(bool,uint256)\" 0x25A9bD97C90161A622a75A4Fd87ea0e7507324CA --rpc-url https://rpc5mainnet.qie.digital"
+    },
+    {
+      "id": "borrowers-ever",
+      "label": "distinct qQUSDC borrowers ever",
+      "value": "14",
+      "unit": "addresses",
+      "source": "blockscout",
+      "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
+    },
+    {
+      "id": "borrowers-live",
+      "label": "addresses holding live qQUSDC debt",
+      "value": "5",
+      "unit": "addresses",
+      "source": "rpc",
+      "recompute": "borrowBalanceStored(address) for each distinct borrower"
+    },
+    {
+      "id": "liquidations-ever",
+      "label": "LiquidateBorrow events ever",
+      "value": "0",
+      "unit": "events",
+      "source": "blockscout",
+      "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
+    },
+    {
+      "id": "repays-total",
+      "label": "RepayBorrow events ever",
+      "value": "47",
+      "unit": "events",
+      "source": "blockscout",
+      "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
+    },
+    {
+      "id": "repays-third-party",
+      "label": "RepayBorrow events where payer differs from borrower",
+      "value": "1",
+      "unit": "events",
+      "source": "blockscout",
+      "recompute": "Blockscout module=logs getLogs on qQUSDC, topic0 of the event, toBlock pinned"
+    }
+  ],
+  "checks": [],
+  "skipped": [
+    "vault-code",
+    "vault-params: KIN_VAULT_ADDRESS not set"
+  ]
+}
