@@ -63,5 +63,23 @@
     "label": "team-a-armed-at",
     "at": "2026-11-29T16:04:58Z",
     "note": "near-line position built; aging rule starts here"
+  },
+  {
+    "label": "r1-funded-qusdc",
+    "tx": "0xe87cb7bb80271d032e87a17bdaad1f076dffdaef078c53ee33014b2a69a90db8",
+    "block": 12261286,
+    "explorer": "https://mainnet.qie.digital/tx/0xe87cb7bb80271d032e87a17bdaad1f076dffdaef078c53ee33014b2a69a90db8"
+  },
+  {
+    "label": "pledge-qusdc",
+    "tx": "0x27b02b8cbe96c257c95e1ae3a9e4d55e44c4f780eacbc92f835e145a4de3b9d7",
+    "block": 12261290,
+    "explorer": "https://mainnet.qie.digital/tx/0x27b02b8cbe96c257c95e1ae3a9e4d55e44c4f780eacbc92f835e145a4de3b9d7"
+  },
+  {
+    "label": "activate",
+    "tx": "0xba4656702fe79f776947f68204aac2565a29a85e491779c7e539953aaf53e4c0",
+    "block": 12261293,
+    "explorer": "https://mainnet.qie.digital/tx/0xba4656702fe79f776947f68204aac2565a29a85e491779c7e539953aaf53e4c0"
   }
 ]
