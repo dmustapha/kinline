@@ -98,5 +98,15 @@
     "qieOut": "0.05",
     "qusdcOut": "0",
     "note": "Phase 4 gas float, approved by Dami within the 6.6 alert line"
+  },
+  {
+    "ts": "2026-11-29T17:09:33Z",
+    "label": "rescue",
+    "tx": "0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a",
+    "from": "0x6e0956A15994e964B558505820E433F3bda89363",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "TEAM-CALLER pressed rescue on TEAM-A; gas only"
   }
 ]

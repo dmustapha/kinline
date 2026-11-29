@@ -127,5 +127,19 @@
       },
       "borrowGuardianPaused": false
     }
+  },
+  {
+    "label": "rescue",
+    "tx": "0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a",
+    "block": 12262350,
+    "explorer": "https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a"
+  },
+  {
+    "label": "refusal-cooldown",
+    "tx": null,
+    "block": 12262356,
+    "at": "2026-11-29T17:10Z",
+    "call": "cast call rescue(TEAM-A) --from TEAM-CALLER, 6 blocks after the rescue block 12262350",
+    "output": "revert data 0xb0782df7 = Cooldown()"
   }
 ]
