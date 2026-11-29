@@ -37,7 +37,7 @@ export default async function Landing() {
     <div className="space-y-8">
       <section className="relative">
         <HealthLineArt />
-        <h1 className="relative max-w-2xl font-serif text-4xl leading-tight text-text sm:text-5xl">A relative's pledge can repay your QIELend loan, and only that, whenever anyone presses Rescue.</h1>
+        <h1 className="relative max-w-2xl font-serif text-4xl leading-tight text-text sm:text-5xl">A bound backer's pledge can repay your QIELend loan, and only that, whenever anyone presses Rescue.</h1>
         <p className="mt-4 max-w-2xl text-dim">
           No liquidation has fired on QIELend yet; any stranger can trigger one at any block. The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old
           (read at block {CLAIMS.block}).
@@ -52,9 +52,19 @@ export default async function Landing() {
       {result ? <CensusStrip census={result.census} stale={result.stale} /> : <Notice tone="warn" title="Census unavailable">The explorer did not answer. The numbers on the <a href="/proof">proof page</a> are a stamped snapshot you can recompute.</Notice>}
       <section className="grid gap-4 sm:grid-cols-3">
         <Card><p className="font-serif text-lg text-text">1. Borrow</p><p className="mt-2 text-sm text-dim">Hold QIE, want dollars, do not want to sell. The page caps the loan with room to spare and shows the price where it turns dangerous.</p></Card>
-        <Card><p className="font-serif text-lg text-text">2. A relative pledges</p><p className="mt-2 text-sm text-dim">One named relative locks a small, refundable pledge for your address. It can repay your loan and nothing else.</p></Card>
+        <Card><p className="font-serif text-lg text-text">2. A backer pledges</p><p className="mt-2 text-sm text-dim">One backer, bound to your address, locks a small pledge: a gift that can repay your loan and nothing else. Whatever is not spent returns to them.</p></Card>
         <Card><p className="font-serif text-lg text-text">3. Anyone presses Rescue</p><p className="mt-2 text-sm text-dim">When health drops under 1.25, any wallet can press one button. QIELend must answer yes or the whole thing is undone.</p></Card>
       </section>
+      <Card id="families-abroad">
+        <p className="font-serif text-lg text-text">For families spread across borders</p>
+        <p className="mt-2 text-sm text-dim">
+          Someone abroad who would otherwise send money for a loan payment could pledge here instead. The borrower keeps their QIE, whatever the pledge does not spend returns
+          to the backer, and it can only ever repay that one loan. This is the mechanism as designed; no outside backer has used it yet.
+        </p>
+        <p className="mt-3 text-xs text-dim" role="note">
+          <strong className="text-text">Proposal, not built:</strong> a protocol or treasury could fund pledges for new borrowers. Nothing like that exists today, and no such backer is claimed.
+        </p>
+      </Card>
     </div>
   );
 }

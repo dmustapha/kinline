@@ -70,9 +70,9 @@ export function DemoGuided() {
         <ol className="space-y-4">
           <Step n={1} title="The honest census" say="Any stranger can liquidate a borrower at any block. Nobody has been liquidated yet. This page counts everyone, and our wallets are marked TEAM."><LinkButton href="/census">Open the census</LinkButton></Step>
           <Step n={2} title="A guided borrow" say="A fresh wallet holds two QIE and wants dollars. The page caps the loan with room to spare. Each step is checked on chain."><LinkButton href="/app/borrow">Open borrow</LinkButton></Step>
-          <Step n={3} title="A relative pledges" say="A relative backs exactly one address, with dollars or plain QIE. A pledge turns active only when QIELend itself reports debt."><LinkButton href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
-          <Step n={4} title="The contradiction, kept short" say="This borrow mined with status one. The official wallet tool says success. QIELend says it failed. Nothing in the vault calls that tool."><LinkButton href={`/status-truth?tx=${FAILED_BORROWS[0]}`}>Open status-truth</LinkButton></Step>
-          <Step n={5} title="Press Rescue" say="This position is ours, built earlier, near the rescue line. The vault repays only what is needed, and the whole press is undone unless QIELend says yes.">
+          <Step n={3} title="A backer pledges" say="A backer is bound to exactly one borrower address, with dollars or plain QIE. A pledge turns active only when QIELend itself reports debt."><LinkButton href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
+          <Step n={4} title="The contradiction, a 10-second beat" say="This borrow mined with status one. The wallet tool says success, QIELend says failed. The vault never calls that tool."><LinkButton href={`/status-truth?tx=${FAILED_BORROWS[0]}`}>Open status-truth</LinkButton></Step>
+          <Step n={5} title="Press Rescue" say="This is the same call any stranger can make. The position, the backer and the caller here are all our own labelled TEAM wallets, so this is a proof of the mechanism, not a customer. The vault repays only what is needed, and the whole press is undone unless QIELend says yes.">
             {preview ? <p className="w-full text-sm">Repay about {formatUsdc(preview.repaid)} QUSDC, health {formatHealth(preview.hf)} to about 1.5, tip {formatUsdc(preview.tip)}.</p> : <Skeleton lines={1} />}
             <Button disabled={!ready || !account || tx.phase === "signing" || tx.phase === "mining"} onClick={() => void press()}>{account ? "Press Rescue" : "Connect the presenter wallet first"}</Button>
             <TxStatus state={tx} />
@@ -81,7 +81,7 @@ export function DemoGuided() {
           <Step n={6} title="The second press is refused" say="Press it again and the vault refuses, because the loan is healthy. There is no function that sends the pledge anywhere else.">
             <p className="text-sm text-dim">Live dry run now: {state.dry ? (state.dry.ok ? "would go through" : state.dry.reason?.body) : "reading"}</p>
           </Step>
-          <Step n={7} title="Repay in full, the pledge goes home" say="When the borrower repays, the rest of the pledge returns to the relative and the borrower's record grows by one."><LinkButton href="/app/borrow">Repay</LinkButton>{target ? <LinkButton variant="ghost" href={`/rescue/${target}`}>Release</LinkButton> : null}</Step>
+          <Step n={7} title="Repay in full, the pledge goes home" say="When the borrower repays, the rest of the pledge returns to the backer and the borrower's record grows by one."><LinkButton href="/app/borrow">Repay</LinkButton>{target ? <LinkButton variant="ghost" href={`/rescue/${target}`}>Release</LinkButton> : null}</Step>
           <Step n={8} title="Recompute the census" say="Recompute it yourself. The external count reads what the chain says."><LinkButton href="/census">Open the census</LinkButton></Step>
         </ol>
       ) : (

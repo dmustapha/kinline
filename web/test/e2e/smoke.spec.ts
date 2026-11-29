@@ -4,9 +4,10 @@ import { expect, test } from "@playwright/test";
 
 test("landing shows the rule and the honest premise on a phone", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("relative's pledge can repay your QIELend loan");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("bound backer's pledge can repay your QIELend loan");
   await expect(page.getByText("No liquidation has fired on QIELend yet")).toBeVisible();
-  await expect(page.getByRole("note")).toContainText("TEAM wallets are listed and labelled");
+  await expect(page.getByRole("note").first()).toContainText("TEAM wallets are listed and labelled");
+  await expect(page.locator("#families-abroad")).toContainText("Proposal, not built");
 });
 
 test("every public route renders without a wallet", async ({ page }) => {
