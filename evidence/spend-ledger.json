@@ -1,1 +1,52 @@
-[]
+[
+  {
+    "ts": "2026-11-29T16:02:50Z",
+    "label": "fund-TEAM_A",
+    "tx": "0x13d8c4b9f4d6ec1428bec64f35d58d1711235a032dd872b9e50efcc79998fbe5",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "qieOut": "3.35",
+    "qusdcOut": "0",
+    "note": "Task 2.2"
+  },
+  {
+    "ts": "2026-11-29T16:02:57Z",
+    "label": "fund-TEAM_B",
+    "tx": "0x4905e1b123d42671975b7192e48d096715134c490ef9c25845a209d755e62bd4",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x0B2f4555166814c6480C58B15422cE65CB564852",
+    "qieOut": "2.07",
+    "qusdcOut": "0",
+    "note": "Task 2.2"
+  },
+  {
+    "ts": "2026-11-29T16:03:05Z",
+    "label": "fund-TEAM_R1",
+    "tx": "0xe2cf7c368470b65063923c3560776bfc51171c3c9d44599f6a103969bf801189",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x981f7De16Bee1F6297fa36d751f62D455D599190",
+    "qieOut": "0.05",
+    "qusdcOut": "0",
+    "note": "Task 2.2"
+  },
+  {
+    "ts": "2026-11-29T16:03:12Z",
+    "label": "fund-TEAM_R2",
+    "tx": "0x82588874a4c90ffe9aa829735ea70dc9816a5653deb0f76e9a8998857970f882",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+    "qieOut": "0.40",
+    "qusdcOut": "0",
+    "note": "Task 2.2"
+  },
+  {
+    "ts": "2026-11-29T16:03:18Z",
+    "label": "fund-TEAM_CALLER",
+    "tx": "0x2b487a964838ec3edadc99b9b64563a999a98aeb8d1536a9c24f569454e006eb",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x6e0956A15994e964B558505820E433F3bda89363",
+    "qieOut": "0.05",
+    "qusdcOut": "0",
+    "note": "Task 2.2"
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "schema": "kinline.census.v1",
+  "block": 12256545,
+  "deployed": false,
+  "headline": "Kinline is not deployed on mainnet yet, so it has no users to count. On QIELend as a whole, 5 addresses hold a loan right now and 14 have ever borrowed (these are the market, not Kinline users).",
+  "market": {
+    "everBorrowed": 14,
+    "liveDebtNow": 5,
+    "repaysTotal": 47,
+    "thirdPartyRepays": 1,
+    "liquidationsEver": 0
+  },
+  "kinline": {
+    "participants": [],
+    "pledgedBorrowers": [],
+    "tierA": 0,
+    "tierB": 0,
+    "externalCount": 0,
+    "activePledges": 0
+  },
+  "team": [
+    {
+      "address": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+      "role": "DEPLOYER",
+      "label": "TEAM deployer",
+      "fundingTx": null
+    }
+  ],
+  "external": [],
+  "rescues": [],
+  "releases": [],
+  "state": [
+    "MARKET_COUNTS_ARE_NOT_KINLINE_USERS",
+    "EXTERNAL_COUNT 0"
+  ],
+  "computedFrom": [
+    "Blockscout module=logs getLogs on qQUSDC (Borrow, RepayBorrow, LiquidateBorrow) and on KinVault (Pledged, Rescued, Released), toBlock pinned",
+    "qQUSDC.borrowBalanceStored(address) for every distinct borrower",
+    "team-wallets.json for TEAM labels; funding hops from Blockscout transaction lists"
+  ],
+  "stale": false
+}
