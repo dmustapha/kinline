@@ -67,9 +67,9 @@ if "instance" not in state:
             state["instance"] = inst["id"]; json.dump(state, open(OUT, "w")); break
         low = err.lower()
         print(time.strftime("%H:%M:%S"), "launch attempt", attempt, "failed:", "OUT OF HOST CAPACITY" if "out of host capacity" in low else err.strip()[-300:].replace("\n", " "), flush=True)
-        if "out of host capacity" not in low:
-            print("NOT a capacity error; stopping."); sys.exit(2)
-        time.sleep(240)
+        if "out of host capacity" not in low and "toomanyrequests" not in low and "too many requests" not in low:
+            print("NOT a capacity or rate-limit error; stopping."); sys.exit(2)
+        time.sleep(420 if "too many" in low else 240)
     else:
         print("OUT-OF-CAPACITY after 45 attempts; subnet and security list exist, retry later or use the scheduled job."); sys.exit(3)
 print("instance:", state["instance"][:40] + "...")
