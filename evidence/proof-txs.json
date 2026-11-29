@@ -99,5 +99,33 @@
     "tx": "0xa9bd9bae88232d04eee3f9982def1eec23250a3473e35f799eb04667e94c336b",
     "block": 12261316,
     "explorer": "https://mainnet.qie.digital/tx/0xa9bd9bae88232d04eee3f9982def1eec23250a3473e35f799eb04667e94c336b"
+  },
+  {
+    "label": "dry-run-1",
+    "tx": null,
+    "block": 12261417,
+    "at": "2026-11-29T16:13:10Z",
+    "call": "guardedPrice + previewRescue(TEAM-A) + rescue dry run from TEAM-CALLER",
+    "output": {
+      "guardedPrice": {
+        "price": "168275892595257713",
+        "feedPrice": "169653460000000000",
+        "poolPrice": "168275892595257713",
+        "feedAge": 103545,
+        "disagree": false
+      },
+      "previewA": {
+        "hf": "1179968679148259822",
+        "debt": 213915,
+        "repaid": 45640,
+        "tip": 2282,
+        "allowed": true
+      },
+      "dryRescueA": {
+        "repaid": 45640,
+        "tip": 2282
+      },
+      "borrowGuardianPaused": false
+    }
   }
 ]
