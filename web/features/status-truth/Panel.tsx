@@ -1,0 +1,62 @@
+// File: web/features/status-truth/Panel.tsx
+// "The wallet tool says X, the chain says Y" for one transaction. A disclosed presentation feature, not a layer.
+"use client";
+
+import { useEffect, useState } from "react";
+import { FAILED_BORROWS } from "../../lib/config";
+import { Button, Card, Details, Notice, Pill, Skeleton } from "../../components/ui";
+import type { ChainReading } from "./decode";
+
+interface Answer {
+  ok: boolean;
+  message?: string;
+  tx?: string;
+  mcp?: { reachable: boolean; txStatus: string | null; error: string | null };
+  chain?: ChainReading;
+  disagree?: boolean;
+}
+
+export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
+  const [tx, setTx] = useState(initialTx || FAILED_BORROWS[0]);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load(hash: string) {
+    setBusy(true);
+    try { setAnswer((await (await fetch(`/api/status-truth?tx=${hash}`, { cache: "no-store" })).json()) as Answer); }
+    catch { setAnswer({ ok: false, message: "Could not reach the status service." }); }
+    finally { setBusy(false); }
+  }
+
+  useEffect(() => { void load(tx); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="space-y-6">
+      <h1 className="font-serif text-3xl">What the wallet tool says, and what the chain says</h1>
+      <p className="max-w-2xl text-dim">QIELend answers a failed action with a code, not an error, so a transaction can mine with status 1 and still do nothing. Pick a transaction and read both answers.</p>
+      <Card>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Real failed borrows">
+          {FAILED_BORROWS.map((h, i) => <Button key={h} variant={tx === h ? "primary" : "ghost"} onClick={() => { setTx(h); void load(h); }}>Failed borrow {i + 1}</Button>)}
+        </div>
+        <p className="mt-3 break-all font-mono text-xs text-dim">{tx}</p>
+      </Card>
+      {busy || !answer ? <Skeleton lines={4} /> : !answer.ok ? <Notice tone="bad" title="No answer">{answer.message}</Notice> : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card>
+            <p className="text-xs uppercase tracking-wide text-dim">The official wallet tool says</p>
+            <p className="mt-2 font-serif text-3xl">{answer.mcp?.reachable ? (answer.mcp.txStatus ?? "no status") : "unreachable"}</p>
+            {answer.mcp?.error ? <p className="mt-1 text-sm text-garnet">{answer.mcp.error}</p> : null}
+          </Card>
+          <Card>
+            <p className="text-xs uppercase tracking-wide text-dim">The chain says</p>
+            <p className="mt-2 font-serif text-3xl">{answer.chain?.verdict === "FAILED_QUIETLY" ? "failed quietly" : (answer.chain?.verdict ?? "unclear").toLowerCase()}</p>
+            <p className="mt-2 text-sm text-dim">{answer.chain?.sentence}</p>
+            {answer.chain?.failure ? <Details summary="QIELend's own failure event"><p>error {answer.chain.failure.error} ({answer.chain.failure.errorName}), info {answer.chain.failure.info} ({answer.chain.failure.infoName}), detail {answer.chain.failure.detail} ({answer.chain.failure.detailName})</p></Details> : null}
+          </Card>
+        </div>
+      )}
+      {answer?.disagree ? <Notice tone="warn" title="They disagree">The wallet tool calls it a success. QIELend itself says it failed. This is why the vault reads QIELend's own debt and return code and never a receipt.</Notice> : null}
+      <p className="text-xs text-dim"><Pill>MCP_PRESENTATION_ONLY</Pill> A disclosed presentation feature. The vault never calls the wallet tool and the loop works with this page deleted.</p>
+    </div>
+  );
+}

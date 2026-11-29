@@ -1,0 +1,21 @@
+// File: web/app/api/status-truth/route.ts
+// GET /api/status-truth?tx=<transaction hash>  Wallet-tool answer beside the chain's own reading of the same transaction.
+import { NextResponse } from "next/server";
+import { publicClient } from "@/lib/chain";
+import { readReceipt } from "@/features/status-truth/decode";
+import { mcpTxStatus } from "@/features/status-truth/mcp";
+
+export const dynamic = "force-dynamic";
+
+const HASH = /^0x[0-9a-fA-F]{64}$/;
+
+export async function GET(req: Request): Promise<Response> {
+  const tx = new URL(req.url).searchParams.get("tx") ?? "";
+  if (!HASH.test(tx)) return NextResponse.json({ ok: false, message: "Pass ?tx= with a 66-character transaction hash." }, { status: 400 });
+  const hash = tx as `0x${string}`;
+  const [mcp, receipt] = await Promise.all([mcpTxStatus(hash), publicClient.getTransactionReceipt({ hash }).catch(() => null)]);
+  if (!receipt) return NextResponse.json({ ok: false, message: "The chain has no receipt for that hash.", mcp }, { status: 404 });
+  const chain = readReceipt({ status: receipt.status, logs: receipt.logs.map((l) => ({ address: l.address, data: l.data, topics: l.topics })) });
+  const disagree = mcp.txStatus === "success" && chain.verdict === "FAILED_QUIETLY";
+  return NextResponse.json({ ok: true, tx, mcp: { reachable: mcp.reachable, txStatus: mcp.txStatus, error: mcp.error }, chain, disagree, recorded: false, state: "MCP_PRESENTATION_ONLY" });
+}
