@@ -16,3 +16,14 @@ web/tsconfig.tsbuildinfo
 web/next-env.d.ts
 web/test-results/
 web/playwright-report/
+
+# wallet and key material
+wallet*
+.wallet*
+*.keystore
+keystore*
+*.pem
+*.key
+.env.team*
+!web/**/wallet*.ts
+!web/**/wallet*.tsx
