@@ -1,0 +1,11 @@
+{
+  "note": "Every TEAM address. The census and the dust drip refuse to count or fund these as users. scripts/seed-demo.ts appends staged wallets with their funding tx.",
+  "wallets": [
+    {
+      "address": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+      "role": "DEPLOYER",
+      "label": "TEAM deployer",
+      "fundingTx": null
+    }
+  ]
+}
