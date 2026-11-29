@@ -78,5 +78,25 @@
     "qieOut": "0.35",
     "qusdcOut": "0",
     "note": "Task 2.5 swapped by vault to 0.05872 QUSDC pledge"
+  },
+  {
+    "ts": "2026-11-29T16:15:54Z",
+    "label": "dust-wallet-fund",
+    "tx": "0x44bedef238ba69319ba6d7f6360cc2acca53a85226c952011c2a10494b00862c",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x38221eADf75924cb3Efc15fd5e7d8E575A27961d",
+    "qieOut": "0.35",
+    "qusdcOut": "0",
+    "note": "Phase 4 gas float, approved by Dami within the 6.6 alert line"
+  },
+  {
+    "ts": "2026-11-29T16:16:00Z",
+    "label": "keeper-wallet-fund",
+    "tx": "0xeae957b9f5d9afccfa000631613e942b69c5cff5be411be32e5ef9db0f9ab339",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0xA3f88EE4ea78024104299b05E06F584212514B13",
+    "qieOut": "0.05",
+    "qusdcOut": "0",
+    "note": "Phase 4 gas float, approved by Dami within the 6.6 alert line"
   }
 ]
