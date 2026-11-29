@@ -6,6 +6,7 @@ import { resolve, dirname } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  esbuild: { jsx: "automatic" },
   resolve: {
     alias: {
       "@": resolve(here, "."),

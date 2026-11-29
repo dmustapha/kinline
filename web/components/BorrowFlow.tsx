@@ -14,6 +14,7 @@ import { explainError } from "@/lib/errors";
 import { publicClient } from "@/lib/chain";
 import { walletClientFor } from "@/lib/wallet";
 import { Button, Card, Details, Field, Notice, Skeleton, TxLink, inputClass } from "./ui";
+import { ShareCard } from "./ShareCard";
 import { useWallet } from "./WalletProvider";
 
 type ChipState = "waiting" | "active" | "done" | "rejected";
@@ -89,7 +90,7 @@ export function BorrowFlow() {
       setPlan(built);
       if (!built.ready) { setMessage({ tone: "bad", text: built.blockers.join(" ") || "QIELend says this cannot be built right now." }); return; }
       const ok = await runSteps(built.steps);
-      if (ok) setMessage({ tone: "good", text: "Your loan is live. Send the link below to a relative so they can back it." });
+      if (ok) setMessage({ tone: "good", text: "Your loan is live. Invite someone to back it with the link below." });
     } catch (err) {
       setMessage({ tone: "bad", text: explainError(err).body });
     } finally { setBusy(false); }
@@ -100,13 +101,13 @@ export function BorrowFlow() {
     setBusy(true); setMessage(null);
     try {
       const ok = await runSteps(repayMaxSteps(debt));
-      if (ok) setMessage({ tone: "good", text: "Loan repaid in full. If a relative pledged, they can now release their pledge." });
+      if (ok) setMessage({ tone: "good", text: "Loan repaid in full. If someone pledged, they can now release their pledge." });
     } catch (err) {
       setMessage({ tone: "bad", text: explainError(err).body });
     } finally { setBusy(false); }
   }
 
-  const shareLink = account && typeof window !== "undefined" ? `${window.location.origin}/app/pledge?borrower=${account}` : null;
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   return (
     <div className="space-y-6">
@@ -155,13 +156,7 @@ export function BorrowFlow() {
           {message.text} {message.tx ? <a href={`/status-truth?tx=${message.tx}`}>See what QIELend said</a> : null}
         </Notice>
       ) : null}
-      {shareLink && debt && debt > 0n ? (
-        <Card>
-          <p className="font-serif text-lg">Share with a relative</p>
-          <p className="mt-1 text-sm text-dim">They open this link, choose how much to pledge, and your loan has cover. Your QIE stays in your own QIELend position; Kinline never holds it.</p>
-          <input readOnly className={`${inputClass} mt-3`} value={shareLink} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" />
-        </Card>
-      ) : null}
+      {account && debt && debt > 0n ? <ShareCard borrower={account} origin={origin} /> : null}
     </div>
   );
 }
