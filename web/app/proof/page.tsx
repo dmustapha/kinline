@@ -5,6 +5,8 @@ import { Card, AddressLink, Details, TxLink } from "@/components/ui";
 import { CLAIMS } from "@/lib/claims";
 import { OFFICIAL } from "@/lib/chain";
 import { DEPLOY_TX, FAILED_BORROWS, KIN_VAULT } from "@/lib/config";
+import { PROOF_CALLS, PROOF_TXS, RESCUE_TX } from "@/lib/proof";
+import { TEAM_WALLETS } from "@/lib/team";
 
 const COMPONENTS = [
   { name: "QIELend (qQUSDC, comptroller)", role: "The only thing the rescue calls: repayBorrowBehalf on the bound borrower's loan. The pledge activates only on borrowBalanceStored.", smoke: "Remove it and there is no loan to back; the whole product stops." },
@@ -26,6 +28,24 @@ export default function ProofPage() {
         <Details summary="Official addresses the contract is hard-wired to">
           <ul className="space-y-1">{Object.entries(OFFICIAL).map(([k, v]) => <li key={k}>{k}: <AddressLink address={v} label={v} /></li>)}</ul>
         </Details>
+      </Card>
+      <Card id="rescue">
+        <p className="font-serif text-lg">The real rescue, on mainnet</p>
+        <p className="mt-1 text-sm text-dim">A TEAM wallet in the stranger role pressed Rescue on a TEAM borrower with a TEAM-funded pledge. The vault repaid 0.04564 QUSDC of the loan through QIELend and paid the caller 0.002282 QUSDC. These are our own test wallets, not users.</p>
+        {RESCUE_TX ? <p className="mt-2 text-sm">Rescue transaction <TxLink hash={RESCUE_TX} /></p> : null}
+      </Card>
+      <Card id="transactions">
+        <p className="font-serif text-lg">Every transaction, in order</p>
+        <p className="mt-1 text-xs text-dim">{PROOF_TXS.length} mainnet transactions from evidence/proof-txs.json. Each opens on the explorer. Recompute a status with <code>cast receipt &lt;hash&gt; status --rpc-url https://rpc5mainnet.qie.digital</code>.</p>
+        <ol className="mt-3 space-y-1 text-sm">{PROOF_TXS.map((r) => <li key={r.tx} className="flex flex-wrap gap-x-3"><TxLink hash={r.tx} /> <span>{r.what}</span>{r.block ? <span className="text-xs text-dim">block {r.block}</span> : null}</li>)}</ol>
+        <Details summary="Refusals and the dry run (read-only calls that return no transaction)">
+          <ul className="space-y-2">{PROOF_CALLS.map((c) => <li key={c.label}><p className="text-text">{c.what}{c.block ? ` at block ${c.block}` : ""}</p><p className="text-xs">{c.call}</p><code className="break-all text-xs">{c.output}</code></li>)}</ul>
+        </Details>
+      </Card>
+      <Card id="team">
+        <p className="font-serif text-lg">Our own wallets, labelled</p>
+        <p className="mt-1 text-sm text-dim">Every address that touched Kinline so far is one of ours. The census counts none of them as users.</p>
+        <ul className="mt-2 space-y-1 text-sm">{TEAM_WALLETS.map((w) => <li key={w.address}>{w.label} <AddressLink address={w.address} /></li>)}</ul>
       </Card>
       <AddChainCard />
       <Card>
@@ -49,6 +69,7 @@ export default function ProofPage() {
         <p className="font-serif text-lg">Limitations, stated plainly</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-dim">
           <li>No liquidation has ever fired on QIELend. Kinline has not prevented one and never claims to.</li>
+          <li>The QIE/USD feed is stale (over a day old at the snapshot block, see feed age above). The guard accepts it only because the pool price corroborates it, so the price-disagreement refusal has never fired.</li>
           <li>Demand today is zero. The census counts addresses, with our own wallets labelled.</li>
           <li>The keeper is run by the team through Dec 5. After that anyone can press Rescue by hand.</li>
           <li>A pledge is a gift once a rescue fires. It earns nothing.</li>

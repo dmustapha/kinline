@@ -50,9 +50,9 @@ describe("census tiers", () => {
     expect(funded.has(C)).toBe(false);
   });
   it("the committed claims snapshot carries the corrected figures, not the old 13, 60 or 0 of 60", () => {
-    expect(claimValue("borrowers-ever")).toBe("14");
-    expect(claimValue("repays-total")).toBe("47");
-    expect(claimValue("repays-third-party")).toBe("1");
+    expect(claimValue("borrowers-ever")).toBe("16");
+    expect(claimValue("repays-total")).toBe("50");
+    expect(claimValue("repays-third-party")).toBe("2");
     expect(claimValue("liquidations-ever")).toBe("0");
   });
 });

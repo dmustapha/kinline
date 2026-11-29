@@ -2,16 +2,18 @@
 // Public configuration. Only NEXT_PUBLIC_* values are readable in the browser; none of them is a secret.
 // An unset vault address means "not deployed yet": every page then shows that state honestly instead of a number.
 import { isAddress, type Address } from "viem";
+import deployment from "../../deployments/mainnet.json";
 
 function readAddress(raw: string | undefined): Address | null {
   return raw && isAddress(raw) ? (raw as Address) : null;
 }
 
-export const KIN_VAULT: Address | null = readAddress(process.env.NEXT_PUBLIC_KIN_VAULT_ADDRESS);
+// The committed deployments/mainnet.json is the default, so a build with no env still shows the real contract. The env overrides it.
+export const KIN_VAULT: Address | null = readAddress(process.env.NEXT_PUBLIC_KIN_VAULT_ADDRESS ?? deployment.kinVault);
 export const ARMED_BORROWER: Address | null = readAddress(process.env.NEXT_PUBLIC_ARMED_BORROWER);
 export const SPARE_BORROWER: Address | null = readAddress(process.env.NEXT_PUBLIC_SPARE_BORROWER);
-export const DEPLOY_BLOCK: number = Number(process.env.NEXT_PUBLIC_DEPLOY_BLOCK ?? "0") || 0;
-export const DEPLOY_TX: string = process.env.NEXT_PUBLIC_DEPLOY_TX ?? "";
+export const DEPLOY_BLOCK: number = Number(process.env.NEXT_PUBLIC_DEPLOY_BLOCK ?? deployment.deployBlock) || 0;
+export const DEPLOY_TX: string = process.env.NEXT_PUBLIC_DEPLOY_TX ?? deployment.deployTx;
 export const RPC_URL: string = process.env.NEXT_PUBLIC_RPC_URL ?? "https://rpc5mainnet.qie.digital";
 export const REPO_URL: string = process.env.NEXT_PUBLIC_REPO_URL ?? "";
 
