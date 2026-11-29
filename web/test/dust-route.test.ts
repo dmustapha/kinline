@@ -5,7 +5,7 @@ import { toHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import teamFile from "../../team-wallets.json";
 
-const TEST_KEY = `0x${"22".repeat(32)}`; // throwaway, holds nothing anywhere
+const TEST_KEY: `0x${string}` = `0x${"22".repeat(32)}`; // throwaway, holds nothing anywhere
 const DUST = privateKeyToAccount(TEST_KEY).address.toLowerCase();
 const HASH = `0x${"cd".repeat(32)}`;
 const TEAM_ADDR = (teamFile as { wallets: Array<{ address: string }> }).wallets[0]?.address ?? "";
