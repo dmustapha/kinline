@@ -1,6 +1,6 @@
 // File: web/test/format.test.ts
 import { describe, expect, it } from "vitest";
-import { formatAge, formatHealth, formatUsdc, parseUnitsSafe, shortAddress } from "../lib/format";
+import { cooldownSentence, formatAge, formatHealth, formatUsdc, parseUnitsSafe, shortAddress } from "../lib/format";
 
 describe("format", () => {
   it("formats QUSDC and health", () => {
@@ -19,6 +19,12 @@ describe("format", () => {
   it("words an age in human units", () => {
     expect(formatAge(84_360)).toBe("23.4 hours");
     expect(formatAge(30)).toBe("30 seconds");
+  });
+  it("words the cooldown wait in minutes and never goes negative", () => {
+    expect(cooldownSentence(2_520)).toBe("A rescue just happened. Try again in 42 minutes.");
+    expect(cooldownSentence(30)).toBe("A rescue just happened. Try again in about a minute.");
+    expect(cooldownSentence(-5)).toBe("A rescue just happened. Try again in a moment.");
+    expect(cooldownSentence(Number.NaN)).toBe("A rescue just happened. Try again in a moment.");
   });
   it("shortens addresses", () => {
     expect(shortAddress("0x8CdA928514D6F03A2F3B6d0c592bd45C92218300")).toBe("0x8CdA\u20268300");

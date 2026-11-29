@@ -6,7 +6,7 @@ import { copyFor, explainError } from "../lib/errors";
 
 describe("error copy", () => {
   it("has plain copy for every vault error a person can hit", () => {
-    const names = ["NoDebt", "NotPending", "NotActive", "OverCap", "BelowMin", "WrongBacker", "Healthy", "Cooldown", "RepayFailed", "NotReleasable", "NotExpired", "FeedStaleUncorroborated", "BadFeed", "BadPool", "NoCollateral", "ZeroAmount", "TransferFailed", "Reentrant"];
+    const names = ["NoDebt", "NotPending", "NotActive", "OverCap", "BelowMin", "WrongBacker", "Healthy", "Cooldown", "RepayFailed", "NotReleasable", "NotExpired", "FeedStaleUncorroborated", "BadFeed", "BadPool", "PoolDisagrees", "NoCollateral", "ZeroAmount", "TransferFailed", "Reentrant"];
     for (const n of names) {
       const c = copyFor(n, [1_250_000_000_000_000_000n]);
       expect(c.body.length).toBeGreaterThan(10);
@@ -25,6 +25,28 @@ describe("error copy", () => {
     expect(e.name).toBe("Healthy");
     expect(e.body).toContain("1.5");
     expect(e.body).toContain("below 1.25");
+  });
+
+  it("words Cooldown and Healthy differently, in the order the chain checks them (PD-6)", () => {
+    const cooldown = copyFor("Cooldown", []);
+    const healthy = copyFor("Healthy", [1_500_000_000_000_000_000n]);
+    expect(cooldown.body).toBe("A rescue just happened. Try again in about an hour.");
+    expect(healthy.body).toContain("healthy");
+    expect(cooldown.body).not.toBe(healthy.body);
+    const decoded = explainError({ message: "execution reverted", data: encodeErrorResult({ abi: kinVaultAbi, errorName: "Cooldown" }) });
+    expect(decoded.name).toBe("Cooldown");
+  });
+
+  it("explains PoolDisagrees by name when the revert text carries it (PD-9)", () => {
+    const e = explainError(new Error("execution reverted: PoolDisagrees()"));
+    expect(e.name).toBe("PoolDisagrees");
+    expect(e.body).toContain("Nothing was taken");
+  });
+
+  it("puts wallet problems in words, never an object", () => {
+    expect(explainError({ code: -32002, message: "Request already pending" }).name).toBe("RequestPending");
+    expect(explainError({ code: "WRONG_CHAIN", message: "x" }).body).toContain("QIE Mainnet");
+    expect(explainError({ code: -32601, message: "The method wallet_addEthereumChain does not exist" }).name).toBe("AddChainUnsupported");
   });
 
   it("recognises a user rejection and the router floor", () => {

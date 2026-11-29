@@ -1,0 +1,61 @@
+// File: web/lib/format.ts
+// Pure display helpers. No I/O.
+import { formatUnits } from "viem";
+
+export function formatUsdc(raw: bigint, maxDecimals = 4): string {
+  return trimDecimals(formatUnits(raw, 6), maxDecimals);
+}
+
+export function formatQie(raw: bigint, maxDecimals = 4): string {
+  return trimDecimals(formatUnits(raw, 18), maxDecimals);
+}
+
+/** Health factors are 1e18-scaled on chain. */
+export function formatHealth(raw: bigint): string {
+  return trimDecimals(formatUnits(raw, 18), 2);
+}
+
+export function healthNumber(raw: bigint): number {
+  return Number(formatUnits(raw, 18));
+}
+
+function trimDecimals(value: string, maxDecimals: number): string {
+  const [whole = "0", frac = ""] = value.split(".");
+  const cut = frac.slice(0, maxDecimals).replace(/0+$/, "");
+  return cut.length > 0 ? `${whole}.${cut}` : whole;
+}
+
+export function shortAddress(address: string): string {
+  return address.length > 12 ? `${address.slice(0, 6)}\u2026${address.slice(-4)}` : address;
+}
+
+export function shortHash(hash: string): string {
+  return hash.length > 16 ? `${hash.slice(0, 10)}\u2026${hash.slice(-6)}` : hash;
+}
+
+export function formatAge(seconds: number): string {
+  if (seconds < 90) return `${Math.round(seconds)} seconds`;
+  if (seconds < 5400) return `${Math.round(seconds / 60)} minutes`;
+  if (seconds < 172800) return `${(seconds / 3600).toFixed(1)} hours`;
+  return `${(seconds / 86400).toFixed(1)} days`;
+}
+
+export function formatDate(unixSeconds: number): string {
+  return new Date(unixSeconds * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+}
+
+/** Parses a decimal string such as "0.05" into raw units. Returns null for anything that is not a plain non-negative decimal. */
+export function parseUnitsSafe(text: string, decimals: number): bigint | null {
+  const clean = text.trim();
+  if (!/^\d*\.?\d*$/.test(clean) || clean === "" || clean === ".") return null;
+  const [whole = "0", frac = ""] = clean.split(".");
+  if (frac.length > decimals) return null;
+  return BigInt(whole === "" ? "0" : whole) * 10n ** BigInt(decimals) + BigInt(frac.padEnd(decimals, "0") || "0");
+}
+
+/** The plain sentence for a second press inside the cooldown (PD-6). `secondsLeft` is lastRescue + cooldown - now. */
+export function cooldownSentence(secondsLeft: number): string {
+  if (!Number.isFinite(secondsLeft) || secondsLeft <= 0) return "A rescue just happened. Try again in a moment.";
+  const minutes = Math.ceil(secondsLeft / 60);
+  return `A rescue just happened. Try again in ${minutes <= 1 ? "about a minute" : `${minutes} minutes`}.`;
+}
