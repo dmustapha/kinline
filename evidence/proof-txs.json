@@ -141,5 +141,46 @@
     "at": "2026-11-29T17:10Z",
     "call": "cast call rescue(TEAM-A) --from TEAM-CALLER, 6 blocks after the rescue block 12262350",
     "output": "revert data 0xb0782df7 = Cooldown()"
+  },
+  {
+    "label": "b-swap-dust",
+    "tx": "0xe348c84f456f775e4211f3644c72cdb7801844aaa653dff02d302e6983487bee",
+    "block": 12262370,
+    "explorer": "https://mainnet.qie.digital/tx/0xe348c84f456f775e4211f3644c72cdb7801844aaa653dff02d302e6983487bee"
+  },
+  {
+    "label": "b-approve",
+    "tx": "0xeeb0a515a0b6293c604eceb068efa106e176e2d272b3c488ace17cb35c8562e7",
+    "block": 12262372,
+    "explorer": "https://mainnet.qie.digital/tx/0xeeb0a515a0b6293c604eceb068efa106e176e2d272b3c488ace17cb35c8562e7"
+  },
+  {
+    "label": "b-repay-full",
+    "tx": "0x87a8f75b949b5060437844335edf7b4c8344dd4ed8804d5e46b00464759e59f7",
+    "block": 12262374,
+    "explorer": "https://mainnet.qie.digital/tx/0x87a8f75b949b5060437844335edf7b4c8344dd4ed8804d5e46b00464759e59f7"
+  },
+  {
+    "label": "release-b",
+    "tx": "0xaa778abd822596e41d8f0b886b40aa01110a8edc43aaafbc828f5c9d8bac7047",
+    "block": 12262378,
+    "explorer": "https://mainnet.qie.digital/tx/0xaa778abd822596e41d8f0b886b40aa01110a8edc43aaafbc828f5c9d8bac7047"
+  },
+  {
+    "label": "refusal-healthy",
+    "tx": null,
+    "block": 12263437,
+    "at": "2026-11-29T18:15:12Z",
+    "call": "previewRescue(TEAM-A) and rescue(TEAM-A) --from TEAM-CALLER, 65 minutes after the rescue block",
+    "output": {
+      "preview": {
+        "hf": "1499994057381920178",
+        "debt": 168276,
+        "repaid": 0,
+        "tip": 0,
+        "allowed": false
+      },
+      "rescueRevert": "0xe2c7262c00000000000000000000000000000000000000000000000014d10ca5db723db2 = Healthy(uint256) with hf 1499994057381920178"
+    }
   }
 ]
