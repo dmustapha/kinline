@@ -85,6 +85,7 @@ One ADR per load-bearing choice, transcribed from INVARIANTS.md RESOLVED DECISIO
 - Rejected: Feed only, or pool only.
 - Consequence: The guard reads spot, not a TWAP, so it bounds loss and does not remove manipulation risk.
 - Where: PriceGuard.sol, D-11
+- Resolved at deploy (D-17): live feed-pool gap 72 bps on 2026-11-29 14:33 UTC (under 300), so BAND_BPS stays 500; PD-9 makes pledgeQIE revert PoolDisagrees outside that band.
 
 ## ADR-013: Wallet MCP only in the status-truth presentation panel
 - Context: The invariant forbids any MCP on the core path.
