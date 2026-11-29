@@ -1,0 +1,25 @@
+// File: scripts/keeper/tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "noEmit": true
+  },
+  "include": [
+    "./*.ts",
+    "../../shared/*.ts",
+    "../../adapters/qie/*.ts",
+    "../dust/*.ts",
+    "../verify-claims.ts",
+    "../seed-demo.ts"
+  ]
+}

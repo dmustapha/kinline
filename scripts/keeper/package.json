@@ -1,0 +1,23 @@
+{
+  "name": "@kinline/keeper",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Kinline keeper: watches pledges and presses activate, rescue and release (nothing else).",
+  "scripts": {
+    "start": "tsx --env-file-if-exists=.env keeper.ts",
+    "once": "tsx --env-file-if-exists=.env keeper.ts --once",
+    "dry": "tsx --env-file-if-exists=.env keeper.ts --once --dry-run",
+    "test": "tsx --test decide.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "viem": "2.21.54"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
+  }
+}
