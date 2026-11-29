@@ -106,6 +106,7 @@ function loadConfig(argv: string[], env: NodeJS.ProcessEnv): { cfg: Config; key:
     dryRun: resolveMode(argv, env).dryRun,
     watchOnly: parseWatchOnly(env.KEEPER_WATCH_ONLY),
   };
+  if (!cfg.watchOnly && cfg.deployBlock === 0n) throw new Error("DEPLOY_BLOCK must be set (the vault's deploy block) unless KEEPER_WATCH_ONLY is used");
   if (!Number.isFinite(cfg.pollSec) || cfg.pollSec < 5) throw new Error("POLL_SECONDS must be a number of at least 5");
   return { cfg, key: key as Hex };
 }
@@ -138,8 +139,14 @@ function releaseLock(path: string): void {
 
 // ----------------------------------------------------------------------------- watch list
 function loadState(cfg: Config): State {
-  if (existsSync(cfg.stateFile)) return JSON.parse(readFileSync(cfg.stateFile, "utf8")) as State;
-  return { lastBlock: (cfg.deployBlock > 0n ? cfg.deployBlock - 1n : 0n).toString(), borrowers: [] };
+  const fresh = { lastBlock: (cfg.deployBlock > 0n ? cfg.deployBlock - 1n : 0n).toString(), borrowers: [] as string[] };
+  if (!existsSync(cfg.stateFile)) return fresh;
+  try {
+    return JSON.parse(readFileSync(cfg.stateFile, "utf8")) as State;
+  } catch {
+    log({ event: "STATE_UNREADABLE", note: "state file unreadable, rescanning from the deploy block" });
+    return fresh;
+  }
 }
 
 async function refreshWatchlist(ctx: Ctx): Promise<void> {
@@ -231,7 +238,7 @@ async function checkGas(ctx: Ctx): Promise<void> {
 }
 
 async function tick(ctx: Ctx): Promise<void> {
-  await refreshWatchlist(ctx);
+  await refreshWatchlist(ctx).catch((err) => log({ event: "WATCHLIST_ERROR", error: shortError(err), note: "using the last known watch list" }));
   await checkGas(ctx);
   for (const b of [...ctx.state.borrowers]) {
     if (stopping) return;

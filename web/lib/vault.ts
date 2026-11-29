@@ -77,3 +77,30 @@ export function pledgeState(p: PledgeView, nowSeconds: number): PledgeState {
   if (p.expiry <= nowSeconds) return "expired";
   return p.active ? "active" : "pending";
 }
+
+export type EndAction = "release" | "refund" | "wait" | "none";
+
+/** Which end-of-pledge control a page may show. Release needs an ACTIVE pledge with no debt (release() reverts NotActive on a pending one). */
+export function endAction(p: PledgeView, nowSeconds: number, noDebt: boolean): EndAction {
+  const st = pledgeState(p, nowSeconds);
+  if (st === "active") return noDebt ? "release" : "none";
+  if (st === "pending") return "wait";
+  if (st === "expired") return p.active && !noDebt ? "none" : "refund";
+  return "none";
+}
+
+export interface VaultParams { triggerHf: bigint; targetHf: bigint; cooldown: bigint; tipBps: bigint }
+
+/** The public immutables the page prints, read from the vault so the copy cannot drift from the contract. */
+export async function readParams(): Promise<VaultParams> {
+  const address = requireVault();
+  const read = (functionName: "triggerHf" | "targetHf" | "cooldown" | "tipBps") => publicClient.readContract({ address, abi: kinVaultAbi, functionName });
+  const [triggerHf, targetHf, cooldown, tipBps] = await Promise.all([read("triggerHf"), read("targetHf"), read("cooldown"), read("tipBps")]);
+  return { triggerHf, targetHf, cooldown, tipBps };
+}
+
+export function describeParams(v: VaultParams): { trigger: string; target: string; cooldown: string; tip: string } {
+  const hf = (x: bigint) => (Number(x) / 1e18).toFixed(2).replace(/0$/, "");
+  const mins = Number(v.cooldown) / 60;
+  return { trigger: hf(v.triggerHf), target: hf(v.targetHf), cooldown: mins >= 60 && mins % 60 === 0 ? `${mins / 60} hour${mins === 60 ? "" : "s"}` : `${mins} minutes`, tip: `${Number(v.tipBps) / 100} percent` };
+}

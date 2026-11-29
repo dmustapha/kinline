@@ -8,7 +8,7 @@ import { encodeFunctionData, type Address } from "viem";
 import { kinVaultAbi } from "@shared/kinvault-abi";
 import { KIN_VAULT } from "@/lib/config";
 import { formatDate, formatHealth, formatUsdc, healthNumber, shortAddress } from "@/lib/format";
-import { pledgeState, requireVault } from "@/lib/vault";
+import { describeParams, endAction, pledgeState, readParams, requireVault, type VaultParams } from "@/lib/vault";
 import { teamLabel } from "@/lib/team";
 import { publicClient } from "@/lib/chain";
 import { Button, Card, Details, Notice, Pill, Skeleton, TxLink } from "./ui";
@@ -25,6 +25,9 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
   const { state, refresh } = useRescueState(borrower, account);
   const [ledger, setLedger] = useState<LedgerRow[] | null>(null);
   const [gas, setGas] = useState<bigint | null>(null);
+  const [params, setParams] = useState<VaultParams | null>(null);
+
+  useEffect(() => { if (KIN_VAULT) readParams().then(setParams).catch(() => setParams(null)); }, []);
 
   useEffect(() => {
     fetch("/api/census.json").then((r) => r.json()).then((c: { rescues?: LedgerRow[] }) => setLedger((c.rescues ?? []).filter((r) => r.borrower.toLowerCase() === borrower.toLowerCase()))).catch(() => setLedger([]));
@@ -38,7 +41,7 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
   if (!KIN_VAULT) return <Notice tone="warn" title="Not deployed yet">KinVault is not on mainnet yet. This page shows live health the moment it is.</Notice>;
   if (state.loading && !state.preview) return <Skeleton lines={5} />;
   if (state.error) return <Notice tone="bad" title="Could not read this position">{state.error} <Button variant="ghost" onClick={() => void refresh()}>Retry</Button></Notice>;
-  const { preview, pledge, record, dry } = state;
+  const { preview, pledge, record, dry, dryEnd } = state;
   if (!preview || !pledge || !record) return null;
 
   const now = Math.floor(Date.now() / 1000);
@@ -46,11 +49,12 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
   const label = teamLabel(borrower);
   const hf = healthNumber(preview.hf);
   const noDebt = preview.debt === 0n;
+  const end = endAction(pledge, now, noDebt);
   const canPress = preview.allowed && dry?.ok === true;
   const needsGas = account !== null && gas !== null && gas < 3_000_000_000_000_000n;
 
   async function onRescue() { reset(); if (await run({ to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: "rescue", args: [borrower] }) })) await refresh(); }
-  async function onRelease() { reset(); if (await run({ to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: "release", args: [borrower] }) })) await refresh(); }
+  async function onEnd(fn: "release" | "refund") { reset(); if (await run({ to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: fn, args: [borrower] }) })) await refresh(); }
 
   return (
     <div className="space-y-6">
@@ -73,20 +77,21 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
       </Card>
       <Card>
         {preview.allowed ? (
-          <p className="font-serif text-xl leading-snug">Repay about {formatUsdc(preview.repaid)} QUSDC to move health from {formatHealth(preview.hf)} to about 1.5. Your tip: {formatUsdc(preview.tip)} QUSDC. QIELend must answer yes or everything is undone.</p>
+          <p className="font-serif text-xl leading-snug">Repay about {formatUsdc(preview.repaid)} QUSDC to move health from {formatHealth(preview.hf)} to about {params ? describeParams(params).target : "the target"}. Your tip: {formatUsdc(preview.tip)} QUSDC. QIELend must answer yes or everything is undone.</p>
         ) : (
           <p className="text-dim">{dry?.reason ? dry.reason.body : "A rescue is not available for this address right now."}</p>
         )}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button disabled={!canPress || tx.phase === "signing" || tx.phase === "mining"} onClick={() => void onRescue()}>{account ? "Press Rescue" : "Connect wallet to press Rescue"}</Button>
-          {noDebt && pledge.amount > 0n ? <Button variant="ghost" onClick={() => void onRelease()}>Release the pledge to the backer</Button> : null}
+          {end === "release" || end === "refund" ? <Button variant="ghost" disabled={dryEnd !== true || tx.phase === "signing" || tx.phase === "mining"} onClick={() => void onEnd(end)}>{end === "release" ? "Release the pledge to the backer" : "Refund the expired pledge to the backer"}</Button> : null}
           <Button variant="ghost" onClick={() => void refresh()}>Check again</Button>
         </div>
+        {end === "wait" ? <p className="mt-3 text-sm text-dim">This pledge is waiting. It activates once the borrower has a loan, the borrower can decline it, and it returns to the backer if it expires.</p> : null}
         <p className="mt-2 text-xs text-dim">Checked by a dry run of the real call {state.readAt ? `at ${new Date(state.readAt).toISOString().slice(11, 19)} UTC` : ""}. The button stays grey unless that dry run passes.</p>
         {needsGas ? <div className="mt-4"><Notice tone="warn" title="You need a few cents of QIE for gas"><DustButton /></Notice></div> : null}
         <div className="mt-4"><TxStatus state={tx} /></div>
         {tx.phase === "done" && tx.hash ? <p className="mt-2 text-sm"><a href={`/status-truth?tx=${tx.hash}`}>See what the chain and the wallet tool each say about this transaction</a></p> : null}
-        <Details summary="Technical details">Health: {formatHealth(preview.hf)}, read on the lower of feed and pool. Trigger 1.25, target 1.5, cooldown one hour, tip 5 percent of the repaid amount. Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
+        <Details summary="Technical details">Health: {formatHealth(preview.hf)}, read on the lower of feed and pool. {params ? (() => { const d = describeParams(params); return `Trigger ${d.trigger}, target ${d.target}, cooldown ${d.cooldown}, tip ${d.tip} of the repaid amount.`; })() : "Trigger, target, cooldown and tip are read from the vault."} Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
       </Card>
       <Card>
         <p className="font-serif text-lg">Rescue ledger for this address</p>

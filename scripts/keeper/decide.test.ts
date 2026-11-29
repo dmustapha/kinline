@@ -63,3 +63,14 @@ test("KEEPER_WATCH_ONLY parses a clean lowercase list and rejects junk", () => {
   assert.deepEqual(parseWatchOnly(`${a}, ${a.toLowerCase()}`), [a.toLowerCase()]);
   assert.throws(() => parseWatchOnly("0x123"));
 });
+
+test("allowlist is exactly activate, rescue, release: no borrow, pledge, refund or transfer", () => {
+  assert.deepEqual([...ALLOWED_ACTIONS], ["activate", "rescue", "release"]);
+  for (const bad of ["borrow", "pledgeQIE", "pledgeQUSDC", "refund", "transfer", ""]) assert.equal(isAllowedAction(bad), false, bad);
+});
+
+test("only the exact string 1 arms the keeper", () => {
+  for (const v of [undefined, "", "0", "true", "yes", "01", " 1"]) assert.equal(resolveMode([], { KEEPER_ARMED: v }).armed, false, String(v));
+  assert.equal(resolveMode([], { KEEPER_ARMED: "1" }).armed, true);
+  assert.equal(resolveMode(["--dry-run"], { KEEPER_ARMED: "1" }).armed, false);
+});

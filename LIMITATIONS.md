@@ -25,3 +25,19 @@
 - Diaspora framing is a description of the mechanism, not a user claim. A relative abroad could pledge instead of sending a remittance, so the borrower keeps their QIE; the pledge is a gift that can only repay one loan, part of it can be spent by a rescue, and the rest returns to the backer. The invite card on the borrow page (link, WhatsApp message, QR code) is how a borrower would ask. No outside backer has used it: demand is D0.
 - Protocol-as-backer is a PROPOSAL only (see PROPOSALS.md). QIELend or a treasury funding pledges for new borrowers is not built, not agreed with anyone and not claimed. No protocol backer exists; every backer to date is a labelled TEAM wallet.
 - The invite link is a link, not an on-chain relationship. Anyone who opens it can pledge for that borrower; the vault binds a backer to a borrower only when the pledge is made.
+
+## Peer-review findings that need a contract change (deployed and verified bytecode)
+KinVault at 0xedf560be4cd840f4cf1b31f980567e9ee9d67873 is deployed and verified on mainnet, so none of these were changed. Each would need a v2 deployment, which is future work and a separate spend decision. Reason for every row: deployed and verified bytecode.
+- Pool-push price asymmetry: `pledgeQIE` reverts on a feed-versus-pool disagreement but `rescue` only emits PriceDisagree and proceeds on the guarded price. A same-transaction pool push could pull health under the trigger. A v2 would use a time-weighted pool price or revert on disagreement (the revert costs liveness under a stale feed). Already bounded by the tip cap, the minimum repay and the cooldown; spot pricing is stated above.
+- Standing record is gameable: a pledge, repay, release loop with a sock-puppet backer raises the cap. A v2 would count a release only after a minimum pledge age (7 days). Treat the record as a display, not as trust.
+- Tip to a borrower-controlled caller: when the borrower or an address they control presses rescue, they collect the 5 percent. A v2 could skip the tip when the caller is the borrower, which is not sybil-proof and would not be claimed as protection.
+- Pledge squatting: a stranger can occupy the one pledge slot for a borrower. A v2 would let the borrower name the backer on-chain.
+- Rescue and preview share logic only by mirroring, not by one internal function. The page and keeper still dry-run the real call before every press.
+- Explorer verification is a partial match (`is_fully_verified` false in evidence 1.7). A v2 deploy would be verified from the exact standard-json input.
+- No ABI-surface invariant test was added to the contract tests (no admin, pause, upgrade or destination-taking function), since contract tests were not touched; the deployed ABI has none of these today.
+
+## Peer-review findings applied off-chain (this pass)
+- Release is shown only for an active pledge with no debt and is gated by a dry run; a pending pledge shows plain text; an expired pledge shows a dry-run-gated Refund (web/lib/vault.ts `endAction`, RescuePanel).
+- The trigger, target, cooldown and tip numbers on the rescue page are read from the vault instead of hardcoded.
+- Keeper: a failed watch-list refresh no longer drops the tick, an unreadable state file rescans from the deploy block, and a missing DEPLOY_BLOCK is refused unless KEEPER_WATCH_ONLY is set. Tests pin the three-action allowlist and the exact-string arming rule.
+- Not done tonight: external-pair onboarding kit and census counter, a scheduled keeper workflow, a demo re-arm plan, a backer disclosure gate, a read-only near-the-line page. These are open items for Dami (outreach and any mainnet write are his call); the headline stays "mechanism proven on TEAM wallets, demand 0".
