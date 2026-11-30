@@ -1,11 +1,12 @@
 // File: web/lib/vault.ts
+// Proof of what this reads on mainnet: PROOF.md and https://kinline-eta.vercel.app/proof (every transaction, recompute commands).
 // Typed reads of KinVault and QIELend for the pages. Read-only (eth_call). A missing vault address yields `null`, never a number.
 import { type Address } from "viem";
 import { kinVaultAbi, qTokenAbi } from "@shared/kinvault-abi";
 import { publicClient, OFFICIAL } from "./chain";
 import { KIN_VAULT } from "./config";
 import { copyFor, explainError, type FriendlyError } from "./errors";
-import { feedAgeWords, formatHealth, formatUsdc } from "./format";
+import { feedAgeWords, formatHealth, formatUsdc, healthFigure } from "./format";
 
 export interface Preview {
   hf: bigint;
@@ -218,7 +219,7 @@ export function healthCell(preview: Preview | null, guard: GuardView | null): st
   if (!preview) return "n/a";
   const r = healthReading(preview.hf, preview.debt);
   if (r.kind === "no-loan") return "no loan";
-  if (r.kind !== "unreadable") return r.value.toFixed(2);
+  if (r.kind !== "unreadable") return healthFigure(r.value);
   const cause = unreadableCause(guard);
   if (cause === "price-refused") return "not shown: the price check is refusing right now";
   return cause === "no-collateral" ? "not shown: no QIE collateral in QIELend" : "not shown right now";

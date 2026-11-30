@@ -93,7 +93,7 @@ export default async function Landing() {
             <span className="max-sm:block">when the loan nears the line and anyone presses Rescue.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-dim">
-            No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. <span className="mt-1 block">The price behind every loan is about {formatAge(feedAge.seconds)} old{feedAge.snapshotBlock ? ` (as of block ${feedAge.snapshotBlock})` : ""}.</span>
+            No liquidation has fired on QIELend yet. Once a loan&apos;s health falls below 1.0, any stranger can liquidate it. <span className="mt-1 block">The price behind every loan is about {formatAge(feedAge.seconds)} old{feedAge.snapshotBlock ? ` (as of block ${feedAge.snapshotBlock})` : ""}.</span>
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <LinkButton href={cta}>See loans near the line</LinkButton>

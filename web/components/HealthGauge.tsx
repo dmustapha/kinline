@@ -8,6 +8,7 @@
 // balances), not QIELend's own liquidity check (C-6, F-34).
 import type { CSSProperties } from "react";
 import { TARGET_HF, TRIGGER_HF } from "@/lib/config";
+import { healthFigure } from "@/lib/format";
 
 const MIN = 0.9;
 const MAX = 2.0;
@@ -87,7 +88,7 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
   const stubY = Math.min(176, gy + 12);
   return (
     <div>
-      <div role="meter" aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={Number(hf.toFixed(2))} aria-label={`Loan health ${hf.toFixed(2)}`} className="relative w-full">
+      <div role="meter" aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={Number(healthFigure(hf))} aria-label={`Loan health ${healthFigure(hf)}`} className="relative w-full">
         <div className="gauge-frame">
         <svg aria-hidden="true" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 size-full">
           <LedgerRules trigger={trigger} target={target} />
@@ -137,7 +138,7 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-0 w-4 border-t border-garnet" />{trigger} rescue line</li>
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-1 w-4 border-y border-emerald" />{target} target</li>
       </ul>
-      <p className="mt-3 text-lg text-dim"><span className="figure text-5xl text-text">{hf.toFixed(2)}</span><span className="ml-3">{gaugeWords(hf, trigger)}.</span></p>
+      <p className="mt-3 text-lg text-dim"><span className="figure text-5xl text-text">{healthFigure(hf)}</span><span className="ml-3">{gaugeWords(hf, trigger)}.</span></p>
       {receipt ? <p className="mt-2 text-sm text-emerald md:hidden">Last rescue: {receipt}</p> : null}
       {showLift ? <p className="mt-1 text-sm text-amber">The dashed line is where a rescue would lift it.</p> : null}
       <details className="mt-1 text-sm"><summary>How this number is read</summary><p className="border-l border-line pl-4 text-dim">{GAUGE_NOTE}</p></details>

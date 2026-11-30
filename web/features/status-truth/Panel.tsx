@@ -57,7 +57,7 @@ export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
         </div>
       )}
       {answer?.disagree ? <Notice tone="warn" title="They disagree">The wallet tool calls it a success. QIELend itself says it failed. This is why the vault reads QIELend's own debt and return code and never a receipt.</Notice> : null}
-      <p className="text-sm text-dim"><Pill>MCP_PRESENTATION_ONLY</Pill> A disclosed presentation feature. The vault never calls the wallet tool and the loop works with this page deleted.</p>
+      <p className="text-sm text-dim"><Pill>Display only</Pill> A disclosed presentation feature. The vault never calls the wallet tool and the loop works with this page deleted.</p>
     </div>
   );
 }

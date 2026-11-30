@@ -25,7 +25,7 @@ describe("demo script copy (F-1, F-8)", () => {
 
   it("step 1 says liquidation needs a crossed line and claims no users or prevention", () => {
     const one = demoSay()[1];
-    expect(one).toContain("Once a loan crosses the line");
+    expect(one).toContain("health falls below 1.0, any stranger can liquidate it");
     expect(one).not.toMatch(/at any block|prevented|saved|users/i);
   });
 

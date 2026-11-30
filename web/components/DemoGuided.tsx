@@ -8,7 +8,7 @@ import { useState } from "react";
 import { encodeFunctionData, type Address } from "viem";
 import { kinVaultAbi } from "@shared/kinvault-abi";
 import { ARMED_BORROWER, FAILED_BORROWS, KIN_VAULT, SPARE_BORROWER } from "@/lib/config";
-import { formatHealth } from "@/lib/format";
+import { formatHealth, healthFigure } from "@/lib/format";
 import { describeParams, healthReading, previewSentence, requireVault } from "@/lib/vault";
 import { labelFor } from "@/lib/team";
 import { Button, Card, LinkButton, Notice, PageHead, Pill, SheetTitle, Skeleton, TxLink } from "./ui";
@@ -30,7 +30,7 @@ type Mode = "presenter" | "judge";
  */
 export function demoSay(cooldown = "1 hour"): Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, string> {
   return {
-    1: "No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. This page counts every address, and our wallets are marked TEAM.",
+    1: "No liquidation has fired on QIELend yet. Once a loan's health falls below 1.0, any stranger can liquidate it. This page counts every address, and our wallets are marked TEAM.",
     2: "A fresh wallet holds two QIE and wants dollars. The page caps the loan with room to spare. Each step is checked on chain.",
     3: "A backer is bound to exactly one borrower address, with dollars or plain QIE. A pledge turns active only when QIELend itself reports debt.",
     4: "This borrow mined with status one. The wallet tool says success, QIELend says failed. The vault never calls that tool.",
@@ -57,7 +57,7 @@ function Step({ n, title, say, children }: { n: number; title: string; say: stri
 function HealthPill({ reading }: { reading: ReturnType<typeof healthReading> }) {
   if (reading.kind === "no-loan") return <Pill>no loan</Pill>;
   if (reading.kind === "unreadable") return <Pill>health not shown: price check or collateral</Pill>;
-  return <Pill tone={reading.kind === "above-line" ? "good" : "warn"}>health {reading.value.toFixed(2)}</Pill>;
+  return <Pill tone={reading.kind === "above-line" ? "good" : "warn"}>health {healthFigure(reading.value)}</Pill>;
 }
 
 export function DemoGuided() {
@@ -80,7 +80,7 @@ export function DemoGuided() {
     : state.loading ? { tone: "info" as const, text: slow ? `Reading the chain. ${SLOW_TEXT}` : "Reading the chain" }
     : state.error ? { tone: "bad" as const, text: state.error }
     : ready ? { tone: "good" as const, text: `READY: ${labelFor(target)} is under the rescue line (health ${preview ? formatHealth(preview.hf) : "?"}) and the dry run passed. Press when you are on the scene.` }
-    : { tone: "warn" as const, text: `NOT READY: ${state.dry?.reason?.body ?? "the position is not under the rescue line."} Use the recovery options below.` };
+    : { tone: "info" as const, text: `Idle between demos: ${state.dry?.reason?.body ?? "the position is not under the rescue line."} The TEAM position is armed only for a live run; the recorded rescue below still opens, and the recovery options are below.` };
 
   async function press() {
     if (!target) return;

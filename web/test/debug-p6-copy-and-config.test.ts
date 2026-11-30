@@ -33,7 +33,7 @@ describe("honest copy (F-8, F-24)", () => {
   it("the landing h1 limits the rescue to a loan near the line", () => {
     const src = read("app/page.tsx");
     expect(src).toContain("when the loan nears the line and anyone presses Rescue");
-    expect(src).toContain("No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one.");
+    expect(src).toContain("No liquidation has fired on QIELend yet. Once a loan&apos;s health falls below 1.0, any stranger can liquidate it.");
   });
 
   it("the TEAM banner matches the stats under it", () => {

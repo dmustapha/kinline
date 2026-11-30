@@ -40,7 +40,7 @@ export interface Census {
   block: number;
   deployed: boolean;
   headline: string;
-  market: { everBorrowed: number; liveDebtNow: number; repaysTotal: number; thirdPartyRepays: number; liquidationsEver: number };
+  market: { everBorrowed: number; liveDebtNow: number; repaysTotal: number; thirdPartyRepays: number; liquidationsEver: number; liveBorrowers?: string[] };
   kinline: { participants: Participant[]; pledgedBorrowers: string[]; tierA: number; tierB: number; externalCount: number; activePledges: number };
   team: TeamWallet[];
   external: string[];
@@ -145,7 +145,7 @@ export function computeCensus(input: CensusInput): Census {
     block: input.block,
     deployed: input.deployed,
     headline: buildHeadline({ deployed: input.deployed, total: participants.length, a: tierA, b: tierB, ext: external.length, live: live.length, ever: ever.length }),
-    market: { everBorrowed: ever.length, liveDebtNow: live.length, repaysTotal: input.repays.length, thirdPartyRepays: thirdParty, liquidationsEver: input.liquidations },
+    market: { everBorrowed: ever.length, liveDebtNow: live.length, repaysTotal: input.repays.length, thirdPartyRepays: thirdParty, liquidationsEver: input.liquidations, liveBorrowers: live },
     kinline: { participants, pledgedBorrowers: distinct(input.pledges.map((p) => p.borrower)), tierA, tierB, externalCount: external.length, activePledges: input.activePledges },
     team: [...input.team],
     external,
@@ -156,7 +156,7 @@ export function computeCensus(input: CensusInput): Census {
       "Blockscout module=logs getLogs on qQUSDC (Borrow, RepayBorrow, LiquidateBorrow) and on KinVault (Pledged, Rescued, Released), toBlock pinned",
       "qQUSDC.borrowBalanceStored(address) and KinVault.pledges(address) at the pinned block",
       "team-wallets.json for TEAM labels",
-      "funding hops: the first 50 normal transactions of each address from Blockscout txlist, two hops deep; funding through internal transactions is not seen, and a failed lookup fails the whole census instead of counting anyone as external",
+      "funding hops: the first 50 normal transactions of each address from Blockscout txlist, two hops deep; funding through internal transactions is not seen, nor funding through token transfers (such as QUSDC) or after an address's first 50 transactions, and a failed lookup fails the whole census instead of counting anyone as external",
       "participants are pledge borrowers, pledge backers and rescued borrowers; the address that called rescue is not counted as a participant",
     ],
   };

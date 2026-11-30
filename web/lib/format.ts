@@ -20,6 +20,11 @@ export function formatHealth(raw: bigint): string {
   return trimDecimals(formatUnits(raw, 18), 2);
 }
 
+/** A health number cut (never rounded) to two decimals, so 1.2496 reads 1.24 beside "under the 1.25 line", like formatHealth. */
+export function healthFigure(v: number): string {
+  return (Math.floor(v * 100 + 1e-9) / 100).toFixed(2);
+}
+
 export function healthNumber(raw: bigint): number {
   return Number(formatUnits(raw, 18));
 }
