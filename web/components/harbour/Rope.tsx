@@ -51,7 +51,7 @@ export function Rope({ state, x, pierY, floatY, pledgeLeft, draw = false, delay 
   const caption = state === "spent" ? `left ${pledgeLeft}` : state === "expired" ? "expired" : `pledge ${pledgeLeft}`;
   return (
     <g style={style}>
-      <path d={d} pathLength={1} fill="none" className={`stroke-rope ${animate ? css.draw : ""}`} strokeWidth="4" strokeLinecap="round"
+      <path d={d} pathLength={animate ? 1 : undefined} fill="none" className={`stroke-rope ${animate ? css.draw : ""}`} strokeWidth="4" strokeLinecap="round"
         strokeDasharray={state === "expired" ? "10 4 2 4" : undefined} />
       {slack ? null : <path d={d} fill="none" className={`stroke-rope-shade ${animate ? css.appear : ""}`} strokeWidth="4" strokeDasharray="3 5" />}
       {state === "expired" ? <Fray x={x} y={end} /> : null}

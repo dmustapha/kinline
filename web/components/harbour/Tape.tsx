@@ -38,7 +38,7 @@ function Entry({ e }: { e: TapeEntry }) {
     <li className={`relative border-t border-dashed border-text/20 py-3 ${e.highlight ? "-mx-5.5 border-l-3 border-l-sodium bg-sodium/10 pr-5.5 pl-5" : ""}`}>
       <span className="flex items-center gap-2 text-xs text-dim">
         <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${DOT[e.kind]}`} />
-        <a href={explorerBlock(e.block)} target="_blank" rel="noreferrer" className="underline decoration-text/20 underline-offset-3 hover:text-text">
+        <a href={explorerBlock(e.block)} target="_blank" rel="noreferrer" className="-my-3.5 inline-flex min-h-11 items-center text-dim underline decoration-text/20 underline-offset-3 hover:text-text">
           block {e.block.toLocaleString("en-US")}
         </a>
         {e.recorded ? <span className="text-faint">recorded</span> : null}
