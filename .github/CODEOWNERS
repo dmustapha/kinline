@@ -1,0 +1,8 @@
+# Sensitive paths need the owner's review.
+/contracts/ @dmustapha
+/deployments/ @dmustapha
+/deploy/ @dmustapha
+/.github/ @dmustapha
+/scripts/keeper/ @dmustapha
+/web/app/api/dust/ @dmustapha
+/web/lib/dust-handler.ts @dmustapha
