@@ -1,4 +1,5 @@
 {
+  "binding_note": "Superseded in part by web/app/globals.css (binding): the landing set-piece is ONE performance of 2.2s (--ll-run), iteration count 1, then it holds the settled frame with Replay; the 10s loop timings below are the P2 draft. The instrument glide is --duration-rail 700ms. See DESIGN_SYSTEM.md Motion.",
   "eases": {
     "ink": "cubic-bezier(0.65, 0, 0.35, 1)",
     "settle": "cubic-bezier(0.16, 1, 0.3, 1)",

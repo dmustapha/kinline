@@ -1,0 +1,139 @@
+{
+  "name": "Kinline",
+  "tagline": "A backer's pledge that can only repay one QIELend loan, pressed by anyone when the loan nears the line.",
+  "colorMode": "dark-only",
+  "brandColor": "#f3ae51",
+  "accent": "#f3ae51",
+  "accentOklch": "oklch(0.8 0.135 72)",
+  "colorSpace": "Tokens are authored in OKLCH in web/app/globals.css (binding). Every hex here is the exact OKLCH to sRGB conversion of that token (test/design-system-parity.design.test.ts).",
+  "ink": [
+    "#090705",
+    "#100d09",
+    "#181410",
+    "#221d18"
+  ],
+  "inkOklch": [
+    "oklch(0.13 0.008 65)",
+    "oklch(0.16 0.009 65)",
+    "oklch(0.195 0.011 65)",
+    "oklch(0.235 0.013 65)"
+  ],
+  "inkRoles": [
+    "well",
+    "ink (page ground)",
+    "panel (sheet)",
+    "raised (plate)"
+  ],
+  "text": {
+    "text": "#efebe2",
+    "dim": "#c0baaf",
+    "faint": "#9e978e"
+  },
+  "semantic": {
+    "success": "#6dc799",
+    "warning": "#f3ae51",
+    "danger": "#e68488",
+    "info": "#90b3e7",
+    "rule": "#ce5057"
+  },
+  "tokensOklch": {
+    "well": "oklch(0.13 0.008 65)",
+    "ink": "oklch(0.16 0.009 65)",
+    "panel": "oklch(0.195 0.011 65)",
+    "raised": "oklch(0.235 0.013 65)",
+    "line": "oklch(0.3 0.012 70)",
+    "line-strong": "oklch(0.53 0.014 70)",
+    "text": "oklch(0.94 0.012 85)",
+    "dim": "oklch(0.79 0.016 80)",
+    "faint": "oklch(0.68 0.016 78)",
+    "amber": "oklch(0.8 0.135 72)",
+    "amber-bright": "oklch(0.86 0.12 80)",
+    "amber-deep": "oklch(0.5 0.095 62)",
+    "emerald": "oklch(0.76 0.11 160)",
+    "garnet": "oklch(0.72 0.12 18)",
+    "garnet-rule": "oklch(0.6 0.16 20)",
+    "sapphire": "oklch(0.76 0.085 258)",
+    "qr-ink": "oklch(0 0 0)",
+    "qr-paper": "oklch(1 0 0)"
+  },
+  "tokensHex": {
+    "well": "#090705",
+    "ink": "#100d09",
+    "panel": "#181410",
+    "raised": "#221d18",
+    "line": "#322d27",
+    "line-strong": "#716b63",
+    "text": "#efebe2",
+    "dim": "#c0baaf",
+    "faint": "#9e978e",
+    "amber": "#f3ae51",
+    "amber-bright": "#fac871",
+    "amber-deep": "#895522",
+    "emerald": "#6dc799",
+    "garnet": "#e68488",
+    "garnet-rule": "#ce5057",
+    "sapphire": "#90b3e7"
+  },
+  "fonts": {
+    "display": "Newsreader",
+    "body": "Newsreader",
+    "mono": "DM Mono"
+  },
+  "fontFiles": {
+    "Newsreader": "web/app/fonts/newsreader-wght400-700-ascii.woff2",
+    "DM Mono": "web/app/fonts/dm-mono-400-ascii.woff2"
+  },
+  "radii": {
+    "sm": 2,
+    "md": 6,
+    "lg": 8,
+    "xl": 12
+  },
+  "shadowPhilosophy": "soft-elevation",
+  "shadowPhilosophyNote": "Doctrine A: background step plus hairline plus a top inset highlight; the only outer shadow is the amber glow on the lit plate. No neutral drop shadow in flow.",
+  "signatureElement": "The Ledger Line: loan health drawn as an inked amber line between a single garnet rule (the 1.25 rescue line) and an emerald double rule (the 1.5 settled target), with the backer's pledge as a hanging tag whose cord hauls the loan back up.",
+  "signatureObject": {
+    "name": "the Ledger Line",
+    "thesis": "Kinline's whole claim is honest bookkeeping with receipts: a pledge that can only repay one loan. A bookkeeper's single rule marks a running figure and a double rule marks a settled total, so the rescue line and the target are drawn as ledger rules and every rescue ends in a stamped receipt.",
+    "perSurface": {
+      "landing": "one 2.2 s performance: the trace sinks under the garnet rule, the tag's cord goes taut and hauls it onto the emerald double rule, the pledge drains and a receipt stub is stamped, then it holds still with Replay",
+      "console": "the live instrument on rescue, pledge and /skin: the clasp sits at today's real health reading, the tag fills to pledge over debt, the cord is taut when active and dashed when pending, and the lift shows only when the vault allows a rescue"
+    }
+  },
+  "logoPath": "web/public/logo.svg",
+  "logo": {
+    "mark": "web/public/logo.svg",
+    "favicon": "web/app/icon.svg (same bytes as logo.svg) plus web/public/favicon.ico (16/32/48) for clients that request /favicon.ico",
+    "png512": "web/public/logo.png",
+    "lockup": "design-forge/logo/logo-v3.svg",
+    "shareImage": "web/app/opengraph-image.tsx (colours from lib/brand.ts SHARE_COLORS)"
+  },
+  "invariantPhrase": "The pledge can repay one loan, and nothing else.",
+  "statusLegend": [
+    {
+      "color": "#6dc799",
+      "token": "good / Rescued / 1.5 target",
+      "meaning": "settled: a rescue went through, a transaction is done, or the loan sits on the settled double rule"
+    },
+    {
+      "color": "#e68488",
+      "token": "bad / TEAM / 1.25 rescue line",
+      "meaning": "refused, failed, or under the rescue line; also marks team-run activity so it is never mistaken for outside use"
+    },
+    {
+      "color": "#f3ae51",
+      "token": "warn / pending",
+      "meaning": "needs attention or waiting: not deployed yet, read this first, pledge pending, gas needed"
+    },
+    {
+      "color": "#90b3e7",
+      "token": "info",
+      "meaning": "information only: recompute commands, transaction in flight"
+    },
+    {
+      "color": "#c0baaf",
+      "token": "neutral",
+      "meaning": "no state to report"
+    }
+  ]
+}

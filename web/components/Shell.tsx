@@ -58,9 +58,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <span className="stamp mt-0.5 shrink-0 text-garnet">TEAM</span>
         <span>{TEAM_BANNER}</span>
       </div>
-      <main id="main" className="flex-1 py-10 sm:py-14">{children}</main>
-      <footer className="ground-receipt bleed-x mt-16 px-4 pb-10 pt-10 sm:px-6">
-        <div className="mx-auto grid max-w-6xl gap-6 text-sm text-dim sm:grid-cols-3">
+      <main id="main" tabIndex={-1} className="flex-1 py-10 outline-none sm:py-14">{children}</main>
+      <footer className="ground-receipt bleed-x mt-16 pb-10 pt-10">
+        {/* Same container and gutter as the header above, so the footer copy starts on the header's left edge. */}
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 text-sm text-dim sm:grid-cols-3 sm:px-6">
           <div className="sm:col-span-2">
             <p className="text-lg font-medium text-text">What this is not</p>
             <p className="mt-2 max-w-prose">No liquidation has ever fired on QIELend, and Kinline has not prevented one. Demand today is zero. The keeper is run by the team through Dec 5. A pledge is a gift once a rescue fires. This is a hackathon build on QIE mainnet, fork-tested, not audited, not insured. There is no QIE ID integration.</p>

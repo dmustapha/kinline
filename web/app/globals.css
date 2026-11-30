@@ -74,6 +74,8 @@
   --duration-tap: 120ms;
   --duration-state: 220ms;
   --duration-reveal: 600ms;
+  /* The instrument glide: a reading moving to its new value is data motion, not a UI response, so it is slower than tap/state. */
+  --duration-rail: 700ms;
 
   /* Elevation doctrine A: bg-step + hairline + top inset highlight. Only the lit plate gets a coloured glow. */
   --shadow-sheet: inset 0 1px 0 oklch(1 0 0 / 0.05);
@@ -128,7 +130,7 @@ body::before {
 
 @layer base {
   a { color: var(--color-amber); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color var(--duration-tap) ease; }
-  a:hover { color: var(--color-amber-bright); }
+  @media (hover: hover) { a:hover { color: var(--color-amber-bright); } }
   a:active { color: var(--color-amber-deep); }
   h1, h2, h3 { font-optical-sizing: auto; letter-spacing: -0.012em; text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -165,7 +167,7 @@ details > summary::before {
   flex: none;
 }
 details[open] > summary::before { transform: rotate(45deg); }
-details > summary:hover { color: var(--color-text); }
+@media (hover: hover) { details > summary:hover { color: var(--color-text); } }
 
 /* ---------- Planes (C1 depth law): ground -> sheet -> well -> plate ---------- */
 @utility sheet {
@@ -250,14 +252,14 @@ details > summary:hover { color: var(--color-text); }
   background: var(--color-amber);
   color: var(--color-well);
   box-shadow: var(--shadow-press);
-  &:hover:not(:disabled) { background: var(--color-amber-bright); color: var(--color-well); }
+  @media (hover: hover) { &:hover:not(:disabled) { background: var(--color-amber-bright); color: var(--color-well); } }
   &:active:not(:disabled) { background: var(--color-amber); box-shadow: inset 0 2px 0 oklch(0.5 0.095 62 / 0.6); }
 }
 @utility btn-ghost {
   border: 1px solid var(--color-line-strong);
   background: oklch(0.235 0.013 65 / 0.4);
   color: var(--color-text);
-  &:hover:not(:disabled) { border-color: var(--color-amber); color: var(--color-amber-bright); }
+  @media (hover: hover) { &:hover:not(:disabled) { border-color: var(--color-amber); color: var(--color-amber-bright); } }
   &:active:not(:disabled) { background: var(--color-well); }
 }
 @utility field {
@@ -272,7 +274,7 @@ details > summary:hover { color: var(--color-text); }
   font-size: var(--text-sm);
   color: var(--color-text);
   transition: border-color var(--duration-tap) ease;
-  &:hover { border-color: var(--color-faint); }
+  @media (hover: hover) { &:hover { border-color: var(--color-faint); } }
   &:focus-visible { border-color: var(--color-amber); outline-offset: 2px; }
   &[aria-invalid="true"] { border-color: var(--color-garnet); }
 }
@@ -360,16 +362,16 @@ details > summary:hover { color: var(--color-text); }
   .ll-strip .ll-ghost { animation: ghost-warns var(--ll-run) ease 1 both; }
   .ll-strip .ll-cross { animation: line-crossed var(--ll-run) ease 1 both; }
   .ll-strip .ll-cord { animation: cord-hauls var(--ll-run) var(--ease-stamp) 1 both; }
-  .ll-strip .ll-cord-slack { animation: cord-slack var(--ll-run) linear 1 both; }
+  .ll-strip .ll-cord-slack { animation: cord-slack var(--ll-run) var(--ease-ink) 1 both; }
   .ll-strip .ll-reserve-fill { animation: pledge-drain var(--ll-run) var(--ease-settle) 1 both; }
   .ll-strip .ll-b { stroke-dasharray: 1; animation: lift-trace var(--ll-run) var(--ease-settle) 1 both; }
   .ll-strip .ll-clasp { animation: clasp-ties var(--ll-run) var(--ease-stamp) 1 both; }
   .ll-strip .ll-settle { animation: settle-lands var(--ll-run) var(--ease-stamp) 1 both; }
   .ll-strip .ll-c { stroke-dasharray: 1; animation: settle-trace var(--ll-run) var(--ease-ink) 1 both; }
   .ll-strip .ll-stub { animation: stub-stamp var(--ll-run) var(--ease-stamp) 1 both; }
-  .ll-strip .ll-step-1 { animation: caption-dip var(--ll-run) linear 1 both; }
-  .ll-strip .ll-step-2 { animation: caption-rescue var(--ll-run) linear 1 both; }
-  .ll-strip .ll-step-3 { animation: caption-settled var(--ll-run) linear 1 both; }
+  .ll-strip .ll-step-1 { animation: caption-dip var(--ll-run) var(--ease-ink) 1 both; }
+  .ll-strip .ll-step-2 { animation: caption-rescue var(--ll-run) var(--ease-ink) 1 both; }
+  .ll-strip .ll-step-3 { animation: caption-settled var(--ll-run) var(--ease-ink) 1 both; }
 }
 
 /* Keyframes are named for what the ledger is doing (ronin semantic naming). */
@@ -421,8 +423,8 @@ details > summary:hover { color: var(--color-text); }
 .bleed-x { position: relative; left: 50%; width: 100vw; margin-left: -50vw; }
 
 /* Live instrument (rescue, pledge, /skin): the nib glides to a new reading; labels show from md up (phones get the legend). */
-.gauge-nib { transform: translateY(var(--ny)); transition: transform 700ms var(--ease-settle); }
-.gauge-reserve { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--left)); transition: transform 700ms var(--ease-settle); }
+.gauge-nib { transform: translateY(var(--ny)); transition: transform var(--duration-rail) var(--ease-settle); }
+.gauge-reserve { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--left)); transition: transform var(--duration-rail) var(--ease-settle); }
 .gauge-label { font-family: var(--font-prose); font-size: 13px; }
 .gauge-mono { font-family: var(--font-mono); font-size: 13px; }
 @media (max-width: 47.99rem) { .gauge-label { display: none; } }
@@ -432,7 +434,7 @@ details > summary:hover { color: var(--color-text); }
   border: 1px solid transparent;
   color: var(--color-dim);
   background: transparent;
-  &:hover { color: var(--color-text); }
+  @media (hover: hover) { &:hover { color: var(--color-text); } }
   &[aria-pressed="true"] { background: var(--color-raised); border-color: var(--color-amber); color: var(--color-text); box-shadow: var(--shadow-sheet); }
 }
 
