@@ -56,18 +56,17 @@ export function LedgerRules({ trigger = TRIGGER_HF, target = TARGET_HF }: { trig
  * that ties to nothing, and the last receipt if this address has one. */
 export function LedgerAtRest({ pledged = false, receipt = null }: { pledged?: boolean; receipt?: string | null }) {
   return (
-    <div className="gauge-frame">
-      <svg aria-hidden="true" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 size-full">
+    <div className="gauge-frame gauge-frame-rest">
+      <svg aria-hidden="true" viewBox="0 0 640 160" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 size-full">
         <LedgerRules />
         <path d={TAG} className={pledged ? "fill-amber/10 stroke-amber" : "fill-none stroke-line-strong"} strokeWidth="1.5" strokeDasharray={pledged ? undefined : "4 5"} />
         <circle cx="582" cy="23" r="3.5" className="fill-ink stroke-line-strong" strokeWidth="1.25" />
         <text x="550" y="30" textAnchor="end" className="gauge-label fill-faint">{pledged ? "pledge held, no loan to tie to" : "no pledge, no loan"}</text>
-        <path d="M582 84 C600 104 566 118 584 136" className="fill-none stroke-line-strong" strokeWidth="1.5" strokeDasharray="3 5" />
         {receipt ? (
           <g>
-            <rect x="300" y="118" width="150" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
-            <path d="M309 121 V141" className="stroke-emerald" strokeWidth="1" strokeDasharray="2 3" />
-            <text x="316" y="135" className="gauge-mono fill-emerald">last {receipt}</text>
+            <rect x="300" y="110" width="176" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
+            <path d="M309 113 V133" className="stroke-emerald" strokeWidth="1" strokeDasharray="2 3" />
+            <text x="316" y="127" className="gauge-mono fill-emerald">last {receipt}</text>
           </g>
         ) : null}
       </svg>
@@ -125,7 +124,7 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
           {hf > MAX ? <text x={NIB_X - 24} y={y + 22} textAnchor="end" className="gauge-label fill-emerald">above {MAX.toFixed(1)}</text> : null}
           {receipt ? (
             <g className="max-md:hidden">
-              <rect x="300" y={stubY} width="128" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
+              <rect x="300" y={stubY} width="140" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
               <path d={`M309 ${stubY + 3} V${stubY + 23}`} className="stroke-emerald" strokeWidth="1" strokeDasharray="2 3" />
               <text x="316" y={stubY + 17} className="gauge-mono fill-emerald">{receipt}</text>
             </g>

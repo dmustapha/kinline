@@ -444,4 +444,5 @@ details > summary:hover { color: var(--color-text); }
 /* Instrument frame: full drawing on wide screens; on phones a 4:3 crop anchored to the right keeps the clasp, the cord and
    the pledge tag large instead of shrinking the whole plot to a thumbnail. */
 .gauge-frame { position: relative; width: 100%; aspect-ratio: 640 / 220; }
-@media (max-width: 47.99rem) { .gauge-frame { aspect-ratio: 4 / 3; } }
+.gauge-frame-rest { aspect-ratio: 640 / 160; }
+@media (max-width: 47.99rem) { .gauge-frame { aspect-ratio: 4 / 3; } .gauge-frame-rest { aspect-ratio: 16 / 9; } }

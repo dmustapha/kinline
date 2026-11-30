@@ -77,8 +77,9 @@ export default async function Landing() {
       <section aria-labelledby="hero-title">
         <div className="mx-auto max-w-6xl text-center">
           <h1 id="hero-title" className="text-hero font-normal text-text">
-            A bound backer&apos;s pledge <span className="text-amber-bright">can repay your QIELend loan, and only that,</span>{" "}
-            <span>when the loan nears the line and anyone presses Rescue.</span>
+            <span className="max-sm:block">A bound backer&apos;s pledge</span>{" "}
+            <span className="text-amber-bright max-sm:block">can repay your QIELend loan, and only that,</span>{" "}
+            <span className="max-sm:block">when the loan nears the line and anyone presses Rescue.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-dim">
             No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. <span className="mt-1 block" title={`read at block ${CLAIMS.block}`}>The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old.</span>
