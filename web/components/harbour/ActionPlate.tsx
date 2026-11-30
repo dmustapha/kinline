@@ -14,7 +14,7 @@ export function ActionPlate({ where, sentence, detail, primary, secondary, rescu
   return (
     <section className="plate flex flex-col px-7 pb-8.5 pt-10 sm:px-9.5">
       <p className="mb-3 text-sm text-faint">{where}</p>
-      <p className="plate-sentence text-2xl font-semibold tracking-tight text-text">{sentence}</p>
+      <h1 className="plate-sentence text-2xl font-semibold tracking-tight text-text">{sentence}</h1>
       {detail ? <div className="mt-3.5 text-base text-dim">{detail}</div> : null}
       {primary || secondary ? (
         <div className="mt-7 flex flex-wrap gap-3">
