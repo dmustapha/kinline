@@ -69,7 +69,8 @@ describe("brand.json mirrors the code", () => {
   it("fonts and font files are the ones layout.tsx loads", () => {
     const layout = read("web/app/layout.tsx");
     for (const file of Object.values(brand.fontFiles as Record<string, string>)) expect(layout).toContain(`./${file.replace("web/app/", "")}`);
-    expect(brand.fonts.display).toBe("Schibsted Grotesk");
+    expect(brand.fonts.display).toBe("Young Serif");
+    expect(brand.fonts.body).toBe("Figtree");
     expect(brand.fonts.mono).toBe("Spline Sans Mono");
   });
 

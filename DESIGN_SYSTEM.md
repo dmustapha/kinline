@@ -1,4 +1,4 @@
-# DESIGN_SYSTEM.md: Kinline, "Waterline with the Tape"
+# DESIGN_SYSTEM.md: Kinline, "Two Ends"
 
 Formalized on 2026-11-30 from the shipped code. Binding source of every value: `web/app/globals.css` (the `@theme`
 block and the `@utility` kit). This file, `brand.json` and `lib/brand.ts` are mirrors, and
@@ -8,15 +8,16 @@ hex anywhere (brand.json, lib/brand.ts, the favicon, the logo) must be the exact
 
 ## Identity
 
-- **World statement:** a sodium lamp over a night harbour. Every loan on QIELend floats above a waterline; a backer ties
-  one rope to one float, and anyone can pull it.
-- **Accent:** sodium, `oklch(0.776 0.146 71)` (sRGB `#f0a43b`). One hue: the lamp, the rope and the one thing to
-  press. Hover lifts to sodium-bright, press sinks to sodium-deep.
-- **Signature element: the Waterline.** A float's height is its health: the water at 1.0, the garnet rescue line at 1.25,
-  the emerald double target at 1.5. The scale is linear to 1.6, compressed from 1.6 to 3 behind a drawn scale break, and
-  every loan above 3 rests on a "far above" shelf marked "not to scale". Tilt and colour say the zone. A pledge is a rope
-  from the pier; the Rescue hand-hold sits on the rope and is lit only when the rehearsed press passes. Each loan keeps a
-  Tape: its events from chain logs, on a perforated strip. Code: `web/components/harbour`.
+- **World statement:** two people at dusk holding one cord (proposals-v2/concept-3). The borrower holds one end, the
+  backer the other, and the loan hangs between them at its real health. Warm copper ground on the borrower's side, a
+  lamp-lit cream side for the backer, a woven gutter between them where the Rescue press sits (`ground-dip`).
+- **Accent:** copper, carried by the `--color-sodium` token (the accent role keeps its v2 name so every component
+  follows it), `oklch(0.684 0.144 47)` (sRGB `#e07a44`). The borrower's end, the cord and the one thing to press. Hover
+  lifts to sodium-bright, press sinks to sodium-deep. Cream (`--color-cream`) is the backer's end and is never an action.
+- **Signature element: Two Ends.** The cord object (`web/components/TwoEnds.tsx`): two posts, the 1.5 target, the garnet
+  1.25 rescue line and the 1.0 floor; the loan hangs on the cord at its real health, red under the line. With no backer
+  the far post is empty and the other end lies on the floor. A dashed emerald ghost shows where one press took it. The
+  harbour floats (`web/components/harbour`) still draw the board of every loan on /loans, recoloured through the tokens.
 - **Invariant phrase:** "Higher means further from the water."
 - **Colour mode:** dark-only.
 
@@ -26,40 +27,43 @@ All colour is OKLCH. Hex values are the exact sRGB conversions (for raster and n
 
 | token | OKLCH | hex | role |
 |---|---|---|---|
-| `--color-deep` | `oklch(0.145 0.005 86)` | `#0b0a08` | the water; the darkest plane |
-| `--color-well` | `oklch(0.151 0.005 68)` | `#0d0b09` | recessed facts, inputs, segmented tracks |
-| `--color-ground` | `oklch(0.171 0.008 67)` | `#120f0c` | the page |
-| `--color-sheet` | `oklch(0.208 0.01 67)` | `#1b1713` | quiet cards |
-| `--color-plate` | `oklch(0.243 0.013 72)` | `#241f19` | the lifted action surface (one per view) |
-| `--color-line` | `oklch(0.281 0.015 71)` | `#2e2821` | hairline borders |
-| `--color-line-strong` | `oklch(0.53 0.028 80)` | `#746a5a` | control boundaries (3:1) |
-| `--color-text` | `oklch(0.937 0.023 82)` | `#f2e9d9` | primary text |
-| `--color-dim` | `oklch(0.746 0.034 81)` | `#b8ab95` | secondary text |
-| `--color-faint` | `oklch(0.64 0.03 80)` | `#968b78` | meta text |
-| `--color-foam` | `oklch(0.849 0.035 83)` | `#d9ccb4` | the 1.0 water line and its label |
-| `--color-sodium` | `oklch(0.776 0.146 71)` | `#f0a43b` | the lamp, the rope, the primary action, focus ring |
-| `--color-sodium-bright` | `oklch(0.83 0.13 76)` | `#f8bb5e` | hover |
-| `--color-sodium-deep` | `oklch(0.52 0.1 64)` | `#905b21` | pressed |
-| `--color-on-sodium` | `oklch(0.19 0.021 69)` | `#1a1209` | text on a sodium fill |
-| `--color-garnet` | `oklch(0.66 0.153 29)` | `#e06859` | refusals, under-the-line, TEAM tag (text cut) |
-| `--color-garnet-rule` | `oklch(0.619 0.158 29)` | `#d4594b` | the drawn 1.25 rescue line |
-| `--color-emerald` | `oklch(0.735 0.102 157)` | `#6fbd8f` | the 1.5 target, worked, home |
-| `--color-sapphire` | `oklch(0.72 0.059 245)` | `#86a9c8` | information, rare |
-| `--color-buoy-red` | `oklch(0.489 0.124 29)` | `#9a3f35` | harbour SVG material, never text |
-| `--color-buoy-red-edge` | `oklch(0.341 0.078 27)` | `#5a2621` | harbour SVG material, never text |
-| `--color-buoy-amber` | `oklch(0.659 0.123 72)` | `#c0842e` | harbour SVG material, never text |
-| `--color-buoy-amber-edge` | `oklch(0.436 0.076 72)` | `#6b4a1c` | harbour SVG material, never text |
-| `--color-buoy-green` | `oklch(0.5 0.043 158)` | `#4f6b5a` | harbour SVG material, never text |
-| `--color-buoy-green-edge` | `oklch(0.333 0.024 157)` | `#2c3a31` | harbour SVG material, never text |
-| `--color-pile` | `oklch(0.308 0.029 66)` | `#3a2d20` | harbour SVG material, never text |
-| `--color-pile-edge` | `oklch(0.197 0.014 62)` | `#1a140f` | harbour SVG material, never text |
-| `--color-pier` | `oklch(0.272 0.021 67)` | `#2e251c` | harbour SVG material, never text |
-| `--color-cleat` | `oklch(0.652 0.036 82)` | `#9b8e77` | harbour SVG material, never text |
-| `--color-rope` | `oklch(0.682 0.126 71)` | `#c98a33` | harbour SVG material, never text |
-| `--color-rope-twist` | `oklch(0.591 0.11 68)` | `#a8702a` | harbour SVG material, never text |
-| `--color-rope-shade` | `oklch(0.472 0.087 71)` | `#7a521b` | harbour SVG material, never text |
-| `--color-strand-home` | `oklch(0.662 0.093 157)` | `#5fa47c` | harbour SVG material, never text |
-| `--color-strand-home-shade` | `oklch(0.57 0.082 157)` | `#4b8664` | harbour SVG material, never text |
+| `--color-deep` | `oklch(0.144 0.005 18)` | `#0c0909` | the water; the darkest plane |
+| `--color-well` | `oklch(0.155 0.007 1)` | `#0f0b0c` | recessed facts, inputs, segmented tracks |
+| `--color-ground` | `oklch(0.184 0.009 4)` | `#161112` | the page |
+| `--color-sheet` | `oklch(0.226 0.011 28)` | `#211a19` | quiet cards |
+| `--color-plate` | `oklch(0.258 0.014 26)` | `#2a2120` | the lifted action surface (one per view) |
+| `--color-line` | `oklch(0.28 0.011 27)` | `#2e2726` | hairline borders |
+| `--color-line-strong` | `oklch(0.536 0.026 57)` | `#7a6a5f` | control boundaries (3:1) |
+| `--color-text` | `oklch(0.939 0.017 68)` | `#f3e9df` | primary text |
+| `--color-dim` | `oklch(0.764 0.029 64)` | `#c0afa0` | secondary text |
+| `--color-faint` | `oklch(0.642 0.028 60)` | `#9a897c` | meta text |
+| `--color-foam` | `oklch(0.835 0.029 69)` | `#d6c6b5` | the 1.0 water line and its label |
+| `--color-sodium` | `oklch(0.684 0.144 47)` | `#e07a44` | the lamp, the rope, the primary action, focus ring |
+| `--color-sodium-bright` | `oklch(0.749 0.122 49)` | `#ec9566` | hover |
+| `--color-sodium-deep` | `oklch(0.503 0.119 45)` | `#9a4a22` | pressed |
+| `--color-on-sodium` | `oklch(0.188 0.03 49)` | `#1e0f07` | text on a sodium fill |
+| `--color-garnet` | `oklch(0.65 0.146 17)` | `#d9656f` | refusals, under-the-line, TEAM tag (text cut) |
+| `--color-garnet-rule` | `oklch(0.585 0.16 19)` | `#c94b55` | the drawn 1.25 rescue line |
+| `--color-emerald` | `oklch(0.744 0.088 157)` | `#7cbd96` | the 1.5 target, worked, home |
+| `--color-sapphire` | `oklch(0.726 0.055 254)` | `#8fa9c9` | information, rare |
+| `--color-cream` | `oklch(0.918 0.029 78)` | `#efe2cf` | the backer's end of the cord, the backer seat title |
+| `--color-left` | `oklch(0.198 0.016 33)` | `#1c1311` | the borrower's half of the diptych ground |
+| `--color-right` | `oklch(0.195 0.005 355)` | `#171415` | the backer's half of the diptych ground |
+| `--color-buoy-red` | `oklch(0.514 0.131 26)` | `#a5433e` | harbour SVG material, never text |
+| `--color-buoy-red-edge` | `oklch(0.338 0.086 23)` | `#5c2222` | harbour SVG material, never text |
+| `--color-buoy-amber` | `oklch(0.619 0.13 47)` | `#c46a3a` | harbour SVG material, never text |
+| `--color-buoy-amber-edge` | `oklch(0.427 0.099 44)` | `#7a3a1c` | harbour SVG material, never text |
+| `--color-buoy-green` | `oklch(0.541 0.061 159)` | `#4f7a62` | harbour SVG material, never text |
+| `--color-buoy-green-edge` | `oklch(0.382 0.042 159)` | `#2f4a3b` | harbour SVG material, never text |
+| `--color-pile` | `oklch(0.309 0.028 36)` | `#3d2b26` | harbour SVG material, never text |
+| `--color-pile-edge` | `oklch(0.211 0.015 26)` | `#1f1615` | harbour SVG material, never text |
+| `--color-pier` | `oklch(0.29 0.017 6)` | `#33282a` | harbour SVG material, never text |
+| `--color-cleat` | `oklch(0.688 0.028 60)` | `#a8978a` | harbour SVG material, never text |
+| `--color-rope` | `oklch(0.684 0.144 47)` | `#e07a44` | harbour SVG material, never text |
+| `--color-rope-twist` | `oklch(0.583 0.129 45)` | `#b85f33` | harbour SVG material, never text |
+| `--color-rope-shade` | `oklch(0.427 0.099 44)` | `#7a3a1c` | harbour SVG material, never text |
+| `--color-strand-home` | `oklch(0.697 0.086 157)` | `#6fae88` | harbour SVG material, never text |
+| `--color-strand-home-shade` | `oklch(0.604 0.074 158)` | `#5a8f70` | harbour SVG material, never text |
 | `--color-qr-ink` | `oklch(0 0 0)` | `#000000` | QR code only (audited exception) |
 | `--color-qr-paper` | `oklch(1 0 0)` | `#ffffff` | QR code only (audited exception) |
 
@@ -74,7 +78,8 @@ Legacy aliases, kept only while v1 components migrate (new code must not use the
 | `--color-amber-bright` | `--color-sodium-bright` |
 | `--color-amber-deep` | `--color-sodium-deep` |
 
-- **Type:** Schibsted Grotesk for display and prose (one family), Spline Sans Mono for numbers, addresses and hashes only.
+- **Type:** Young Serif for display (one weight, 400, never faux-bolded: `font-synthesis: none`), Figtree for prose and
+  controls, Spline Sans Mono for numbers, addresses and hashes only.
   Scale in px at 1440: tag 12.5, xs 14, sm 15, base 17 (body, line-height 1.55), lg 20, xl 24, 2xl 34 (the position
   sentence), 3xl 40 (h2), display 60 (h1, line-height 1.04, tracking -0.035em).
 - **Radius:** sm 4 (tags, stamps), md 6 (control edge), lg 12 (wells, inputs), xl 20 (sheets, plates). Buttons and chips
@@ -86,12 +91,12 @@ Legacy aliases, kept only while v1 components migrate (new code must not use the
 
 ### Fonts (what ships)
 
-Both families are the Google Fonts latin variable files (SIL OFL 1.1) cut with fontTools, loaded through `next/font/local`
-with `display: swap` and an Arial metric fallback. Every UI string is ASCII.
+All three are the Google Fonts latin files (SIL OFL 1.1) cut with fontTools, loaded through `next/font/local` with
+`display: swap` and a metric fallback. Every UI string is ASCII.
 
-- Schibsted Grotesk: `fonttools varLib.instancer orig.woff2 wght=400:700`, then
-  `pyftsubset --unicodes=U+0020-007E,U+00A0,U+00B7,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2192,U+2212
-  --layout-features=kern,liga,calt,tnum,lnum --flavor=woff2`: 46,864 B to 23,740 B.
+- Young Serif (static 400) and Figtree (variable, weight axis kept): `pyftsubset
+  --unicodes=U+0020-007E,U+00A0,U+00B7,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2192,U+2212
+  --layout-features='*' --flavor=woff2`: 18,520 B to 12,548 B and 20,184 B to 12,552 B.
 - Spline Sans Mono: `wght=400:500`, same unicode list, features `kern,tnum`: 36,528 B to 10,980 B.
 - The `@font-face` rules declare that same `unicode-range`, so a character outside it falls back per glyph.
 
@@ -102,47 +107,51 @@ The block is copied from web/app/globals.css and must stay identical to it (the 
 ```css
 @theme {
   /* Planes, darkest to lightest: deep (the water) < well (recessed) < ground (the page) < sheet < plate (lifted). */
-  --color-deep: oklch(0.145 0.005 86);
-  --color-well: oklch(0.151 0.005 68);
-  --color-ground: oklch(0.171 0.008 67);
-  --color-sheet: oklch(0.208 0.01 67);
-  --color-plate: oklch(0.243 0.013 72);
+  --color-deep: oklch(0.144 0.005 18);
+  --color-well: oklch(0.155 0.007 1);
+  --color-ground: oklch(0.184 0.009 4);
+  --color-sheet: oklch(0.226 0.011 28);
+  --color-plate: oklch(0.258 0.014 26);
   /* Hairlines: solid warm greys (hair, hair2 in the proposal) so they never shift with what is under them. */
-  --color-line: oklch(0.281 0.015 71);
-  --color-line-strong: oklch(0.53 0.028 80);
+  --color-line: oklch(0.28 0.011 27);
+  --color-line-strong: oklch(0.536 0.026 57);
   /* Ink of the page: text (proposal "ink"), dim (secondary), faint (meta). */
-  --color-text: oklch(0.937 0.023 82);
-  --color-dim: oklch(0.746 0.034 81);
-  --color-faint: oklch(0.64 0.03 80);
+  --color-text: oklch(0.939 0.017 68);
+  --color-dim: oklch(0.764 0.029 64);
+  --color-faint: oklch(0.642 0.028 60);
   /* The waterline itself (1.0): pale foam. */
-  --color-foam: oklch(0.849 0.035 83);
-  /* Sodium: the lamp, the rope, the primary action. The one accent. */
-  --color-sodium: oklch(0.776 0.146 71);
-  --color-sodium-bright: oklch(0.83 0.13 76);
-  --color-sodium-deep: oklch(0.52 0.1 64);
+  --color-foam: oklch(0.835 0.029 69);
+  /* The accent role (named sodium since v2): in Two Ends it is copper, the borrower's end of the cord and the primary action. */
+  --color-sodium: oklch(0.684 0.144 47);
+  --color-sodium-bright: oklch(0.749 0.122 49);
+  --color-sodium-deep: oklch(0.503 0.119 45);
   /* Text set on a sodium fill. */
-  --color-on-sodium: oklch(0.19 0.021 69);
+  --color-on-sodium: oklch(0.188 0.03 49);
   /* Verdicts: data meaning only, never chrome. Garnet is the readable text cut; garnet-rule is the drawn 1.25 line. */
-  --color-garnet: oklch(0.66 0.153 29);
-  --color-garnet-rule: oklch(0.619 0.158 29);
-  --color-emerald: oklch(0.735 0.102 157);
-  --color-sapphire: oklch(0.72 0.059 245);
+  --color-garnet: oklch(0.65 0.146 17);
+  --color-garnet-rule: oklch(0.585 0.16 19);
+  --color-emerald: oklch(0.744 0.088 157);
+  --color-sapphire: oklch(0.726 0.055 254);
   /* Harbour materials (SVG only: buoys, pilings, pier, rope strands). Never text. */
-  --color-buoy-red: oklch(0.489 0.124 29);
-  --color-buoy-red-edge: oklch(0.341 0.078 27);
-  --color-buoy-amber: oklch(0.659 0.123 72);
-  --color-buoy-amber-edge: oklch(0.436 0.076 72);
-  --color-buoy-green: oklch(0.5 0.043 158);
-  --color-buoy-green-edge: oklch(0.333 0.024 157);
-  --color-pile: oklch(0.308 0.029 66);
-  --color-pile-edge: oklch(0.197 0.014 62);
-  --color-pier: oklch(0.272 0.021 67);
-  --color-cleat: oklch(0.652 0.036 82);
-  --color-rope: oklch(0.682 0.126 71);
-  --color-rope-twist: oklch(0.591 0.11 68);
-  --color-rope-shade: oklch(0.472 0.087 71);
-  --color-strand-home: oklch(0.662 0.093 157);
-  --color-strand-home-shade: oklch(0.57 0.082 157);
+  --color-buoy-red: oklch(0.514 0.131 26);
+  --color-buoy-red-edge: oklch(0.338 0.086 23);
+  --color-buoy-amber: oklch(0.619 0.13 47);
+  --color-buoy-amber-edge: oklch(0.427 0.099 44);
+  --color-buoy-green: oklch(0.541 0.061 159);
+  --color-buoy-green-edge: oklch(0.382 0.042 159);
+  --color-pile: oklch(0.309 0.028 36);
+  --color-pile-edge: oklch(0.211 0.015 26);
+  --color-pier: oklch(0.29 0.017 6);
+  --color-cleat: oklch(0.688 0.028 60);
+  --color-rope: oklch(0.684 0.144 47);
+  --color-rope-twist: oklch(0.583 0.129 45);
+  --color-rope-shade: oklch(0.427 0.099 44);
+  --color-strand-home: oklch(0.697 0.086 157);
+  --color-strand-home-shade: oklch(0.604 0.074 158);
+  /* Two Ends (concept 3): the backer's end is cream, the borrower's end copper; the diptych ground is warm left, lamp-lit right. */
+  --color-cream: oklch(0.918 0.029 78);
+  --color-left: oklch(0.198 0.016 33);
+  --color-right: oklch(0.195 0.005 355);
   /* The one audited exception: a QR code must be pure black on white to scan. */
   --color-qr-ink: oklch(0 0 0);
   --color-qr-paper: oklch(1 0 0);
@@ -154,13 +163,13 @@ The block is copied from web/app/globals.css and must stay identical to it (the 
   --color-amber-bright: var(--color-sodium-bright);
   --color-amber-deep: var(--color-sodium-deep);
 
-  /* One family for display and prose, one mono for numbers, addresses and hashes only. */
-  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  /* Young Serif for display (one weight), Figtree for prose and controls, one mono for numbers, addresses and hashes only. */
+  --font-display: var(--font-young-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-spline-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Legacy aliases. */
-  --font-prose: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-prose: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-young-serif), ui-serif, Georgia, serif;
 
   /* Type scale (px at 1440 in brackets), lifted from concept-1: tag 12.5, meta 14, small 15, body 17, lede 20, h3 24,
      position sentence 34, h2 40, display 60. */
@@ -220,7 +229,7 @@ The block is copied from web/app/globals.css and must stay identical to it (the 
   --shadow-lift: inset 0 1px 0 oklch(0.96 0.03 80 / 0.06), 0 22px 48px -20px oklch(0 0 0 / 0.75), 0 2px 6px oklch(0 0 0 / 0.35);
   --shadow-plate: inset 0 1px 0 oklch(0.96 0.03 80 / 0.06), 0 22px 48px -20px oklch(0 0 0 / 0.75), 0 2px 6px oklch(0 0 0 / 0.35);
   --shadow-well: inset 0 2px 14px oklch(0 0 0 / 0.65), inset 0 -1px 0 oklch(0.96 0.03 80 / 0.03);
-  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 10px 30px -8px oklch(0.776 0.146 71 / 0.55);
+  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 14px 34px -12px oklch(0.684 0.144 47 / 0.75);
 }
 ```
 
@@ -238,11 +247,11 @@ The block is copied from web/app/globals.css and must stay identical to it (the 
 
 | colour | token / state | what it means to a user |
 |---|---|---|
-| emerald `#6fbd8f` | `good`, Rescued, the 1.5 target, home | settled: a rescue went through, the remainder went home, or the loan is at or above the target |
-| garnet `#e06859` | `bad`, TEAM, the 1.25 rescue line | refused, failed, or under the rescue line; also marks our own wallets |
-| sodium `#f0a43b` | `warn`, pending, near the line | needs attention or waiting |
-| sapphire `#86a9c8` | `info` | information only |
-| dim `#b8ab95` | `neutral` | nothing to report |
+| emerald `#7cbd96` | `good`, Rescued, the 1.5 target, home | settled: a rescue went through, the remainder went home, or the loan is at or above the target |
+| garnet `#d9656f` | `bad`, TEAM, the 1.25 rescue line | refused, failed, or under the rescue line; also marks our own wallets |
+| sodium `#e07a44` | `warn`, pending, near the line | needs attention or waiting |
+| sapphire `#8fa9c9` | `info` | information only |
+| dim `#c0afa0` | `neutral` | nothing to report |
 
 ## Craft
 

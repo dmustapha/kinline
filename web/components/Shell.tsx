@@ -1,5 +1,5 @@
 // File: web/components/Shell.tsx
-// Page frame (Waterline v2): the bar (mark, the three things a person can do, the two proof doors, wallet), the TEAM strip
+// Page frame (Two Ends): a centred bar (doing links left, the mark and wordmark centre, proof doors and wallet right), the TEAM strip
 // that sits on every route, and the "What this is not" footer. Routes in BLEED own their full-width bands (each band
 // centres its content with <Wrap>); every other route still gets the v1 contained column until it is migrated.
 "use client";
@@ -28,6 +28,10 @@ const CHECK: NavItem[] = [
   { href: "/tour", label: "Two-minute tour", match: ["/tour", "/demo"] },
 ];
 
+/** Centred bar (Two Ends): the doing links on the left, the wordmark in the middle, the checking links and the wallet right. */
+const LEFT: NavItem[] = [DO[1]!, DO[0]!];
+const RIGHT: NavItem[] = [DO[2]!, ...CHECK];
+
 const matches = (path: string, prefix: string) => path === prefix || path.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`);
 
 function NavLink({ item, path }: { item: NavItem; path: string }) {
@@ -47,23 +51,29 @@ export function Wrap({ children, className = "" }: { children: ReactNode; classN
 }
 
 function Bar({ path }: { path: string }) {
+  const all = [...DO, ...CHECK];
   return (
     <header className="relative z-10 border-b border-line">
-      <Wrap className="flex flex-wrap items-center gap-x-10 gap-y-0 py-3 lg:h-18 lg:flex-nowrap lg:py-0">
-        <Link href="/" className="mr-auto inline-flex min-h-11 items-center gap-2.5 text-xl font-bold tracking-tight text-text no-underline hover:text-text lg:mr-0">
-          <KinlineMark className="size-6.5" />
+      <Wrap className="nav-three items-center py-3 lg:h-20 lg:py-0">
+        <nav aria-label="Do" className="hidden items-center gap-x-7 lg:flex">
+          {LEFT.map((n) => <NavLink key={n.href} item={n} path={path} />)}
+        </nav>
+        <Link href="/" className="inline-flex min-h-11 items-center gap-3 justify-self-start font-display text-2xl text-text no-underline hover:text-text lg:justify-self-center">
+          <KinlineMark className="size-7" />
           Kinline
         </Link>
-        <nav aria-label="Main" className="order-last flex w-full items-center gap-x-6 overflow-x-auto lg:order-none lg:w-auto lg:gap-x-7 lg:overflow-visible">
-          {DO.map((n) => <NavLink key={n.href} item={n} path={path} />)}
-          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-line-strong" />
-          {CHECK.map((n) => <NavLink key={n.href} item={n} path={path} />)}
+        <div className="flex items-center justify-end gap-x-7">
+          <nav aria-label="Check" className="hidden items-center gap-x-7 lg:flex">
+            {RIGHT.map((n) => <NavLink key={n.href} item={n} path={path} />)}
+          </nav>
+          <ConnectButton />
+        </div>
+        <nav aria-label="Main" className="col-span-full flex items-center gap-x-6 overflow-x-auto lg:hidden">
+          {all.map((n) => <NavLink key={n.href} item={n} path={path} />)}
         </nav>
-        <span aria-hidden="true" className="hidden flex-1 lg:block" />
-        <ConnectButton />
       </Wrap>
       <Wrap>
-        <div role="note" className="flex min-h-10 items-start gap-3 py-2 text-sm text-dim sm:items-center">
+        <div role="note" className="flex min-h-10 items-start justify-center gap-3 pb-3 pt-1 text-sm text-dim sm:items-center">
           <span className="tag-team mt-0.5 shrink-0 sm:mt-0">TEAM</span>
           <span>{TEAM_BANNER}</span>
         </div>
@@ -77,7 +87,7 @@ function Footer() {
     <footer className="ground-footer mt-24 pb-16 pt-14">
       <Wrap className="grid gap-10 md:grid-cols-12">
         <div className="md:col-span-7">
-          <h2 className="text-lg font-semibold tracking-tight text-text">What this is not</h2>
+          <h2 className="text-xl text-text">What this is not</h2>
           <p className="mt-2.5 max-w-prose text-sm text-dim">No liquidation has ever fired on QIELend, and Kinline has not prevented one. Demand today is zero. The keeper is unarmed and presses nothing; anyone can press Rescue. A pledge is a gift once a rescue fires. This is a hackathon build on QIE mainnet, fork-tested, not audited, not insured. There is no QIE ID integration.</p>
         </div>
         <nav aria-label="Footer" className="flex flex-col items-start gap-1 md:col-span-5 md:items-end">

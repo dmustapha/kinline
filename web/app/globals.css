@@ -1,56 +1,61 @@
 /* File: web/app/globals.css
-   THE ONE THEME SOURCE for Kinline v2, "Waterline with the Tape": a sodium lamp over a night harbour. Every colour, type
+   THE ONE THEME SOURCE for Kinline v2, "Two Ends" (concept 3): two people at dusk holding one cord, copper at the
+   borrower's end and cream at the backer's. The harbour drawings keep their parts, recoloured through these tokens. Every colour, type
    size, radius, shadow, ease and duration the app uses is declared here; components reference tokens only
    (test/design-token-discipline.test.ts fails on raw colours or arbitrary values outside this file,
    test/design-contrast.test.ts computes WCAG contrast from these values, test/design-system-parity.design.test.ts keeps
    DESIGN_SYSTEM.md and brand.json in step). Spec: ../../DESIGN-V2/DESIGN.md (internal), ../../DESIGN_SYSTEM.md (shipped).
-   Values are lifted from proposals-v2/concept-1-*.html and converted to OKLCH; faint and line-strong are lifted to pass
-   WCAG AA on the plate (the proposal's #7F735F measured 3.5:1 there). */
+   Values are lifted from proposals-v2/concept-3-*.html and converted to OKLCH; faint (#88776b -> #9a897c), the garnet text
+   cut (#c94b55 -> #d9656f) and line-strong are lifted to pass WCAG AA on the plate. */
 @import "tailwindcss";
 
 @theme {
   /* Planes, darkest to lightest: deep (the water) < well (recessed) < ground (the page) < sheet < plate (lifted). */
-  --color-deep: oklch(0.145 0.005 86);
-  --color-well: oklch(0.151 0.005 68);
-  --color-ground: oklch(0.171 0.008 67);
-  --color-sheet: oklch(0.208 0.01 67);
-  --color-plate: oklch(0.243 0.013 72);
+  --color-deep: oklch(0.144 0.005 18);
+  --color-well: oklch(0.155 0.007 1);
+  --color-ground: oklch(0.184 0.009 4);
+  --color-sheet: oklch(0.226 0.011 28);
+  --color-plate: oklch(0.258 0.014 26);
   /* Hairlines: solid warm greys (hair, hair2 in the proposal) so they never shift with what is under them. */
-  --color-line: oklch(0.281 0.015 71);
-  --color-line-strong: oklch(0.53 0.028 80);
+  --color-line: oklch(0.28 0.011 27);
+  --color-line-strong: oklch(0.536 0.026 57);
   /* Ink of the page: text (proposal "ink"), dim (secondary), faint (meta). */
-  --color-text: oklch(0.937 0.023 82);
-  --color-dim: oklch(0.746 0.034 81);
-  --color-faint: oklch(0.64 0.03 80);
+  --color-text: oklch(0.939 0.017 68);
+  --color-dim: oklch(0.764 0.029 64);
+  --color-faint: oklch(0.642 0.028 60);
   /* The waterline itself (1.0): pale foam. */
-  --color-foam: oklch(0.849 0.035 83);
-  /* Sodium: the lamp, the rope, the primary action. The one accent. */
-  --color-sodium: oklch(0.776 0.146 71);
-  --color-sodium-bright: oklch(0.83 0.13 76);
-  --color-sodium-deep: oklch(0.52 0.1 64);
+  --color-foam: oklch(0.835 0.029 69);
+  /* The accent role (named sodium since v2): in Two Ends it is copper, the borrower's end of the cord and the primary action. */
+  --color-sodium: oklch(0.684 0.144 47);
+  --color-sodium-bright: oklch(0.749 0.122 49);
+  --color-sodium-deep: oklch(0.503 0.119 45);
   /* Text set on a sodium fill. */
-  --color-on-sodium: oklch(0.19 0.021 69);
+  --color-on-sodium: oklch(0.188 0.03 49);
   /* Verdicts: data meaning only, never chrome. Garnet is the readable text cut; garnet-rule is the drawn 1.25 line. */
-  --color-garnet: oklch(0.66 0.153 29);
-  --color-garnet-rule: oklch(0.619 0.158 29);
-  --color-emerald: oklch(0.735 0.102 157);
-  --color-sapphire: oklch(0.72 0.059 245);
+  --color-garnet: oklch(0.65 0.146 17);
+  --color-garnet-rule: oklch(0.585 0.16 19);
+  --color-emerald: oklch(0.744 0.088 157);
+  --color-sapphire: oklch(0.726 0.055 254);
   /* Harbour materials (SVG only: buoys, pilings, pier, rope strands). Never text. */
-  --color-buoy-red: oklch(0.489 0.124 29);
-  --color-buoy-red-edge: oklch(0.341 0.078 27);
-  --color-buoy-amber: oklch(0.659 0.123 72);
-  --color-buoy-amber-edge: oklch(0.436 0.076 72);
-  --color-buoy-green: oklch(0.5 0.043 158);
-  --color-buoy-green-edge: oklch(0.333 0.024 157);
-  --color-pile: oklch(0.308 0.029 66);
-  --color-pile-edge: oklch(0.197 0.014 62);
-  --color-pier: oklch(0.272 0.021 67);
-  --color-cleat: oklch(0.652 0.036 82);
-  --color-rope: oklch(0.682 0.126 71);
-  --color-rope-twist: oklch(0.591 0.11 68);
-  --color-rope-shade: oklch(0.472 0.087 71);
-  --color-strand-home: oklch(0.662 0.093 157);
-  --color-strand-home-shade: oklch(0.57 0.082 157);
+  --color-buoy-red: oklch(0.514 0.131 26);
+  --color-buoy-red-edge: oklch(0.338 0.086 23);
+  --color-buoy-amber: oklch(0.619 0.13 47);
+  --color-buoy-amber-edge: oklch(0.427 0.099 44);
+  --color-buoy-green: oklch(0.541 0.061 159);
+  --color-buoy-green-edge: oklch(0.382 0.042 159);
+  --color-pile: oklch(0.309 0.028 36);
+  --color-pile-edge: oklch(0.211 0.015 26);
+  --color-pier: oklch(0.29 0.017 6);
+  --color-cleat: oklch(0.688 0.028 60);
+  --color-rope: oklch(0.684 0.144 47);
+  --color-rope-twist: oklch(0.583 0.129 45);
+  --color-rope-shade: oklch(0.427 0.099 44);
+  --color-strand-home: oklch(0.697 0.086 157);
+  --color-strand-home-shade: oklch(0.604 0.074 158);
+  /* Two Ends (concept 3): the backer's end is cream, the borrower's end copper; the diptych ground is warm left, lamp-lit right. */
+  --color-cream: oklch(0.918 0.029 78);
+  --color-left: oklch(0.198 0.016 33);
+  --color-right: oklch(0.195 0.005 355);
   /* The one audited exception: a QR code must be pure black on white to scan. */
   --color-qr-ink: oklch(0 0 0);
   --color-qr-paper: oklch(1 0 0);
@@ -62,13 +67,13 @@
   --color-amber-bright: var(--color-sodium-bright);
   --color-amber-deep: var(--color-sodium-deep);
 
-  /* One family for display and prose, one mono for numbers, addresses and hashes only. */
-  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  /* Young Serif for display (one weight), Figtree for prose and controls, one mono for numbers, addresses and hashes only. */
+  --font-display: var(--font-young-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-spline-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Legacy aliases. */
-  --font-prose: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-prose: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-young-serif), ui-serif, Georgia, serif;
 
   /* Type scale (px at 1440 in brackets), lifted from concept-1: tag 12.5, meta 14, small 15, body 17, lede 20, h3 24,
      position sentence 34, h2 40, display 60. */
@@ -128,7 +133,7 @@
   --shadow-lift: inset 0 1px 0 oklch(0.96 0.03 80 / 0.06), 0 22px 48px -20px oklch(0 0 0 / 0.75), 0 2px 6px oklch(0 0 0 / 0.35);
   --shadow-plate: inset 0 1px 0 oklch(0.96 0.03 80 / 0.06), 0 22px 48px -20px oklch(0 0 0 / 0.75), 0 2px 6px oklch(0 0 0 / 0.35);
   --shadow-well: inset 0 2px 14px oklch(0 0 0 / 0.65), inset 0 -1px 0 oklch(0.96 0.03 80 / 0.03);
-  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 10px 30px -8px oklch(0.776 0.146 71 / 0.55);
+  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 14px 34px -12px oklch(0.684 0.144 47 / 0.75);
 }
 
 html {
@@ -140,7 +145,7 @@ html {
 body {
   color: var(--color-text);
   background: var(--color-ground);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -160,9 +165,9 @@ body::after {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(52rem 36rem at 82% -6rem, oklch(0.776 0.146 71 / 0.13), transparent 70%),
-    radial-gradient(36rem 30rem at 6% 18rem, oklch(0.45 0.07 60 / 0.12), transparent 70%),
-    linear-gradient(180deg, var(--color-ground) 0%, oklch(0.18 0.01 67) 40%, var(--color-deep) 100%);
+    radial-gradient(52rem 36rem at 82% -6rem, oklch(0.684 0.144 47 / 0.13), transparent 70%),
+    radial-gradient(36rem 30rem at 6% 18rem, oklch(0.45 0.07 22 / 0.12), transparent 70%),
+    linear-gradient(180deg, var(--color-ground) 0%, oklch(0.18 0.01 22) 40%, var(--color-deep) 100%);
 }
 body::before {
   content: "";
@@ -179,11 +184,11 @@ body::before {
   a { color: var(--color-sodium); text-underline-offset: 5px; text-decoration-thickness: 1px; transition: color var(--duration-tap) ease; }
   @media (hover: hover) { a:hover { color: var(--color-sodium-bright); } }
   a:active { color: var(--color-sodium-deep); }
-  h1, h2, h3 { font-weight: 600; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: var(--tracking-tight); text-wrap: balance; font-synthesis: none; }
   h1 { letter-spacing: var(--tracking-display); }
   h2 { letter-spacing: var(--tracking-head); }
   p { text-wrap: pretty; }
-  ::selection { background: oklch(0.776 0.146 71 / 0.35); color: var(--color-text); }
+  ::selection { background: oklch(0.684 0.144 47 / 0.35); color: var(--color-text); }
   code, pre { font-family: var(--font-mono); font-size: var(--text-mono); }
   table { font-variant-numeric: tabular-nums; }
 }
@@ -246,7 +251,7 @@ details[open] > summary::before { transform: rotate(45deg); }
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-line);
   background-color: var(--color-sheet);
-  background-image: linear-gradient(180deg, oklch(0.225 0.012 70), var(--color-sheet));
+  background-image: linear-gradient(180deg, oklch(0.225 0.012 22), var(--color-sheet));
   box-shadow: var(--shadow-sheet);
 }
 @utility plate {
@@ -254,7 +259,7 @@ details[open] > summary::before { transform: rotate(45deg); }
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-line);
   background-color: var(--color-plate);
-  background-image: linear-gradient(180deg, oklch(0.255 0.014 70), oklch(0.225 0.012 68));
+  background-image: linear-gradient(180deg, oklch(0.255 0.014 22), oklch(0.225 0.012 22));
   box-shadow: var(--shadow-lift);
 }
 @utility well {
@@ -268,7 +273,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 @utility rule-single {
   height: 0;
   border-top: 1.8px solid var(--color-garnet-rule);
-  box-shadow: 0 0 0 3px oklch(0.619 0.158 29 / 0.12);
+  box-shadow: 0 0 0 3px oklch(0.585 0.16 19 / 0.12);
 }
 @utility rule-double {
   height: 4px;
@@ -306,7 +311,7 @@ details[open] > summary::before { transform: rotate(45deg); }
   color: var(--color-on-sodium);
   box-shadow: var(--shadow-press);
   @media (hover: hover) { &:hover:not(:disabled) { background: var(--color-sodium-bright); color: var(--color-on-sodium); } }
-  &:active:not(:disabled) { background: var(--color-sodium); box-shadow: inset 0 2px 0 oklch(0.52 0.1 64 / 0.6); }
+  &:active:not(:disabled) { background: var(--color-sodium); box-shadow: inset 0 2px 0 oklch(0.503 0.119 45 / 0.6); }
 }
 @utility btn-ghost {
   border: 1px solid var(--color-line-strong);
@@ -368,8 +373,8 @@ details[open] > summary::before { transform: rotate(45deg); }
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-sm);
-  border: 1px solid oklch(0.619 0.158 29 / 0.6);
-  background: oklch(0.619 0.158 29 / 0.08);
+  border: 1px solid oklch(0.585 0.16 19 / 0.6);
+  background: oklch(0.585 0.16 19 / 0.08);
   color: var(--color-garnet);
   padding: 0.0625rem 0.4375rem;
   font-size: var(--text-tag);
@@ -402,15 +407,15 @@ details[open] > summary::before { transform: rotate(45deg); }
   color: var(--color-dim);
   background: transparent;
   @media (hover: hover) { &:hover { color: var(--color-text); } }
-  &[aria-pressed="true"] { background: oklch(0.3 0.02 70); border-color: var(--color-line); color: var(--color-text); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08); }
+  &[aria-pressed="true"] { background: oklch(0.3 0.02 22); border-color: var(--color-line); color: var(--color-text); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08); }
 }
 /* The gift acknowledgement frame (PD-8), set at 18px. */
 @utility gift-frame {
   display: flex;
   gap: 1rem;
   border-radius: 14px;
-  border: 1.5px solid oklch(0.776 0.146 71 / 0.55);
-  background: oklch(0.776 0.146 71 / 0.06);
+  border: 1.5px solid oklch(0.684 0.144 47 / 0.55);
+  background: oklch(0.684 0.144 47 / 0.06);
   padding: 1.125rem 1.25rem;
   font-size: 1.125rem;
   line-height: 1.45;
@@ -422,9 +427,9 @@ details[open] > summary::before { transform: rotate(45deg); }
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(52% 60% at 76% 0%, oklch(0.776 0.146 71 / 0.22), transparent 62%),
-    radial-gradient(40% 40% at 10% 30%, oklch(0.42 0.07 60 / 0.14), transparent 70%),
-    linear-gradient(180deg, var(--color-ground) 0%, oklch(0.19 0.012 67) 58%, var(--color-deep) 100%);
+    radial-gradient(52% 60% at 76% 0%, oklch(0.684 0.144 47 / 0.22), transparent 62%),
+    radial-gradient(40% 40% at 10% 30%, oklch(0.42 0.07 22 / 0.14), transparent 70%),
+    linear-gradient(180deg, var(--color-ground) 0%, oklch(0.19 0.012 22) 58%, var(--color-deep) 100%);
   &::before {
     content: "";
     position: absolute;
@@ -432,8 +437,8 @@ details[open] > summary::before { transform: rotate(45deg); }
     height: 42%;
     pointer-events: none;
     background:
-      repeating-linear-gradient(180deg, oklch(0.776 0.146 71 / 0.06) 0 1px, transparent 1px 11px),
-      linear-gradient(90deg, transparent 58%, oklch(0.776 0.146 71 / 0.1) 66%, transparent 70%, transparent 76%, oklch(0.776 0.146 71 / 0.07) 80%, transparent 84%);
+      repeating-linear-gradient(180deg, oklch(0.684 0.144 47 / 0.06) 0 1px, transparent 1px 11px),
+      linear-gradient(90deg, transparent 58%, oklch(0.684 0.144 47 / 0.1) 66%, transparent 70%, transparent 76%, oklch(0.684 0.144 47 / 0.07) 80%, transparent 84%);
     mask: linear-gradient(180deg, transparent, black 40%);
   }
 }
@@ -445,21 +450,21 @@ details[open] > summary::before { transform: rotate(45deg); }
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-lift);
   background:
-    radial-gradient(60% 50% at 22% 62%, oklch(0.776 0.146 71 / 0.16), transparent 70%),
-    linear-gradient(180deg, oklch(0.215 0.013 67), oklch(0.185 0.01 65));
+    radial-gradient(60% 50% at 22% 62%, oklch(0.684 0.144 47 / 0.16), transparent 70%),
+    linear-gradient(180deg, oklch(0.215 0.013 22), oklch(0.185 0.01 22));
   &::after {
     content: "";
     position: absolute;
     inset: auto 0 0 0;
     height: 26%;
     pointer-events: none;
-    background: repeating-linear-gradient(180deg, oklch(0.776 0.146 71 / 0.05) 0 1px, transparent 1px 10px);
+    background: repeating-linear-gradient(180deg, oklch(0.684 0.144 47 / 0.05) 0 1px, transparent 1px 10px);
   }
 }
 /* Deck planks (money band, backer band): vertical hairlines every 132px with dark joints. */
 @utility ground-deck {
   position: relative;
-  background: linear-gradient(180deg, var(--color-deep), oklch(0.2 0.011 67) 30%, oklch(0.2 0.011 67) 70%, var(--color-ground));
+  background: linear-gradient(180deg, var(--color-deep), oklch(0.2 0.011 22) 30%, oklch(0.2 0.011 22) 70%, var(--color-ground));
   &::before {
     content: "";
     position: absolute;
@@ -467,7 +472,7 @@ details[open] > summary::before { transform: rotate(45deg); }
     opacity: 0.55;
     pointer-events: none;
     background:
-      repeating-linear-gradient(90deg, oklch(0.937 0.023 82 / 0.025) 0 1px, transparent 1px 132px),
+      repeating-linear-gradient(90deg, oklch(0.939 0.017 68 / 0.025) 0 1px, transparent 1px 132px),
       repeating-linear-gradient(90deg, transparent 0 64px, oklch(0 0 0 / 0.18) 64px 66px, transparent 66px 132px);
   }
 }
@@ -476,8 +481,8 @@ details[open] > summary::before { transform: rotate(45deg); }
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 50% 38% at 50% 70%, oklch(0.776 0.146 71 / 0.08), transparent 70%),
-    repeating-radial-gradient(ellipse 120% 40% at 50% 92%, oklch(0.937 0.023 82 / 0.045) 0 1px, transparent 1px 26px),
+    radial-gradient(ellipse 50% 38% at 50% 70%, oklch(0.684 0.144 47 / 0.08), transparent 70%),
+    repeating-radial-gradient(ellipse 120% 40% at 50% 92%, oklch(0.939 0.017 68 / 0.045) 0 1px, transparent 1px 26px),
     var(--color-well);
   box-shadow: inset 0 24px 40px -20px oklch(0 0 0 / 0.8), inset 0 -24px 40px -20px oklch(0 0 0 / 0.8);
 }
@@ -486,7 +491,7 @@ details[open] > summary::before { transform: rotate(45deg); }
   position: relative;
   background:
     linear-gradient(180deg, var(--color-ground), transparent 18%, transparent 82%, var(--color-ground)),
-    radial-gradient(45% 55% at 85% 20%, oklch(0.776 0.146 71 / 0.1), transparent 65%),
+    radial-gradient(45% 55% at 85% 20%, oklch(0.684 0.144 47 / 0.1), transparent 65%),
     linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 44px,
     var(--color-ground);
 }
@@ -494,15 +499,15 @@ details[open] > summary::before { transform: rotate(45deg); }
 @utility ground-drive {
   position: relative;
   background:
-    radial-gradient(40% 50% at 30% 0%, oklch(0.776 0.146 71 / 0.14), transparent 65%),
-    linear-gradient(180deg, transparent, oklch(0.16 0.008 66) 60%, transparent);
+    radial-gradient(40% 50% at 30% 0%, oklch(0.684 0.144 47 / 0.14), transparent 65%),
+    linear-gradient(180deg, transparent, oklch(0.16 0.008 22) 60%, transparent);
 }
 /* Footer: the night past the last light, under an emerald hairline (the target colour: "this is settled"). */
 @utility ground-footer {
   position: relative;
-  border-top: 1px solid oklch(0.735 0.102 157 / 0.35);
-  box-shadow: 0 -1px 0 oklch(0.735 0.102 157 / 0.12);
-  background: linear-gradient(180deg, oklch(0.16 0.008 66), oklch(0.145 0.006 70));
+  border-top: 1px solid oklch(0.744 0.088 157 / 0.35);
+  box-shadow: 0 -1px 0 oklch(0.744 0.088 157 / 0.12);
+  background: linear-gradient(180deg, oklch(0.16 0.008 22), oklch(0.145 0.006 22));
 }
 /* The Tape (Concept 2 borrowing): a perforated paper strip with a torn bottom edge. Mono, 13px. */
 @utility tape {
@@ -514,7 +519,7 @@ details[open] > summary::before { transform: rotate(45deg); }
   line-height: 1.5;
   background:
     linear-gradient(90deg, oklch(0 0 0 / 0.25), transparent 12%, transparent 88%, oklch(0 0 0 / 0.25)),
-    oklch(0.26 0.018 72);
+    oklch(0.26 0.018 22);
   box-shadow: 0 14px 34px oklch(0 0 0 / 0.55);
   mask: radial-gradient(circle at 0 9px, transparent 4px, black 4.5px) 0 0 / 51% 18px repeat-y, radial-gradient(circle at 100% 9px, transparent 4px, black 4.5px) 100% 0 / 51% 18px repeat-y;
   clip-path: polygon(0 0, 100% 0, 100% 97%, 92% 100%, 84% 97%, 76% 100%, 68% 97%, 60% 100%, 52% 97%, 44% 100%, 36% 97%, 28% 100%, 20% 97%, 12% 100%, 4% 97%, 0 100%);
@@ -539,12 +544,12 @@ details[open] > summary::before { transform: rotate(45deg); }
 /* Legacy band grounds, restyled into the Waterline family (v1 components still use these names). */
 @utility ground-lamp {
   background:
-    radial-gradient(48% 70% at 70% 30%, oklch(0.776 0.146 71 / 0.14), transparent 72%),
-    linear-gradient(180deg, transparent, oklch(0.151 0.005 68 / 0.6) 85%, transparent);
+    radial-gradient(48% 70% at 70% 30%, oklch(0.684 0.144 47 / 0.14), transparent 72%),
+    linear-gradient(180deg, transparent, oklch(0.151 0.005 22 / 0.6) 85%, transparent);
 }
 @utility ground-seal {
   background:
-    radial-gradient(45% 55% at 85% 20%, oklch(0.776 0.146 71 / 0.09), transparent 65%),
+    radial-gradient(45% 55% at 85% 20%, oklch(0.684 0.144 47 / 0.09), transparent 65%),
     linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 44px,
     var(--color-well);
   box-shadow: var(--shadow-well);
@@ -552,12 +557,12 @@ details[open] > summary::before { transform: rotate(45deg); }
 @utility ground-letter {
   background-color: var(--color-sheet);
   background-image:
-    radial-gradient(70% 90% at 0% 0%, oklch(0.776 0.146 71 / 0.12), transparent 60%),
+    radial-gradient(70% 90% at 0% 0%, oklch(0.684 0.144 47 / 0.12), transparent 60%),
     linear-gradient(180deg, var(--color-plate), var(--color-sheet));
 }
 @utility ground-receipt {
-  border-top: 1px solid oklch(0.735 0.102 157 / 0.35);
-  background: linear-gradient(180deg, oklch(0.16 0.008 66), oklch(0.145 0.006 70));
+  border-top: 1px solid oklch(0.744 0.088 157 / 0.35);
+  background: linear-gradient(180deg, oklch(0.16 0.008 22), oklch(0.145 0.006 22));
 }
 
 /* The position sentence: its turn (<em>) is set upright in garnet. */
@@ -572,11 +577,11 @@ details[open] > summary::before { transform: rotate(45deg); }
 .hb-stop-green { stop-color: var(--color-buoy-green); }
 .hb-stop-pile-edge { stop-color: var(--color-pile-edge); }
 .hb-stop-pile { stop-color: var(--color-pile); }
-.hb-stop-water { stop-color: oklch(0.2 0.013 67); }
+.hb-stop-water { stop-color: oklch(0.2 0.013 22); }
 .hb-stop-water-end { stop-color: var(--color-deep); stop-opacity: 0.2; }
 .hb-stop-spot { stop-color: var(--color-sodium); stop-opacity: 0.32; }
 .hb-stop-spot-end { stop-color: var(--color-sodium); stop-opacity: 0; }
-.hb-label { font-family: var(--font-display); font-size: 14px; }
+.hb-label { font-family: var(--font-sans); font-size: 14px; }
 .hb-num { font-family: var(--font-mono); }
 
 /* ---------- Loading ---------- */
@@ -614,14 +619,14 @@ details[open] > summary::before { transform: rotate(45deg); }
 .ll-cord { stroke: var(--color-sodium-bright); stroke-width: 2.25; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0%; }
 .ll-clasp { transform-box: fill-box; transform-origin: 50% 50%; }
 .ll-settle { fill: var(--color-emerald); transform-box: fill-box; transform-origin: 50% 50%; }
-.ll-reserve { fill: oklch(0.776 0.146 71 / 0.12); stroke: var(--color-sodium); stroke-width: 1.5; }
+.ll-reserve { fill: oklch(0.684 0.144 47 / 0.12); stroke: var(--color-sodium); stroke-width: 1.5; }
 .ll-eye { fill: var(--color-ground); stroke: var(--color-sodium); stroke-width: 1.5; }
 .ll-shackle { fill: none; stroke: var(--color-sodium-bright); stroke-width: 3; stroke-linecap: round; }
 .ll-shackle-pin { stroke: var(--color-sodium-bright); stroke-width: 3.5; stroke-linecap: round; }
 .ll-cord-slack { fill: none; stroke: var(--color-sodium); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0; }
 .ll-perf { stroke: var(--color-emerald); stroke-width: 1; stroke-dasharray: 2 3; }
 .ll-reserve-fill { fill: var(--color-sodium); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.7); }
-.ll-reserve-label { fill: var(--color-dim); font-size: 17px; font-family: var(--font-display); }
+.ll-reserve-label { fill: var(--color-dim); font-size: 17px; font-family: var(--font-sans); }
 .ll-nib { fill: var(--color-sodium-bright); }
 .ll-nib-ring { fill: none; stroke: var(--color-sodium); stroke-width: 1.25; opacity: 0.55; }
 .ll-stub { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(-3deg); }
@@ -629,7 +634,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .ll-stub text { fill: var(--color-emerald); font-family: var(--font-mono); font-size: 14px; }
 .ll-cross { fill: var(--color-garnet-rule); opacity: 0.6; }
 .ll-ghost { fill: none; stroke: var(--color-garnet-rule); stroke-width: 1.75; stroke-dasharray: 3 6; opacity: 0.75; }
-.ll-ghost-label { fill: var(--color-garnet); font-size: 15px; font-family: var(--font-display); opacity: 0.85; }
+.ll-ghost-label { fill: var(--color-garnet); font-size: 15px; font-family: var(--font-sans); opacity: 0.85; }
 @media (max-width: 39.99rem) { .ll-ghost-label, .ll-reserve-label { display: none; } }
 .ll-step { transition: color var(--duration-state) ease, border-color var(--duration-state) ease; }
 @media (prefers-reduced-motion: no-preference) {
@@ -673,7 +678,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 }
 .gauge-nib { transform: translateY(var(--ny)); transition: transform var(--duration-rail) var(--ease-settle); }
 .gauge-reserve { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--left)); transition: transform var(--duration-rail) var(--ease-settle); }
-.gauge-label { font-family: var(--font-display); font-size: 13px; }
+.gauge-label { font-family: var(--font-sans); font-size: 13px; }
 .gauge-mono { font-family: var(--font-mono); font-size: 13px; }
 @media (max-width: 47.99rem) { .gauge-label { display: none; } }
 .gauge-frame { position: relative; width: 100%; aspect-ratio: 640 / 220; }
@@ -686,3 +691,51 @@ details[open] > summary::before { transform: rotate(45deg); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .ll-strip *, .float-live, .rope-draw, .hold-glow, .skeleton-line { animation: none !important; }
 }
+
+/* TWO ENDS (concept 3): the diptych ground. Warm copper left (the borrower's end), lamp-lit cream right (the backer's end),
+   and a woven gutter down the middle where the Rescue press sits. Values lifted from proposals-v2/concept-3-*.html. */
+@utility ground-dip {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(45% 60% at 18% 30%, oklch(0.684 0.144 47 / 0.2), transparent 70%),
+    radial-gradient(40% 55% at 84% 26%, oklch(0.918 0.029 78 / 0.09), transparent 70%),
+    linear-gradient(90deg, var(--color-left) 0 50%, var(--color-right) 50% 100%);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 60px);
+    width: 120px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(45deg, oklch(0.684 0.144 47 / 0.07) 0 2px, transparent 2px 12px),
+      repeating-linear-gradient(-45deg, oklch(0.918 0.029 78 / 0.05) 0 2px, transparent 2px 12px);
+    mask: linear-gradient(90deg, transparent, black 30%, black 70%, transparent);
+  }
+}
+@utility card-cream {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid oklch(0.918 0.029 78 / 0.14);
+  background: linear-gradient(180deg, oklch(0.262 0.015 28), oklch(0.231 0.012 28));
+  box-shadow: var(--shadow-lift);
+}
+.knot-off { border: 2px dashed oklch(0.939 0.017 68 / 0.2); }
+.c3-copper-text { color: var(--color-sodium); }
+.c3-cream-text { color: var(--color-cream); }
+.nav-three { display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem; }
+@media (min-width: 64rem) { .nav-three { grid-template-columns: 1fr auto 1fr; } }
+/* Two Ends drawing parts (components/TwoEnds.tsx). */
+.te-sans { font-family: var(--font-sans); }
+.te-mono { font-family: var(--font-mono); }
+.te-stop-post { stop-color: var(--color-pile); }
+.te-stop-post-edge { stop-color: var(--color-pile-edge); }
+.te-glow { fill: var(--color-sodium); opacity: 0.16; filter: blur(28px); }
+.te-glow-red { fill: var(--color-garnet-rule); opacity: 0.2; filter: blur(28px); }
+.te-weight { fill: var(--color-buoy-amber); stroke: var(--color-sodium-bright); }
+.te-weight-red { fill: var(--color-buoy-red); stroke: var(--color-garnet); }
+.ends-three { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 64rem) { .ends-three { grid-template-columns: 1fr 13rem 1fr; } }
