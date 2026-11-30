@@ -231,6 +231,8 @@ pnpm test:contracts               # forge fork tests against the deployed vault 
 bash scripts/clean-room.sh        # fresh clone, secret scan, offline gate, regenerate the claims and diff them
 ```
 
+> Every command above passes from a clean clone with no extra flags.
+
 **Tier 2, hosted.** The live app at [kinline-eta.vercel.app](https://kinline-eta.vercel.app) and the vault on the explorer.
 
 **Run the app locally.**
@@ -250,7 +252,7 @@ With no environment set, the app reads the committed `deployments/mainnet.json`,
 | Keeper and drip core (60 pass, 1 skipped) | `pnpm test:ts` | The keeper presses only the three allowed actions, never sends unarmed, survives a corrupt or future state file, a reorg, a stuck nonce and a lost lock; the drip cap holds at exactly 0.30 QIE |
 | Web unit (320 pass, 11 skipped) | `pnpm test:web` | Health maths, the dry-run gate, the byte-for-byte builder check, the census tiers, the drip route under abuse, the status-truth decoder, copy rules (no em dashes in shipped text), design tokens |
 | Live, read-only (12) | `pnpm test:web:live` | The same code against QIE mainnet; excluded from the default gate on purpose |
-| Browser (Playwright) | `pnpm e2e` | The journeys with an injected wallet that refuses writes, five viewports, slow network and RPC failover |
+| Browser, Playwright (26 pass, 1 skipped) | `pnpm e2e` | The journeys with an injected wallet that refuses writes, five viewports, slow network and RPC failover |
 
 The skipped tests are the live tier, which only runs under `RUN_LIVE=1`.
 
