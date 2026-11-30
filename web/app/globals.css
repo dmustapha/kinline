@@ -392,6 +392,12 @@ details[open] > summary::before { transform: rotate(45deg); }
 @keyframes value-arrive { from { color: var(--color-amber-bright); } to { color: inherit; } }
 @keyframes ink-skeleton { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 
+/* A page-level loading placeholder holds the space its content will take, so the footer does not jump on arrival
+ * (livetest L-4: CLS 0.23 to 0.30 on /census, /rescue/[borrower] and /app/pledge?borrower=). */
+@utility reserve-page {
+  min-height: 70vh;
+}
+
 @utility skeleton-line {
   height: 0.9rem;
   border-radius: var(--radius-sm);

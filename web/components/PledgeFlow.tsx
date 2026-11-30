@@ -56,7 +56,7 @@ function SummaryTable({ summary, label, pstate }: { summary: Summary; label: str
 
 /** The pledge tag the backer is about to hang, filled to the amount typed against this borrower's pledge limit. It shows
  * the visitor's own input, never chain data. */
-function GiftWeight({ fill }: { fill: number }) {
+function GiftWeight({ fill, belowMin, minText }: { fill: number; belowMin?: boolean; minText?: string }) {
   const level = Math.min(1, Math.max(0.04, fill));
   return (
     <div className="mb-4 flex items-center gap-4">
@@ -65,7 +65,7 @@ function GiftWeight({ fill }: { fill: number }) {
         <path d="M34 8 H50 L64 22 V96 Q64 100 60 100 H24 Q20 100 20 96 V22 Z" className="gauge-reserve fill-amber" style={{ "--left": String(level) } as CSSProperties} />
         <circle cx="42" cy="20" r="3.5" className="fill-ink stroke-amber" strokeWidth="1.25" />
       </svg>
-      <p className="text-sm text-dim">Your gift fills <span className="text-text">{Math.round(Math.min(1, fill) * 100)} percent</span> of this borrower&apos;s pledge limit.{fill > 1 ? " That is over the limit; the vault would refuse it." : ""}</p>
+      <p className="text-sm text-dim">Your gift fills <span className="text-text">{Math.round(Math.min(1, fill) * 100)} percent</span> of this borrower&apos;s pledge limit.{fill > 1 ? " That is over the limit; the vault would refuse it." : ""}{belowMin ? ` That is below the smallest pledge of ${minText} QUSDC; the vault would refuse it.` : ""}</p>
     </div>
   );
 }
@@ -154,7 +154,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
         )}
         {current?.preview ? <div className="mt-5"><HealthView preview={current.preview} guard={current.guard} params={null} pledge={current.pledge.amount > 0n ? { left: current.debt > 0n ? Number(current.pledge.amount) / Number(current.debt) : 1, active: pstate === "active" } : null} /></div> : null}
         {borrowerText && !borrower ? <p className="mt-2 text-sm text-garnet">That is not a valid address.</p> : null}
-        {borrower && !current && !loadError ? <div className="mt-4"><Skeleton lines={3} /></div> : null}
+        {borrower && !current && !loadError ? <div className="reserve-page mt-4"><Skeleton lines={3} /></div> : null}
         {loadError ? <div className="mt-4"><Notice tone="bad" title="Could not read this borrower">{loadError}</Notice></div> : null}
         {current ? <SummaryTable summary={current} label={label} pstate={pstate} /> : null}
       </Card>
@@ -170,7 +170,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
             <input className={inputClass} inputMode="decimal" value={amountText} aria-invalid={!amount.ok} aria-describedby="amount-msg" onChange={(e) => { setAmountText(e.target.value); setRefusal(null); }} />
           </Field></div>
           <p id="amount-msg" className="mt-2 min-h-5 text-sm text-garnet" aria-live="polite">{amount.ok ? "" : amount.message}</p>
-          {asset === "QUSDC" && amount.ok && current.cap > 0n ? <GiftWeight fill={Number(amount.raw) / Number(current.cap)} /> : null}
+          {asset === "QUSDC" && amount.ok && current.cap > 0n ? <GiftWeight fill={Number(amount.raw) / Number(current.cap)} belowMin={current.minPledge != null && amount.raw < current.minPledge} minText={minText} /> : null}
           <Notice tone="warn" title="Read this first">If a rescue fires, your pledge is spent paying down their loan and does not come back. What is not spent returns to you after the loan is repaid or the pledge expires. It earns nothing.</Notice>
           <div className="mt-5">
             <label className="mb-4 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-amber/50 bg-amber/5 px-4 py-3 text-base text-text transition-colors hover:border-amber">

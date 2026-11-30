@@ -19,7 +19,7 @@ describe("status-truth does not misread good receipts (W-4)", () => {
     const repayData = encodeAbiParameters([{ type: "address" }, { type: "address" }, ...word, ...word, ...word], ["0xedf560be4cd840f4cf1b31f980567e9ee9d67873", "0x85dc8944ED69055938B61a5b6478045Dffca47dF", 45640n, 167_000n, 4_000_000n]);
     const r = readReceipt({ status: "success", logs: [{ address: QQUSDC, data: four(4_012_966_867n, 1n, 1_000_000_000_000_000_000n, 9n), topics: [ACCRUE] }, { address: QQUSDC, data: repayData, topics: [REPAY] }] });
     expect(r.failure).toBeNull();
-    expect(r.verdict).toBe("UNCLEAR");
+    expect(r.verdict).toBe("WORKED"); // livetest L-1: PRD Flow 9 step 3 promises WORKED, code 0 for a rescue
   });
   it("a successful borrow (AccrueInterest + Borrow) reads WORKED", () => {
     const topics = encodeEventTopics({ abi: qTokenAbi, eventName: "Borrow" }) as Hex[];

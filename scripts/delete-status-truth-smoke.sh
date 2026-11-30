@@ -13,9 +13,10 @@ rm -rf "$TMP/web/features/status-truth" "$TMP/web/app/api/status-truth" "$TMP/we
 # Tests of the deleted feature go with it (a test that imports a deleted module is not a product dependency on it).
 rm -f "$TMP"/web/test/*status-truth*
 # Wire W-5: this check used `rg`, which is not installed in a plain bash, so the `if` was silently false and the scan never ran.
-# grep is POSIX. The probe tooling under scripts/wire and this script's own pattern are not product code.
+# grep is POSIX. The probe tooling under scripts/wire, the stress harness under scripts/stress (its fake Wallet MCP)
+# and this script's own pattern are not product code.
 if grep -rIl -i -E 'mcp|qie_get_' "$TMP/web" "$TMP/scripts" "$TMP/shared" "$TMP/adapters" \
-     --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=wire --exclude-dir=e2e --exclude='*.tsbuildinfo' --exclude=delete-status-truth-smoke.sh; then
+     --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=wire --exclude-dir=stress --exclude-dir=e2e --exclude='*.tsbuildinfo' --exclude=delete-status-truth-smoke.sh; then
   echo "FAIL: MCP references remain outside the deleted paths"; exit 1
 fi
 (cd "$TMP/web" && pnpm exec tsc --noEmit && pnpm exec next build && pnpm exec vitest run)

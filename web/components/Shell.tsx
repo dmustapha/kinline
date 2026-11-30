@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ConnectButton } from "./WalletProvider";
 import { LedgerMark } from "./LedgerLine";
+import { REPO_URL } from "@/lib/config";
 
 /** The disclosure on every route. It must describe the stats under it (F-24). */
 export const TEAM_BANNER = "TEAM wallets are listed and labelled. Counts are addresses, not people. Live-debt and ever-borrowed counts are labelled as such.";
@@ -69,6 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex flex-col items-start gap-1 sm:items-end sm:justify-end">
             <Link href="/proof" className="inline-flex min-h-11 items-center">Proof and limitations</Link>
             <Link href="/keeper" className="inline-flex min-h-11 items-center">Run the keeper</Link>
+            {REPO_URL ? <a href={REPO_URL} className="inline-flex min-h-11 items-center" rel="noopener noreferrer">Source code</a> : null}
           </div>
         </div>
       </footer>

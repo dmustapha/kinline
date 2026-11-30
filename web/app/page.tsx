@@ -10,6 +10,7 @@ import { explorerTx } from "@/lib/chain";
 import { TARGET_HF, TRIGGER_HF } from "@/lib/config";
 import { claimValue, CLAIMS } from "@/lib/claims";
 import { formatAge } from "@/lib/format";
+import { readPrices } from "@/lib/prices";
 import { RESCUE_TX } from "@/lib/proof";
 
 export const revalidate = 60;
@@ -19,6 +20,16 @@ async function loadCensus() {
     return await getCensus();
   } catch {
     return null;
+  }
+}
+
+/** The feed age is read live on each revalidation (60 s); a deploy-time snapshot would only grow staler (livetest L-2).
+ * If the RPC does not answer, the committed snapshot is shown with its block stamp in plain text, never as "now". */
+async function loadFeedAge(): Promise<{ seconds: number; snapshotBlock: string | null }> {
+  try {
+    return { seconds: (await readPrices()).feedAgeSeconds, snapshotBlock: null };
+  } catch {
+    return { seconds: Number(claimValue("feed-age")), snapshotBlock: CLAIMS.block };
   }
 }
 
@@ -68,7 +79,7 @@ function FamiliesLetter() {
 }
 
 export default async function Landing() {
-  const result = await loadCensus();
+  const [result, feedAge] = await Promise.all([loadCensus(), loadFeedAge()]);
   // The primary action opens the list of loans with a pledge (it always has something to show), not one staged position
   // that may be idle between demos (persona critic r1: a stranger hit a dead end).
   const cta = "/app/rescue";
@@ -82,7 +93,7 @@ export default async function Landing() {
             <span className="max-sm:block">when the loan nears the line and anyone presses Rescue.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-dim">
-            No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. <span className="mt-1 block" title={`read at block ${CLAIMS.block}`}>The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old.</span>
+            No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. <span className="mt-1 block">The price behind every loan is about {formatAge(feedAge.seconds)} old{feedAge.snapshotBlock ? ` (as of block ${feedAge.snapshotBlock})` : ""}.</span>
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <LinkButton href={cta}>See loans near the line</LinkButton>

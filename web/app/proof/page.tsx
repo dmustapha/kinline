@@ -8,6 +8,8 @@ import { DEPLOY_TX, FAILED_BORROWS, KIN_VAULT } from "@/lib/config";
 import { PROOF_CALLS, PROOF_TXS, RESCUE_TX } from "@/lib/proof";
 import { TEAM_WALLETS } from "@/lib/team";
 
+export const metadata = { title: "Proof - Kinline" };
+
 const COMPONENTS = [
   { name: "QIELend (qQUSDC, comptroller)", role: "The only thing the rescue calls: repayBorrowBehalf on the bound borrower's loan. The pledge activates only on borrowBalanceStored.", smoke: "Remove it and there is no loan to back; the whole product stops." },
   { name: "QUSDC (official stable coin)", role: "The loan unit and the unit every pledge ends up in.", smoke: "Remove it and the borrow returns nothing and the rescue has nothing to repay with." },

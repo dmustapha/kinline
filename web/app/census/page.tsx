@@ -11,6 +11,7 @@ import { TEAM_WALLETS } from "@/lib/team";
 import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Census - Kinline" };
 
 const TIERS: { tier: Tier; title: string; note: string }[] = [
   { tier: "A", title: "Tier A: TEAM wallets", note: "Ours, listed and labelled." },

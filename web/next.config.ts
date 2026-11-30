@@ -7,6 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 const config: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // shared/ and adapters/ live one directory above web/ (the one-way dependency flow keeps them outside the app).
   experimental: { externalDir: true },
   outputFileTracingRoot: join(here, ".."),
@@ -26,6 +27,7 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
         ],
       },
     ];

@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { FAILED_BORROWS } from "../../lib/config";
+import { RESCUE_TX } from "../../lib/proof";
 import { Card, Details, Notice, PageHead, Pill, Skeleton, TxLink } from "../../components/ui";
 import type { ChainReading } from "./decode";
 
@@ -34,10 +35,11 @@ export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
     <div className="mx-auto max-w-read space-y-6">
       <PageHead title="What the wallet tool says, and what the chain says" lede="QIELend answers a failed action with a code, not an error, so a transaction can mine with status 1 and still do nothing. Pick a transaction and read both answers." />
       <Card>
-        <div className="well inline-flex flex-wrap gap-1 p-1" role="group" aria-label="Real failed borrows">
+        <div className="well inline-flex flex-wrap gap-1 p-1" role="group" aria-label="Real transactions to check">
           {FAILED_BORROWS.map((h, i) => <button type="button" key={h} className="btn seg" aria-pressed={tx === h} onClick={() => { setTx(h); void load(h); }}>Failed borrow {i + 1}</button>)}
+          {RESCUE_TX ? <button type="button" className="btn seg" aria-pressed={tx === RESCUE_TX} onClick={() => { setTx(RESCUE_TX); void load(RESCUE_TX); }}>Our rescue</button> : null}
         </div>
-        <p className="mt-3 text-sm text-dim">Transaction <TxLink hash={tx} /></p>
+        <p className="mt-3 text-sm text-dim">Transaction <TxLink hash={tx} />{tx === RESCUE_TX ? " (our TEAM rescue, for contrast: a repay QIELend accepted)" : null}</p>
       </Card>
       {busy || !answer ? <Skeleton lines={4} /> : !answer.ok ? <Notice tone="bad" title="No answer">{answer.message}</Notice> : (
         <div className="grid gap-4 sm:grid-cols-2 sm:items-start">

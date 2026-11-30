@@ -19,6 +19,7 @@ export interface ChainReading {
   receiptStatus: "success" | "reverted";
   failure: FailureReading | null;
   borrowEventSeen: boolean;
+  repayEventSeen?: boolean;
   verdict: "WORKED" | "FAILED_QUIETLY" | "REVERTED" | "UNCLEAR";
   sentence: string;
 }
@@ -26,6 +27,7 @@ export interface ChainReading {
 export function readReceipt(receipt: ReceiptLike): ChainReading {
   let failure: FailureReading | null = null;
   let borrowEventSeen = false;
+  let repayEventSeen = false;
   for (const log of receipt.logs) {
     if (log.address.toLowerCase() !== OFFICIAL.qQUSDC.toLowerCase()) continue;
     if (log.topics[0]?.toLowerCase() === FAILURE_TOPIC.toLowerCase()) {
@@ -41,6 +43,7 @@ export function readReceipt(receipt: ReceiptLike): ChainReading {
     try {
       const e = decodeEventLog({ abi: qTokenAbi, data: log.data, topics: log.topics as [Hex, ...Hex[]] });
       if (e.eventName === "Borrow") borrowEventSeen = true;
+      if (e.eventName === "RepayBorrow") repayEventSeen = true;
     } catch {
       // unrelated log
     }
@@ -53,6 +56,10 @@ export function readReceipt(receipt: ReceiptLike): ChainReading {
   }
   if (borrowEventSeen) {
     return { receiptStatus: "success", failure: null, borrowEventSeen, verdict: "WORKED", sentence: "QIELend emitted a Borrow event and no failure. The loan exists." };
+  }
+  // PRD Flow 9 step 3: a rescue (repayBorrowBehalf) that QIELend accepted reads WORKED, code 0, with its RepayBorrow event.
+  if (repayEventSeen) {
+    return { receiptStatus: "success", failure: null, borrowEventSeen, repayEventSeen, verdict: "WORKED", sentence: "WORKED, code 0: QIELend emitted a RepayBorrow event and no failure, so the repayment went through." };
   }
   return { receiptStatus: "success", failure: null, borrowEventSeen, verdict: "UNCLEAR", sentence: "The transaction mined and QIELend reported no failure, but it is not a borrow." };
 }

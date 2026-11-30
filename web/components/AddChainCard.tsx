@@ -35,9 +35,10 @@ export function AddChainCard() {
       <p className="text-sm text-dim">Pressing Connect does this for you in most wallets. If yours cannot, paste these five values into its network settings by hand.</p>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         {ROWS.map((r) => (
-          <div key={r.label} className="well flex items-center justify-between gap-3 px-3 py-2">
-            <div className="min-w-0"><dt className="text-xs text-faint">{r.label}</dt><dd className="break-all font-mono text-xs text-text">{r.value}</dd></div>
-            <Button variant="ghost" className="shrink-0 px-3 py-1 text-xs" onClick={() => void copy(r.value)} aria-label={`Copy ${r.label}`}>{copied === r.value ? "Copied" : "Copy"}</Button>
+          <div key={r.label} className="well relative py-2 pl-3 pr-20">
+            <dt className="text-xs text-faint">{r.label}</dt>
+            <dd className="break-all font-mono text-xs text-text">{r.value}</dd>
+            <dd className="absolute right-3 top-1/2 -translate-y-1/2"><Button variant="ghost" className="shrink-0 px-3 py-1 text-xs" onClick={() => void copy(r.value)} aria-label={`Copy ${r.label}`}>{copied === r.value ? "Copied" : "Copy"}</Button></dd>
           </div>
         ))}
       </dl>

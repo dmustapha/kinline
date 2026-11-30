@@ -91,7 +91,7 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
   }, [account, tx.phase]);
 
   if (!KIN_VAULT) return <Notice tone="warn" title="Not deployed yet">KinVault is not on mainnet yet. This page shows live health the moment it is.</Notice>;
-  if (state.loading && !state.preview) return <div className="mx-auto max-w-drive space-y-3"><Skeleton lines={5} />{slow ? <p className="text-sm text-dim">{SLOW_TEXT}</p> : null}</div>;
+  if (state.loading && !state.preview) return <div className="reserve-page mx-auto max-w-drive space-y-3"><Skeleton lines={5} />{slow ? <p className="text-sm text-dim">{SLOW_TEXT}</p> : null}</div>;
   if (state.error) return <Notice tone="bad" title="Could not read this position">{state.error} <Button variant="ghost" onClick={() => void refresh()}>Retry</Button></Notice>;
   const { preview, pledge, record, dry, dryEnd, guard, params } = state;
   if (!preview || !pledge || !record) return null;
