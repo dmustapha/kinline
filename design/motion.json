@@ -1,0 +1,126 @@
+{
+  "eases": {
+    "ink": "cubic-bezier(0.65, 0, 0.35, 1)",
+    "settle": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "stamp": "cubic-bezier(0.34, 1.4, 0.64, 1)"
+  },
+  "durations": {
+    "tap": "120ms",
+    "state": "220ms",
+    "reveal": "600ms",
+    "rail": "700ms",
+    "set_piece_cycle": "10s",
+    "set_piece_landed_by": "2.0s (20%)"
+  },
+  "animations": [
+    {
+      "name": "ink-trace",
+      "selector": ".ll-strip .ll-a",
+      "trigger": "load (loop, pausable)",
+      "prop": "stroke-dashoffset 1->0",
+      "keyframes": "0%:1, 9%:0, 94%:0 op1, 99%:op0, 100%:1 op0",
+      "ease": "ink",
+      "duration": "10s",
+      "iterations": "infinite"
+    },
+    {
+      "name": "thread-taut",
+      "selector": ".ll-strip .ll-thread",
+      "trigger": "load",
+      "prop": "scaleY 0->1 from top, opacity",
+      "keyframes": "0-8.5%: 0, 11%: 1, 94%: op1, 99-100%: op0",
+      "ease": "settle"
+    },
+    {
+      "name": "line-crossed",
+      "selector": ".ll-cross",
+      "trigger": "load",
+      "prop": "opacity",
+      "keyframes": "0-8%:0, 9.5-14%:1, 20-100%:0.35"
+    },
+    {
+      "name": "pledge-drain",
+      "selector": ".ll-reserve-fill",
+      "trigger": "load",
+      "prop": "scaleY 1->0.7 from top",
+      "keyframes": "0-11%:1, 15%:0.7, 96%:0.7, 100%:1",
+      "ease": "settle"
+    },
+    {
+      "name": "lift-trace",
+      "selector": ".ll-b",
+      "trigger": "load",
+      "prop": "stroke-dashoffset",
+      "keyframes": "0-11%:1, 15%:0",
+      "ease": "settle"
+    },
+    {
+      "name": "nib-lift",
+      "selector": ".ll-nib-g",
+      "trigger": "load",
+      "prop": "translate",
+      "keyframes": "0-8.5%: (-200,0) op0, 9%: (0,0) op1, 11%: (0,0), 15%: (0,-101.5px), 94%: hold, 99-100%: op0",
+      "ease": "settle"
+    },
+    {
+      "name": "settle-trace",
+      "selector": ".ll-c",
+      "trigger": "load",
+      "prop": "stroke-dashoffset",
+      "keyframes": "0-15%:1, 20%:0",
+      "ease": "ink"
+    },
+    {
+      "name": "stub-stamp",
+      "selector": ".ll-stub",
+      "trigger": "load",
+      "prop": "opacity, scale 1.25->1, rotate -6->-3deg",
+      "keyframes": "0-15%: hidden, 18%: stamped, 94%: hold",
+      "ease": "stamp"
+    },
+    {
+      "name": "caption-dip / caption-rescue / caption-settled",
+      "selector": ".ll-step-1/2/3",
+      "trigger": "load",
+      "prop": "color, border-color",
+      "note": "captions light in sync with the drawing"
+    },
+    {
+      "name": "under-line-breathe",
+      "selector": ".nib-ring",
+      "trigger": "state: live health under the rescue line",
+      "prop": "scale 1->2.4, opacity .8->0",
+      "duration": "2.4s",
+      "iterations": "infinite"
+    },
+    {
+      "name": "rail-move",
+      "selector": ".rail-move",
+      "trigger": "state change (new reading)",
+      "prop": "width, left",
+      "duration": "700ms",
+      "ease": "settle"
+    },
+    {
+      "name": "ink-skeleton",
+      "selector": ".skeleton-line",
+      "trigger": "loading",
+      "prop": "background-position",
+      "duration": "1.4s",
+      "ease": "ink"
+    },
+    {
+      "name": "btn press",
+      "selector": ".btn:active",
+      "trigger": "active",
+      "prop": "translateY(1px)",
+      "duration": "120ms"
+    }
+  ],
+  "reduced_motion": {
+    "gate": "@media (prefers-reduced-motion: no-preference) wraps every set-piece and ambient animation",
+    "kill": "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } .ll-strip * , .nib-under, .skeleton-line { animation: none !important; } }",
+    "end_state": "base styles are the settled ledger: trace fully inked, nib on the double rule (translate 0,-101.5px), pledge at 70%, stub stamped at -3deg, cross mark at 0.35",
+    "user_control": "Pause/Play button on the landing strip (aria-pressed), WCAG 2.2.2"
+  }
+}
