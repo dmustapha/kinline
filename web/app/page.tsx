@@ -2,7 +2,7 @@
 // Landing. First visit shows real state with no wallet: the one-line rule, the honest premise, the Ledger Line performing
 // one rescue, who does what, the census as a count sheet, and the letter for families abroad. One primary action.
 import Link from "next/link";
-import { CensusSeal, CensusStrip } from "@/components/CensusStrip";
+import { CensusStrip } from "@/components/CensusStrip";
 import { LedgerStrip } from "@/components/LedgerLine";
 import { LinkButton, Notice } from "@/components/ui";
 import { getCensus } from "@/lib/census";
@@ -35,18 +35,17 @@ function ThreeHands() {
         <h2 id="hands-title" className="text-3xl font-medium text-text">Three people, one loan</h2>
         <p className="mt-2 text-dim">Each has one thing they can do and one thing they can never do.</p>
       </div>
-      <ol className="mt-8 grid divide-y divide-line border-y border-line-strong md:grid-cols-3 md:divide-x md:divide-y-0">
+      <ol className="mt-8 border-t border-line-strong">
         {HANDS.map((h, i) => (
-          <li key={h.who} className="flex flex-col gap-4 py-7 md:px-7 md:first:pl-0 md:last:pr-0">
-            <p className="flex items-baseline gap-3"><span className="font-mono text-xs text-amber">{i + 1}</span><span className="text-2xl font-medium text-text">{h.who}</span></p>
-            <p className="text-base text-dim">{h.does}</p>
-            <div className="mt-auto border-t border-dashed border-line-strong pt-4">
-              <p className="text-xs text-garnet">The limit</p>
-              <p className="mt-1 text-sm text-text">{h.never}</p>
-            </div>
+          <li key={h.who} className="grid gap-x-8 gap-y-2 border-b border-line py-6 md:grid-cols-12 md:items-baseline">
+            <p className="flex items-baseline gap-3 md:col-span-3"><span className="font-mono text-xs text-amber">{i + 1}</span><span className="text-2xl font-medium text-text">{h.who}</span></p>
+            <p className="text-base text-dim md:col-span-5">{h.does}</p>
+            <p className="text-sm text-text md:col-span-4 md:text-right"><span className="mr-2 text-garnet">The limit.</span>{h.never}</p>
           </li>
         ))}
       </ol>
+      <div aria-hidden="true" className="rule-single mt-1.5" />
+      <p className="mt-2 text-right text-xs text-garnet">{TRIGGER_HF}: the only line a rescue answers to</p>
     </section>
   );
 }
@@ -60,7 +59,7 @@ function FamiliesLetter() {
           Someone abroad who would otherwise send money for a loan payment could pledge here instead. The borrower keeps their QIE, whatever the pledge does not spend returns
           to the backer, and it can only ever repay that one loan. This is the mechanism as designed; no outside backer has used it yet.
         </p>
-        <p className="mt-5 border-t border-dashed border-line-strong pt-4 text-xs text-faint" role="note">
+        <p className="mt-5 border-t border-dashed border-line-strong pt-4 text-sm text-dim" role="note">
           <strong className="text-text">Proposal, not built:</strong> a protocol or treasury could fund pledges for new borrowers. Nothing like that exists today, and no such backer is claimed.
         </p>
       </div>
@@ -74,15 +73,15 @@ export default async function Landing() {
   // that may be idle between demos (persona critic r1: a stranger hit a dead end).
   const cta = "/app/rescue";
   return (
-    <div className="space-y-24 sm:space-y-32">
+    <div className="space-y-20 sm:space-y-28">
       <section aria-labelledby="hero-title">
         <div className="mx-auto max-w-6xl text-center">
           <h1 id="hero-title" className="text-display font-normal text-text">
             A bound backer&apos;s pledge <span className="text-amber-bright">can repay your QIELend loan, and only that,</span>{" "}
-            <span className="text-dim">when the loan nears the line and anyone presses Rescue.</span>
+            <span>when the loan nears the line and anyone presses Rescue.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-dim">
-            No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. <span title={`read at block ${CLAIMS.block}`}>The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old.</span>
+            No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. <span className="mt-1 block" title={`read at block ${CLAIMS.block}`}>The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old.</span>
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <LinkButton href={cta}>See loans near the line</LinkButton>
@@ -96,14 +95,14 @@ export default async function Landing() {
         </div>
       </section>
       <ThreeHands />
-      <section aria-labelledby="count-title" className="mx-auto grid max-w-page items-center gap-10 md:grid-cols-12">
-        <div className="md:col-span-5">
-          {result ? <CensusSeal external={result.census.kinline.externalCount} state={result.census.state} /> : null}
-        </div>
-        <div className="md:col-span-7">
-          <h2 id="count-title" className="text-3xl font-medium text-text">Who has used it, counted from the chain</h2>
-          <p className="mt-2 text-dim">Health {TRIGGER_HF} is the rescue line and {TARGET_HF} is the target. These counts are what has actually happened so far.</p>
-          <div className="mt-6">
+      <section aria-labelledby="count-title" className="ground-lamp bleed-x px-4 py-16 sm:px-6">
+        <div className="mx-auto grid max-w-page gap-10 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-5">
+            <h2 id="count-title" className="text-3xl font-medium text-text">Who has used it, counted from the chain</h2>
+            <p className="mt-3 text-dim">Health {TRIGGER_HF} is the rescue line and {TARGET_HF} is the target. These counts are what has actually happened so far, with our own wallets labelled and never counted as users.</p>
+            <p className="mt-4"><Link href="/census" className="inline-flex min-h-11 items-center">Open the full census and recompute it</Link></p>
+          </div>
+          <div className="min-w-0 lg:col-span-7">
             {result ? <CensusStrip census={result.census} stale={result.stale} variant="landing" /> : <Notice tone="warn" title="Census unavailable">The explorer did not answer. The numbers on the <a href="/proof">proof page</a> are a stamped snapshot you can recompute.</Notice>}
           </div>
         </div>

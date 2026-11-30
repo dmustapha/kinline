@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { FAILED_BORROWS } from "../../lib/config";
-import { Button, Card, Details, Notice, PageHead, Pill, Skeleton } from "../../components/ui";
+import { Card, Details, Notice, PageHead, Pill, Skeleton, TxLink } from "../../components/ui";
 import type { ChainReading } from "./decode";
 
 interface Answer {
@@ -37,10 +37,10 @@ export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
         <div className="well inline-flex flex-wrap gap-1 p-1" role="group" aria-label="Real failed borrows">
           {FAILED_BORROWS.map((h, i) => <button type="button" key={h} className="btn seg" aria-pressed={tx === h} onClick={() => { setTx(h); void load(h); }}>Failed borrow {i + 1}</button>)}
         </div>
-        <p className="mt-3 break-all font-mono text-xs text-dim">{tx}</p>
+        <p className="mt-3 text-sm text-dim">Transaction <TxLink hash={tx} /></p>
       </Card>
       {busy || !answer ? <Skeleton lines={4} /> : !answer.ok ? <Notice tone="bad" title="No answer">{answer.message}</Notice> : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
           <Card plane="well">
             <p className="text-sm text-faint">The official wallet tool says</p>
             <p className="mt-2 text-3xl text-text">{answer.mcp?.reachable ? (answer.mcp.txStatus ?? "no status") : "unreachable"}</p>
@@ -55,7 +55,7 @@ export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
         </div>
       )}
       {answer?.disagree ? <Notice tone="warn" title="They disagree">The wallet tool calls it a success. QIELend itself says it failed. This is why the vault reads QIELend's own debt and return code and never a receipt.</Notice> : null}
-      <p className="text-xs text-faint"><Pill>MCP_PRESENTATION_ONLY</Pill> A disclosed presentation feature. The vault never calls the wallet tool and the loop works with this page deleted.</p>
+      <p className="text-sm text-dim"><Pill>MCP_PRESENTATION_ONLY</Pill> A disclosed presentation feature. The vault never calls the wallet tool and the loop works with this page deleted.</p>
     </div>
   );
 }

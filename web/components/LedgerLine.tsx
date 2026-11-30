@@ -33,13 +33,16 @@ function RuleLabels() {
     <>
       <div aria-hidden="true" className="rule-double ll-bleed ll-at-target" />
       <div aria-hidden="true" className="rule-single ll-bleed ll-at-line" />
-      <p className="ll-at-target absolute left-0 pt-2.5 text-base text-emerald">{TARGET_HF} target: settled</p>
-      <p className="ll-at-line absolute left-0 pt-2 text-base text-garnet">{TRIGGER_HF} rescue line</p>
+      <p className="ll-at-target absolute right-0 pt-2.5 text-right text-base text-emerald">{TARGET_HF} target, settled</p>
+      <p className="ll-at-line absolute right-0 pt-2 text-right text-base text-garnet">{TRIGGER_HF} rescue line</p>
     </>
   );
 }
 
-const GHOST = "M646 228 C690 236 740 248 800 262";
+/** The backer's pledge as a hanging weighted tag (eye at the top, cord from its foot). */
+const TAG = "M640 12 H664 L680 28 V100 Q680 104 676 104 H628 Q624 104 624 100 V28 Z";
+
+const GHOST = "M646 228 C690 236 740 248 800 262 S880 300 920 330";
 
 function StripDrawing() {
   return (
@@ -47,22 +50,26 @@ function StripDrawing() {
       aria-label={`Illustration: a loan's health line dips under the ${TRIGGER_HF} rescue line; the backer's pledge repays part of the loan and hauls the line back to the ${TARGET_HF} target, with a receipt. Without a pledge it would keep sinking.`}>
       <path className="ll-ghost" d={GHOST} />
       <text x="560" y="254" className="ll-ghost-label">without a pledge, it sinks</text>
-      <rect className="ll-reserve" x="624" y="6" width="56" height="96" rx="3" />
-      <rect className="ll-reserve-fill" x="624" y="6" width="56" height="96" rx="3" />
+      <defs><clipPath id="ll-tag-clip"><path d={TAG} /></clipPath></defs>
+      <path className="ll-reserve" d={TAG} />
+      <g clipPath="url(#ll-tag-clip)"><rect className="ll-reserve-fill" x="620" y="10" width="64" height="96" /></g>
+      <circle className="ll-eye" cx="652" cy="24" r="4.5" />
       <text x="612" y="30" textAnchor="end" className="ll-reserve-label">the backer&apos;s pledge</text>
       <path className="ll-trace ll-a" pathLength={1} d={TRACE_BEFORE} />
-      <line className="ll-cord" x1="652" y1="102" x2="646" y2="228" />
+      <path className="ll-cord-slack" d="M652 104 C708 150 596 192 646 228" />
+      <line className="ll-cord" x1="652" y1="104" x2="646" y2="228" />
       <path className="ll-trace ll-trace-lift ll-b" pathLength={1} d={TRACE_LIFT} />
       <path className="ll-trace ll-c" pathLength={1} d={TRACE_AFTER} />
       <circle className="ll-cross" cx="600" cy="212.5" r="5" />
       <g className="ll-clasp">
-        <circle className="ll-nib-ring" cx="646" cy="228" r="10" />
-        <circle className="ll-nib" cx="646" cy="228" r="4" />
+        <path className="ll-shackle" d="M634 214 V228 A12 12 0 0 0 658 228 V214" />
+        <path className="ll-shackle-pin" d="M630 214 H662" />
       </g>
       <circle className="ll-settle" cx="736" cy="125" r="5.5" />
       <g className="ll-stub">
-        <rect x="492" y="134" width="128" height="32" rx="2" />
-        <text x="503" y="155">repaid 0.0456</text>
+        <rect x="488" y="134" width="134" height="32" rx="2" />
+        <path className="ll-perf" d="M499 137 V163" />
+        <text x="507" y="155">repaid 0.0456</text>
       </g>
     </svg>
   );

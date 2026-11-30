@@ -12,6 +12,8 @@ import { TARGET_HF, TRIGGER_HF } from "@/lib/config";
 const MIN = 0.9;
 const MAX = 2.1;
 const NIB_X = 430;
+/** The backer's pledge: the same hanging weighted tag as the landing strip. */
+const TAG = "M484 12 H500 L514 26 V80 Q514 84 510 84 H474 Q470 84 470 80 V26 Z";
 
 /** y in the 0 0 640 220 instrument for a health value (clamped to the drawn range). */
 export function gaugeY(hf: number): number {
@@ -40,11 +42,11 @@ export function LedgerRules({ trigger = TRIGGER_HF, target = TARGET_HF }: { trig
   return (
     <g>
       <rect x="0" y={gy + 2} width="640" height={ty - gy - 2} className="fill-amber/5" />
-      <line x1="0" x2="640" y1={ty} y2={ty} className="stroke-garnet" strokeWidth="1.25" />
+      <line x1="0" x2="640" y1={ty} y2={ty} className="stroke-garnet-rule" strokeWidth="1.75" />
       <line x1="0" x2="640" y1={gy - 2} y2={gy - 2} className="stroke-emerald" strokeWidth="1.25" />
       <line x1="0" x2="640" y1={gy + 2} y2={gy + 2} className="stroke-emerald" strokeWidth="1.25" />
-      <text x="4" y={ty - 8} className="gauge-label fill-garnet">{trigger} rescue line</text>
-      <text x="4" y={gy - 9} className="gauge-label fill-emerald">{target} target</text>
+      <text x="636" y={ty + 18} textAnchor="end" className="gauge-label fill-garnet">{trigger} rescue line</text>
+      <text x="636" y={gy - 9} textAnchor="end" className="gauge-label fill-emerald">{target} target</text>
     </g>
   );
 }
@@ -67,21 +69,23 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
           <LedgerRules trigger={trigger} target={target} />
           {!pledge ? (
             <g>
-              <rect x="470" y="12" width="44" height="72" rx="3" className="fill-none stroke-line-strong" strokeWidth="1.25" strokeDasharray="4 5" />
-              <text x="524" y="30" className="gauge-label fill-faint">no pledge yet</text>
-              {hf < trigger ? <path d={`M${NIB_X} ${y} C${NIB_X + 60} ${y + 8} ${NIB_X + 120} ${y + 22} ${NIB_X + 190} ${y + 44}`} className="fill-none stroke-garnet" strokeWidth="1.5" strokeDasharray="3 6" opacity="0.7" /> : null}
+              <path d={TAG} className="fill-none stroke-line-strong" strokeWidth="1.25" strokeDasharray="4 5" />
+              <text x="460" y="30" textAnchor="end" className="gauge-label fill-faint">no pledge yet</text>
+              {hf < trigger ? <path d={`M${NIB_X} ${y} C${NIB_X + 60} ${y + 8} ${NIB_X + 120} ${y + 22} ${NIB_X + 190} ${y + 44}`} className="fill-none stroke-garnet-rule" strokeWidth="1.75" strokeDasharray="3 6" opacity="0.8" /> : null}
               {hf < trigger ? <text x={NIB_X - 16} y={Math.min(214, y + 30)} textAnchor="end" className="gauge-label fill-garnet">without a pledge, it sinks</text> : null}
             </g>
           ) : (
             <g>
-              <rect x="470" y="12" width="44" height="72" rx="3" className="fill-amber/10 stroke-amber" strokeWidth="1.25" />
-              <rect x="470" y="12" width="44" height="72" rx="3" className="gauge-reserve fill-amber" style={reserveVars} />
-              <text x="524" y="30" className="gauge-label fill-dim">the backer&apos;s pledge</text>
+              <path d={TAG} className="fill-amber/10 stroke-amber" strokeWidth="1.5" />
+              <path d={TAG} className="gauge-reserve fill-amber" style={reserveVars} />
+              <circle cx="492" cy="23" r="3.5" className="fill-ink stroke-amber" strokeWidth="1.25" />
+              <text x="460" y="30" textAnchor="end" className="gauge-label fill-dim">the backer&apos;s pledge</text>
               <line x1="492" y1="84" x2={NIB_X} y2={y} className="stroke-amber-bright" strokeWidth="1.75" strokeDasharray={pledge.active ? undefined : "4 5"} strokeLinecap="round" />
             </g>
           )}
           <line x1="40" x2={NIB_X} y1={y} y2={y} className={hf < 1 ? "stroke-garnet" : "stroke-amber"} strokeWidth="2.75" strokeLinecap="round" />
-          {showLift ? (
+          {receipt ? <p className="mt-2 text-sm text-emerald md:hidden">Last rescue: {receipt}</p> : null}
+      {showLift ? (
             <g>
               <line x1={NIB_X} x2={NIB_X} y1={y} y2={gy} className="stroke-amber" strokeWidth="1.5" strokeDasharray="4 5" />
               <circle cx={NIB_X} cy={gy} r="6" className="fill-ink stroke-amber" strokeWidth="1.5" />
@@ -92,7 +96,7 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
             <circle cx={NIB_X} cy="0" r="7" className={NIB[zone]} />
           </g>
           {receipt ? (
-            <g>
+            <g className="max-md:hidden">
               <rect x="514" y={stubY} width="120" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
               <text x="524" y={stubY + 17} className="gauge-mono fill-emerald">{receipt}</text>
             </g>
@@ -105,6 +109,7 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-1 w-4 border-y border-emerald" />{target} target</li>
       </ul>
       <p className="mt-3 text-lg text-dim"><span className="figure text-5xl text-text">{hf.toFixed(2)}</span><span className="ml-3">{gaugeWords(hf, trigger)}.</span></p>
+      {receipt ? <p className="mt-2 text-sm text-emerald md:hidden">Last rescue: {receipt}</p> : null}
       {showLift ? <p className="mt-1 text-sm text-amber">The dashed line is where a rescue would lift it.</p> : null}
       <details className="mt-1 text-sm"><summary>How this number is read</summary><p className="border-l border-line pl-4 text-dim">{GAUGE_NOTE}</p></details>
     </div>

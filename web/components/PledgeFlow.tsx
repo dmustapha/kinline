@@ -132,7 +132,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
           </Field>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-base text-dim">You are backing <span className="text-text"><Who address={borrower} /></span></p>
+            <p className="text-lg text-dim">You are backing <span className="text-text"><Who address={borrower} /></span></p>
             <Button variant="ghost" className="text-xs" onClick={() => setEditing(true)}>Change</Button>
           </div>
         )}
@@ -148,7 +148,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
         <Card>
           <SheetTitle>Your pledge</SheetTitle>
           <div className="well inline-flex gap-1 p-1" role="group" aria-label="Pledge asset">
-            {(["QUSDC", "QIE"] as const).map((a) => <button type="button" key={a} className="btn seg" onClick={() => setAsset(a)} aria-pressed={asset === a}>{a === "QUSDC" ? "Pledge dollars (QUSDC)" : "Pledge QIE"}</button>)}
+            {(["QUSDC", "QIE"] as const).map((a) => <button type="button" key={a} className="btn seg" onClick={() => setAsset(a)} aria-pressed={asset === a}>{a === "QUSDC" ? "Dollars" : "QIE"}</button>)}
           </div>
           <div className="mt-5"><Field label={`Amount in ${asset}`} hint={asset === "QUSDC" ? `smallest ${minText}` : "swapped to dollars behind a price floor"}>
             <input className={inputClass} inputMode="decimal" value={amountText} aria-invalid={!amount.ok} aria-describedby="amount-msg" onChange={(e) => { setAmountText(e.target.value); setRefusal(null); }} />

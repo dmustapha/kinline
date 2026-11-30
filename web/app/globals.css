@@ -25,6 +25,8 @@
   /* Muted jewel verdicts: data meaning only, never chrome. */
   --color-emerald: oklch(0.76 0.11 160);
   --color-garnet: oklch(0.72 0.12 18);
+  /* Garnet as a drawn rule (deeper, more chroma than garnet text, which must stay readable). */
+  --color-garnet-rule: oklch(0.6 0.16 20);
   --color-sapphire: oklch(0.76 0.085 258);
   /* The one audited exception: a QR code must be pure black on white to scan. */
   --color-qr-ink: oklch(0 0 0);
@@ -192,7 +194,8 @@ details > summary:hover { color: var(--color-text); }
 /* ---------- The ledger rules: single = running line (1.25), double = settled (1.5) ---------- */
 @utility rule-single {
   height: 0;
-  border-top: 1px solid var(--color-garnet);
+  border-top: 1.5px solid var(--color-garnet-rule);
+  box-shadow: 0 0 14px 0.5px oklch(0.6 0.16 20 / 0.55);
 }
 @utility rule-double {
   height: 4px;
@@ -296,10 +299,10 @@ details > summary:hover { color: var(--color-text); }
    behind the recorded state stamps. */
 @utility ground-seal {
   background:
-    radial-gradient(circle at 79% 54%, transparent 0 5.6rem, oklch(1 0 0 / 0.07) 5.65rem 5.8rem, oklch(0 0 0 / 0.4) 5.85rem 6rem, transparent 6.05rem 6.9rem, oklch(1 0 0 / 0.045) 6.95rem 7.05rem, transparent 7.1rem),
-    radial-gradient(circle at 76% 48%, oklch(1 0 0 / 0.035), transparent 6rem),
-    radial-gradient(circle at 82% 61%, oklch(0 0 0 / 0.35), transparent 6rem),
-    radial-gradient(circle at 79% 54%, oklch(0.8 0.135 72 / 0.09), transparent 10rem),
+    radial-gradient(circle at 88% 18%, transparent 0 5.6rem, oklch(1 0 0 / 0.07) 5.65rem 5.8rem, oklch(0 0 0 / 0.4) 5.85rem 6rem, transparent 6.05rem 6.9rem, oklch(1 0 0 / 0.045) 6.95rem 7.05rem, transparent 7.1rem),
+    radial-gradient(circle at 85% 12%, oklch(1 0 0 / 0.035), transparent 6rem),
+    radial-gradient(circle at 91% 25%, oklch(0 0 0 / 0.35), transparent 6rem),
+    radial-gradient(circle at 88% 18%, oklch(0.8 0.135 72 / 0.09), transparent 10rem),
     var(--color-well);
   box-shadow: var(--shadow-well);
 }
@@ -330,16 +333,21 @@ details > summary:hover { color: var(--color-text); }
 .ll-cord { stroke: var(--color-amber-bright); stroke-width: 2.25; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0%; }
 .ll-clasp { transform-box: fill-box; transform-origin: 50% 50%; }
 .ll-settle { fill: var(--color-emerald); transform-box: fill-box; transform-origin: 50% 50%; }
-.ll-reserve { fill: oklch(0.8 0.135 72 / 0.12); stroke: var(--color-amber); stroke-width: 1.25; }
-.ll-reserve-fill { fill: var(--color-amber); transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0.7); }
+.ll-reserve { fill: oklch(0.8 0.135 72 / 0.12); stroke: var(--color-amber); stroke-width: 1.5; }
+.ll-eye { fill: var(--color-ink); stroke: var(--color-amber); stroke-width: 1.5; }
+.ll-shackle { fill: none; stroke: var(--color-amber-bright); stroke-width: 3; stroke-linecap: round; }
+.ll-shackle-pin { stroke: var(--color-amber-bright); stroke-width: 3.5; stroke-linecap: round; }
+.ll-cord-slack { fill: none; stroke: var(--color-amber); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0; }
+.ll-perf { stroke: var(--color-emerald); stroke-width: 1; stroke-dasharray: 2 3; }
+.ll-reserve-fill { fill: var(--color-amber); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.7); }
 .ll-reserve-label { fill: var(--color-dim); font-size: 17px; font-family: var(--font-prose); }
 .ll-nib { fill: var(--color-amber-bright); }
 .ll-nib-ring { fill: none; stroke: var(--color-amber); stroke-width: 1.25; opacity: 0.55; }
 .ll-stub { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(-3deg); }
 .ll-stub rect { fill: var(--color-panel); stroke: var(--color-emerald); stroke-width: 1.25; }
 .ll-stub text { fill: var(--color-emerald); font-family: var(--font-mono); font-size: 14px; }
-.ll-cross { fill: var(--color-garnet); opacity: 0.5; }
-.ll-ghost { fill: none; stroke: var(--color-garnet); stroke-width: 1.5; stroke-dasharray: 3 6; opacity: 0.55; }
+.ll-cross { fill: var(--color-garnet-rule); opacity: 0.6; }
+.ll-ghost { fill: none; stroke: var(--color-garnet-rule); stroke-width: 1.75; stroke-dasharray: 3 6; opacity: 0.75; }
 .ll-ghost-label { fill: var(--color-garnet); font-size: 15px; font-family: var(--font-prose); opacity: 0.85; }
 .ll-step { transition: color var(--duration-state) ease, border-color var(--duration-state) ease; }
 
@@ -347,7 +355,8 @@ details > summary:hover { color: var(--color-text); }
   .ll-strip .ll-a { stroke-dasharray: 1; animation: ink-trace var(--ll-run) var(--ease-ink) 1 both; }
   .ll-strip .ll-ghost { animation: ghost-warns var(--ll-run) ease 1 both; }
   .ll-strip .ll-cross { animation: line-crossed var(--ll-run) ease 1 both; }
-  .ll-strip .ll-cord { animation: cord-hauls var(--ll-run) var(--ease-settle) 1 both; }
+  .ll-strip .ll-cord { animation: cord-hauls var(--ll-run) var(--ease-stamp) 1 both; }
+  .ll-strip .ll-cord-slack { animation: cord-slack var(--ll-run) linear 1 both; }
   .ll-strip .ll-reserve-fill { animation: pledge-drain var(--ll-run) var(--ease-settle) 1 both; }
   .ll-strip .ll-b { stroke-dasharray: 1; animation: lift-trace var(--ll-run) var(--ease-settle) 1 both; }
   .ll-strip .ll-clasp { animation: clasp-ties var(--ll-run) var(--ease-stamp) 1 both; }
@@ -363,7 +372,8 @@ details > summary:hover { color: var(--color-text); }
 @keyframes ink-trace { 0% { stroke-dashoffset: 1; } 34% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @keyframes ghost-warns { 0%, 30% { opacity: 0; } 42% { opacity: 0.8; } 100% { opacity: 0.55; } }
 @keyframes line-crossed { 0%, 27% { opacity: 0; transform: scale(1); } 32% { opacity: 1; } 100% { opacity: 0.5; } }
-@keyframes cord-hauls { 0%, 30% { transform: scaleY(0); } 42%, 100% { transform: scaleY(1); } }
+@keyframes cord-slack { 0%, 26% { opacity: 0; } 30%, 40% { opacity: 0.9; } 44%, 100% { opacity: 0; } }
+@keyframes cord-hauls { 0%, 40% { opacity: 0; transform: scaleY(0.92); } 44% { opacity: 1; transform: scaleY(1.03); } 50%, 100% { opacity: 1; transform: scaleY(1); } }
 @keyframes clasp-ties { 0%, 38% { opacity: 0; transform: scale(1.8); } 46%, 100% { opacity: 1; transform: scale(1); } }
 @keyframes settle-lands { 0%, 62% { opacity: 0; transform: scale(0.2); } 70%, 100% { opacity: 1; transform: scale(1); } }
 @keyframes pledge-drain { 0%, 44% { transform: scaleY(1); } 60% { transform: scaleY(0.7); } 100% { transform: scaleY(0.7); } }
@@ -425,19 +435,4 @@ details > summary:hover { color: var(--color-text); }
 /* A disabled primary reads as deliberately off (an outline waiting for its condition), never as a muddy fill. */
 .btn-primary:disabled { background: transparent; color: var(--color-faint); box-shadow: none; border: 1px dashed var(--color-line-strong); opacity: 1; }
 
-/* A disabled primary reads as deliberately off (an outline waiting for its condition), never as a muddy fill. */
-.btn-primary:disabled { background: transparent; color: var(--color-faint); box-shadow: none; border: 1px dashed var(--color-line-strong); opacity: 1; }
 
-/* The census seal (landing): a blind-embossed ring pressed into the well, lit top-left by the lamp, the settled double
-   rule echoing faintly across its middle (the signature carried into another ground). */
-@utility seal {
-  position: relative;
-  border: 1px solid var(--color-line-strong);
-  background:
-    linear-gradient(transparent calc(50% - 3px), oklch(0.76 0.11 160 / 0.14) calc(50% - 3px) calc(50% - 2px), transparent calc(50% - 2px) calc(50% + 2px), oklch(0.76 0.11 160 / 0.14) calc(50% + 2px) calc(50% + 3px), transparent calc(50% + 3px)),
-    radial-gradient(circle at 50% 50%, transparent 0 62%, oklch(1 0 0 / 0.06) 62.5% 63.5%, oklch(0 0 0 / 0.45) 64% 65.5%, transparent 66% 80%, oklch(1 0 0 / 0.05) 80.5% 81.5%, transparent 82%),
-    radial-gradient(circle at 34% 28%, oklch(0.8 0.135 72 / 0.14), transparent 55%),
-    radial-gradient(circle at 70% 78%, oklch(0 0 0 / 0.4), transparent 60%),
-    var(--color-well);
-  box-shadow: var(--shadow-well), 0 0 0 10px oklch(0.16 0.009 65), 0 0 0 11px var(--color-line), 0 50px 120px -40px oklch(0.8 0.135 72 / 0.35);
-}

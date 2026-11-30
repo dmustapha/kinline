@@ -154,7 +154,7 @@ export function BorrowFlow() {
 
   return (
     <div className="mx-auto max-w-drive space-y-6">
-      <PageHead title="Borrow dollars without selling your QIE" lede="Type how much QIE you will put in. The page tells you how much you can borrow with room to spare, and the price where the loan would turn dangerous." />
+      <PageHead title="Borrow dollars without selling your QIE" lede="Type how much QIE you will put in. The page tells you how many QUSDC (QIE's dollar coin) you can borrow with room to spare, and the price where the loan would turn dangerous." />
       {loadError ? <Notice tone="bad" title="Could not read the market">{loadError}</Notice> : null}
       <Card plane="plate">
         <Field label="How much QIE will you put in?" hint="QIE">

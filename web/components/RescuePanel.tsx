@@ -35,11 +35,11 @@ export function HealthView({ preview, guard, params, lift = false, pledge = null
   if (reading.kind === "no-loan") {
     return (
       <div>
-        <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full">
+        {receipt ? <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full">
           <LedgerRules />
           {receipt ? <g><rect x="440" y="124" width="150" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" /><text x="450" y="141" className="gauge-mono fill-emerald">last {receipt}</text></g> : null}
-        </svg>
-        <p className="mt-3 text-xl text-text">This address has no loan on QIELend right now.</p>
+        </svg> : null}
+        <p className={receipt ? "mt-3 text-2xl text-text" : "text-2xl text-text"}>This address has no loan on QIELend right now.</p>
         <p className="mt-1 text-sm text-dim">Nothing sits on the ledger. If it borrows again and a backer&apos;s pledge is active, its health is drawn here between the two rules.</p>
       </div>
     );
@@ -160,7 +160,7 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
           <div><dt className="text-xs text-faint">Expires</dt><dd>{pledge.amount === 0n ? "n/a" : formatDate(pledge.expiry)}</dd></div>
           <div><dt className="text-xs text-faint">Backer</dt><dd>{pledge.amount === 0n ? "none" : <Who address={pledge.backer} />}</dd></div>
         </dl>
-        <Details summary="Technical details">{feed ? <>{feed} </> : null}Health: {preview.priceOk ? formatHealth(preview.hf) : "not shown"}, Kinline's own reading on the lower of feed and pool, not QIELend's own liquidity check. {rulesLine(params)} Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
+        <Details summary="Technical details">{feed ? <>{feed} </> : null}Health: {preview.priceOk ? formatHealth(preview.hf) : "not shown"}, Kinline's own reading on the lower of feed and pool, not QIELend's own liquidity check. {rulesLine(params)} Contract <a className="inline-flex min-h-11 items-center" href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
       </Card>
       <div className="lg:col-span-7">
       <Ledger ledger={ledger} pendingTx={rescueTx} />

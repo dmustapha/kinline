@@ -85,6 +85,26 @@ to its frame. The rescue is a SLING (round-2 critic: a vertical jump read as a s
   81.7308% (212.5/260), 1px garnet. Labels (body size, verdict colour) sit just under each rule's left end.
 - Frame: 15rem tall below 40rem; `aspect-ratio: 1200/260` above. One performance (2.2s), then hold; Replay remounts.
 - Caption: three steps (dip, press, settled) lit in sync, Replay, and the honesty line with the real rescue tx.
+Round-3 object amendments (binding, supersede the rect/dot/line above):
+- Pledge TAG: `M640 12 H664 L680 28 V100 Q680 104 676 104 H628 Q624 104 624 100 V28 Z` (amber/12 fill, amber 1.5 stroke),
+  eye circle 652,24 r4.5 (ink fill, amber stroke); fill = rect 620,10 64x96 clipped to the tag (`#ll-tag-clip`),
+  scaleY(0.7) from the BOTTOM when drained.
+- Cord: slack bow `M652 104 C708 150 596 192 646 228` (amber, dash 3 5) visible 30-40% then gone; taut line 652,104 ->
+  646,228 appears at 44% with scaleY 1.03 overshoot (stamp ease), taut at rest.
+- Shackle (the clasp): `M634 214 V228 A12 12 0 0 0 658 228 V214` stroke amber-bright 3 round + pin `M630 214 H662` 3.5.
+- Ghost extended: `M646 228 C690 236 740 248 800 262 S880 300 920 330` (sinks off the frame), garnet-rule, dash 3 6, 75%.
+- Stub: rect 488,134 134x32, perforation `M499 137 V163` (emerald dash 2 3), text at 507,155.
+- Rule labels at the RIGHT end of each rule, under it, body size, verdict colour.
+- New token `--color-garnet-rule: oklch(0.6 0.16 20)` for drawn rules and ghosts (garnet text keeps oklch(0.72 0.12 18) for
+  contrast); `.rule-single` = 1.5px garnet-rule + `0 0 14px 0.5px garnet-rule/55` glow.
+Live instrument amendments: tag path `M484 12 H500 L514 26 V80 Q514 84 510 84 H474 Q470 84 470 80 V26 Z` (fill scaled
+from the bottom by pledge/debt), eye 492,23 r3.5; labels end-anchored at x636 (target above its rule, line below its rule);
+receipt stub hidden below md and shown as HTML "Last rescue: repaid X"; no-loan without a receipt draws no plot.
+Landing amendments: three people as full-width ledger ROWS (who 3 / can 5 / "The limit." garnet + text 4, right-aligned)
+standing on a `.rule-single` with the caption "1.25: the only line a rescue answers to"; census = lamp-lit band, heading
+column 5 + count sheet 7 (stack below lg), sheet ends in an open line bordered emerald/40: "First outside user ... not yet,
+written here when it happens". The circular seal object was removed (round-3 critic: read as a dial).
+
 Live instrument (`HealthGauge`, rescue plate, pledge plate, /skin), `viewBox 0 0 640 220`, y(hf) = 200 - (hf - 0.9) / 1.2 x 180
 (clamped 0.9 to 2.1): amber/5 band between the rules; garnet single rule at y(trigger); emerald double rule at y(target) +/- 2;
 today's reading as a 2.75 amber stroke from x40 to the nib at x430 (garnet under 1.0); nib r7 (garnet under the line, amber
