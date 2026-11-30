@@ -1,6 +1,7 @@
 // File: web/components/ui.tsx
-// The Kinline kit: small presentational primitives over the one theme source (app/globals.css). Planes follow the depth
-// law (ground, sheet, well, plate); stamps are square-cornered recorded states; verdict hues mean data, never chrome.
+// The Kinline kit (Waterline v2): small presentational primitives over the one theme source (app/globals.css). Planes
+// follow the elevation doctrine (ground, sheet, plate lifted, well recessed); stamps are recorded states; verdict hues mean
+// data, never chrome. Every existing export keeps its v1 signature; new primitives are additive.
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { explorerAddress, explorerTx } from "@/lib/chain";
@@ -12,7 +13,7 @@ const TONES: Record<Tone, string> = {
   neutral: "text-dim",
   good: "text-emerald",
   bad: "text-garnet",
-  warn: "text-amber",
+  warn: "text-sodium",
   info: "text-sapphire",
 };
 
@@ -20,23 +21,24 @@ const SLIP_RULE: Record<Tone, string> = {
   neutral: "border-l-line-strong",
   good: "border-l-emerald",
   bad: "border-l-garnet",
-  warn: "border-l-amber",
+  warn: "border-l-sodium",
   info: "border-l-sapphire",
 };
 
-type Plane = "sheet" | "plate" | "well";
+export type Plane = "sheet" | "plate" | "well";
 const PLANES: Record<Plane, string> = { sheet: "sheet", plate: "plate", well: "well" };
 
+/** A surface on a plane. `plate` is the lifted action surface (one per view), `sheet` the quiet card, `well` recessed facts. */
 export function Card({ children, className = "", id, plane = "sheet" }: { children: ReactNode; className?: string; id?: string; plane?: Plane }) {
-  return <section id={id} className={`${PLANES[plane]} p-5 sm:p-7 ${className}`}>{children}</section>;
+  return <section id={id} className={`${PLANES[plane]} p-6 sm:p-9 ${className}`}>{children}</section>;
 }
 
-/** A section title inside a sheet: prose face, quiet, with the settled double rule under it. */
+/** A section title inside a card: 24 px, with a hairline under it. */
 export function SheetTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="mb-4">
+    <div className="mb-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-xl font-medium text-text">{children}</h2>
+        <h2 className="text-xl font-semibold text-text">{children}</h2>
         {aside ? <div className="text-xs text-faint">{aside}</div> : null}
       </div>
       <div aria-hidden="true" className="ledger-divider mt-3" />
@@ -44,20 +46,31 @@ export function SheetTitle({ children, aside }: { children: ReactNode; aside?: R
   );
 }
 
-/** Page head for every inner route: title, one plain lede, the ledger divider. */
+/** Page head for inner routes: one title, one plain lede. */
 export function PageHead({ title, lede, children, compact = false }: { title: ReactNode; lede?: ReactNode; children?: ReactNode; compact?: boolean }) {
   return (
-    <header className="mb-8">
-      <h1 className={`${compact ? "text-2xl" : "text-3xl"} font-medium text-text`}>{title}</h1>
-      {lede ? <p className="mt-3 max-w-prose text-base text-dim">{lede}</p> : null}
+    <header className="mb-10">
+      <h1 className={`${compact ? "text-2xl" : "text-3xl"} font-semibold text-text`}>{title}</h1>
+      {lede ? <p className="mt-3.5 max-w-prose text-base text-dim">{lede}</p> : null}
       {children}
-      <div aria-hidden="true" className="ledger-divider mt-6" />
     </header>
   );
 }
 
+/** A small recorded-state stamp in a tone colour. */
 export function Pill({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return <span className={`stamp ${TONES[tone]}`}>{children}</span>;
+}
+
+/** The TEAM tag. Put it before any wallet we own. */
+export function TeamTag({ children = "TEAM" }: { children?: ReactNode }) {
+  return <span className="tag-team">{children}</span>;
+}
+
+/** A rounded state chip (loan page stamp row). `bad` gives the garnet edge ("No backer"). */
+export function Chip({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+  const edge = tone === "bad" ? "border-garnet text-garnet" : tone === "good" ? "border-emerald text-emerald" : "";
+  return <span className={`chip ${edge}`}>{children}</span>;
 }
 
 export function Notice({ tone = "neutral", title, children }: { tone?: Tone; title?: string; children: ReactNode }) {
@@ -69,15 +82,31 @@ export function Notice({ tone = "neutral", title, children }: { tone?: Tone; tit
   );
 }
 
-export function Button({ variant = "primary", className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" }) {
-  return <button {...rest} className={`btn ${variant === "primary" ? "btn-primary" : "btn-ghost"} ${className}`} />;
+export type ButtonVariant = "primary" | "ghost" | "off";
+export type ButtonSize = "md" | "lg";
+const VARIANT: Record<ButtonVariant, string> = { primary: "btn-primary", ghost: "btn-ghost", off: "btn-off" };
+const btnClass = (variant: ButtonVariant, size: ButtonSize) => `btn ${VARIANT[variant]} ${size === "lg" ? "btn-lg" : ""}`;
+
+/** Buttons are pills. One `primary` per view; `off` is a control that is unavailable for a reason stated beside it. */
+export function Button({ variant = "primary", size = "md", className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <button {...rest} className={`${btnClass(variant, size)} ${className}`} />;
 }
 
-export function LinkButton({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: "primary" | "ghost" }) {
-  return <Link href={href} className={`btn ${variant === "primary" ? "btn-primary" : "btn-ghost"}`}>{children}</Link>;
+export function LinkButton({ href, children, variant = "primary", size = "md" }: { href: string; children: ReactNode; variant?: ButtonVariant; size?: ButtonSize }) {
+  return <Link href={href} className={btnClass(variant, size)}>{children}</Link>;
 }
 
-/** A ledger line: label, dotted leader, figure. Replaces the stat-tile grid (no giant numerals). */
+/** A disabled control with its reason directly under it (Rescue when there is nothing to spend). */
+export function OffWithReason({ label, reason }: { label: string; reason: ReactNode }) {
+  return (
+    <div>
+      <span role="button" aria-disabled="true" className="btn btn-off btn-lg">{label}</span>
+      <p className="mt-3 text-base text-text">{reason}</p>
+    </div>
+  );
+}
+
+/** A ledger line: label, dotted leader, figure. */
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div className="py-2">
@@ -88,6 +117,20 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
       </div>
       {hint ? <p className="text-xs text-faint">{hint}</p> : null}
     </div>
+  );
+}
+
+/** Facts in a recessed well, set as a row of term and value cells (loan page facts strip). */
+export function Facts({ items }: { items: { term: string; value: ReactNode }[] }) {
+  return (
+    <dl className="well grid divide-y divide-line sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0">
+      {items.map((f) => (
+        <div key={f.term} className="px-5 py-4">
+          <dt className="text-xs text-faint">{f.term}</dt>
+          <dd className="mt-1 text-base text-text">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -108,7 +151,7 @@ export function AddressLink({ address, label }: { address: string; label?: strin
   return <a href={explorerAddress(address)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center break-all font-mono text-xs">{label ?? shortAddress(address)}</a>;
 }
 
-/** Loading: lines being inked across the slip. */
+/** Loading: lines filling in. */
 export function Skeleton({ lines = 3 }: { lines?: number }) {
   const widths = ["w-11/12", "w-3/4", "w-7/12", "w-5/12", "w-1/3", "w-1/4"];
   return (
@@ -121,11 +164,13 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="text-base font-medium text-text">{label}</span>
+      <span className="text-sm text-faint">{label}</span>
       {hint ? <span className="ml-2 text-xs text-faint">{hint}</span> : null}
-      <div className="mt-2">{children}</div>
+      <div className="mt-1.5">{children}</div>
     </label>
   );
 }
 
 export const inputClass = "field";
+/** The 60 px amount input (backer seat, borrow). */
+export const inputLargeClass = "field field-lg";
