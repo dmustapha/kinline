@@ -63,16 +63,23 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
   return (
     <div>
       <div role="meter" aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={Number(hf.toFixed(2))} aria-label={`Loan health ${hf.toFixed(2)}`} className="relative w-full">
-        <svg aria-hidden="true" viewBox={pledge ? "0 0 640 220" : "0 70 640 150"} className="block h-auto w-full overflow-visible">
+        <svg aria-hidden="true" viewBox="0 0 640 220" className="block h-auto w-full overflow-visible">
           <LedgerRules trigger={trigger} target={target} />
-          {pledge ? (
+          {!pledge ? (
+            <g>
+              <rect x="470" y="12" width="44" height="72" rx="3" className="fill-none stroke-line-strong" strokeWidth="1.25" strokeDasharray="4 5" />
+              <text x="524" y="30" className="gauge-label fill-faint">no pledge yet</text>
+              {hf < trigger ? <path d={`M${NIB_X} ${y} C${NIB_X + 60} ${y + 8} ${NIB_X + 120} ${y + 22} ${NIB_X + 190} ${y + 44}`} className="fill-none stroke-garnet" strokeWidth="1.5" strokeDasharray="3 6" opacity="0.7" /> : null}
+              {hf < trigger ? <text x={NIB_X - 16} y={Math.min(214, y + 30)} textAnchor="end" className="gauge-label fill-garnet">without a pledge, it sinks</text> : null}
+            </g>
+          ) : (
             <g>
               <rect x="470" y="12" width="44" height="72" rx="3" className="fill-amber/10 stroke-amber" strokeWidth="1.25" />
               <rect x="470" y="12" width="44" height="72" rx="3" className="gauge-reserve fill-amber" style={reserveVars} />
               <text x="524" y="30" className="gauge-label fill-dim">the backer&apos;s pledge</text>
               <line x1="492" y1="84" x2={NIB_X} y2={y} className="stroke-amber-bright" strokeWidth="1.75" strokeDasharray={pledge.active ? undefined : "4 5"} strokeLinecap="round" />
             </g>
-          ) : null}
+          )}
           <line x1="40" x2={NIB_X} y1={y} y2={y} className={hf < 1 ? "stroke-garnet" : "stroke-amber"} strokeWidth="2.75" strokeLinecap="round" />
           {showLift ? (
             <g>
@@ -86,8 +93,8 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
           </g>
           {receipt ? (
             <g>
-              <rect x="530" y={stubY} width="104" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
-              <text x="540" y={stubY + 17} className="gauge-mono fill-emerald">{receipt}</text>
+              <rect x="514" y={stubY} width="120" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
+              <text x="524" y={stubY + 17} className="gauge-mono fill-emerald">{receipt}</text>
             </g>
           ) : null}
         </svg>
@@ -97,9 +104,9 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-0 w-4 border-t border-garnet" />{trigger} rescue line</li>
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-1 w-4 border-y border-emerald" />{target} target</li>
       </ul>
-      <p className="mt-3 text-lg text-dim"><span className="figure text-4xl text-text">{hf.toFixed(2)}</span>. {gaugeWords(hf, trigger)}.</p>
+      <p className="mt-3 text-lg text-dim"><span className="figure text-5xl text-text">{hf.toFixed(2)}</span><span className="ml-3">{gaugeWords(hf, trigger)}.</span></p>
       {showLift ? <p className="mt-1 text-sm text-amber">The dashed line is where a rescue would lift it.</p> : null}
-      <p className="mt-1 text-sm text-faint">{GAUGE_NOTE}</p>
+      <details className="mt-1 text-sm"><summary>How this number is read</summary><p className="border-l border-line pl-4 text-dim">{GAUGE_NOTE}</p></details>
     </div>
   );
 }

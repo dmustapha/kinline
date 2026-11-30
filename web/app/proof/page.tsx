@@ -64,7 +64,7 @@ export default function ProofPage() {
       <p className="text-sm text-faint">The design kit this site is built from is on the <a href="/skin">style sheet</a>.</p>
       <Card id="claims">
         <SheetTitle>Numbers, with the command that recomputes each one</SheetTitle>
-        <p className="mt-1 text-xs text-dim">Snapshot at block {CLAIMS.block} from evidence/claims.json. Live recompute: <code>pnpm verify-claims</code> or <a href="/api/claims">/api/claims</a>.</p>
+        <p className="mt-1 text-xs text-dim">Snapshot at block {CLAIMS.block} from evidence/claims.json. Live recompute: <code>pnpm verify-claims</code> or <a href="/api/claims" className="inline-flex min-h-11 items-center">/api/claims</a>.</p>
         <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
           <thead className="text-xs text-faint"><tr className="border-b border-line-strong"><th className="py-2 pr-3 font-normal">What</th><th className="py-2 pr-3 font-normal">Value</th><th className="py-2 font-normal">Recompute</th></tr></thead>
           <tbody>{CLAIMS.claims.map((c) => <tr key={c.id} className="border-t border-line align-top"><td className="py-2 pr-3">{c.label}</td><td className="py-2.5 pr-3 font-mono text-text">{c.value} {c.unit}</td><td className="py-2"><code className="break-all text-xs text-dim">{c.recompute}</code></td></tr>)}</tbody>
@@ -72,8 +72,8 @@ export default function ProofPage() {
       </Card>
       <Card id="status-truth">
         <SheetTitle>Three real borrows that mined and did nothing</SheetTitle>
-        <p className="mt-1 text-sm text-dim">Each has receipt status 1 and a QIELend failure event. Open one in <a href="/status-truth">status-truth</a> to see the wallet tool and the chain side by side.</p>
-        <ul className="mt-2 space-y-1 text-sm">{FAILED_BORROWS.map((h) => <li key={h}><TxLink hash={h} /> <a href={`/status-truth?tx=${h}`}>compare</a></li>)}</ul>
+        <p className="mt-1 text-sm text-dim">Each has receipt status 1 and a QIELend failure event. Open one in <a href="/status-truth" className="inline-flex min-h-11 items-center">status-truth</a> to see the wallet tool and the chain side by side.</p>
+        <ul className="mt-2 space-y-1 text-sm">{FAILED_BORROWS.map((h) => <li key={h}><TxLink hash={h} /> <a href={`/status-truth?tx=${h}`} className="inline-flex min-h-11 items-center">compare</a></li>)}</ul>
       </Card>
       <Card id="components">
         <SheetTitle>QIE components and what happens without each</SheetTitle>

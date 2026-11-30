@@ -20,6 +20,9 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+// Audited exception: the share image is rendered by next/og (satori), which only takes inline styles. It may use inline
+// style, but its colours must come from SHARE_COLORS in lib/brand.ts (asserted below), never raw literals.
+const SHARE_IMAGE = join(WEB, "app/opengraph-image.tsx");
 const FILES = ["app", "components", "features"].flatMap((d) => walk(join(WEB, d)));
 const RULES: [string, RegExp][] = [
   ["raw hex colour", /(["'`\s(])#[0-9a-fA-F]{3,8}\b(?![-\w])/],
@@ -35,11 +38,18 @@ describe("token discipline: components reference the theme, never raw values", (
 
   for (const [name, re] of RULES) {
     it(`no ${name} outside app/globals.css`, () => {
-      const hits = FILES.filter((f) => readFileSync(f, "utf8").split("\n").some((line) => !line.includes("://") && re.test(line)))
+      const scope = name.startsWith("inline style") ? FILES.filter((f) => f !== SHARE_IMAGE) : FILES;
+      const hits = scope.filter((f) => readFileSync(f, "utf8").split("\n").some((line) => !line.includes("://") && re.test(line)))
         .map((f) => f.replace(WEB + "/", ""));
       expect(hits).toEqual([]);
     });
   }
+
+  it("the share image takes its colours from lib/brand.ts only", () => {
+    const src = readFileSync(SHARE_IMAGE, "utf8");
+    expect(src).toContain("SHARE_COLORS");
+    expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
 
   it("the one audited literal (browser chrome colour) matches the --color-ink token", () => {
     const ink = tokens().ink;

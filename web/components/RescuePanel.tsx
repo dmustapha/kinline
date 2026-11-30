@@ -35,7 +35,10 @@ export function HealthView({ preview, guard, params, lift = false, pledge = null
   if (reading.kind === "no-loan") {
     return (
       <div>
-        <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full"><LedgerRules /></svg>
+        <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full">
+          <LedgerRules />
+          {receipt ? <g><rect x="440" y="124" width="150" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" /><text x="450" y="141" className="gauge-mono fill-emerald">last {receipt}</text></g> : null}
+        </svg>
         <p className="mt-3 text-xl text-text">This address has no loan on QIELend right now.</p>
         <p className="mt-1 text-sm text-dim">Nothing sits on the ledger. If it borrows again and a backer&apos;s pledge is active, its health is drawn here between the two rules.</p>
       </div>
@@ -51,7 +54,7 @@ function Ledger({ ledger, pendingTx }: { ledger: LedgerRow[] | null; pendingTx: 
   return (
     <Card>
       <SheetTitle>Rescue ledger for this address</SheetTitle>
-      {ledger === null ? <Skeleton lines={2} /> : ledger.length === 0 ? <p className="text-sm text-dim">No rescue has been pressed for this address yet. The first one will be written here with its transaction.</p> : (
+      {ledger === null ? <Skeleton lines={2} /> : ledger.length === 0 ? <p className="text-sm text-dim">No rescue has been pressed for this address yet. The first one will be written here with its transaction, like a receipt.</p> : (
         <ul className="divide-y divide-line text-sm">{ledger.map((r) => <li key={r.tx} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3"><span className="stamp text-emerald">Rescued</span><span><Who address={r.caller} /> repaid <span className="font-mono text-text">{formatUsdc(BigInt(r.repaid))}</span> QUSDC, tip <span className="font-mono">{formatUsdc(BigInt(r.tip))}</span></span><span className="ml-auto"><TxLink hash={r.tx} /></span></li>)}</ul>
       )}
       {indexing ? <p className="mt-2 text-xs text-dim">The explorer is still indexing this rescue; it appears here once it catches up. Press Check again in a moment.</p> : null}
@@ -124,25 +127,17 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
           <Pill>{recordWords(record.rescued, record.released)}</Pill>
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      <Card plane="plate" className="lg:col-span-7">
+      <Card plane="plate">
+        <div className="mx-auto max-w-4xl">
         <HealthView preview={preview} guard={guard} params={params} lift={preview.allowed}
           pledge={pledge.amount > 0n ? { left: preview.debt > 0n ? Number(pledge.amount) / Number(preview.debt) : 1, active: pstate === "active" } : null}
           receipt={lastRepaid ? `repaid ${lastRepaid}` : null} />
-        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 text-sm sm:grid-cols-4">
-          <div><dt className="text-xs text-faint">Loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(preview.debt)}</span> QUSDC</dd></div>
-          <div><dt className="text-xs text-faint">Pledge</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(pledge.amount)}</span> QUSDC</dd></div>
-          <div><dt className="text-xs text-faint">Expires</dt><dd>{pledge.amount === 0n ? "n/a" : formatDate(pledge.expiry)}</dd></div>
-          <div><dt className="text-xs text-faint">Backer</dt><dd>{pledge.amount === 0n ? "none" : <Who address={pledge.backer} />}</dd></div>
-        </dl>
-      </Card>
-      <Card className="lg:col-span-5">
+        <div className="mt-6 border-t border-line pt-5">
         {preview.allowed ? (
           <p className="text-xl leading-snug">Repay about {formatUsdc(preview.repaid)} QUSDC to move health from {formatHealth(preview.hf)} to about {params ? describeParams(params).target : "the target"}. Your tip: {formatUsdc(preview.tip)} QUSDC. QIELend must answer yes or everything is undone.</p>
         ) : (
           <p className="text-lg text-dim">{dry?.reason ? dry.reason.body : "A rescue is not available for this address right now."}</p>
         )}
-        {feed ? <p className="mt-2 text-sm text-dim">{feed}</p> : null}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button className="min-h-12 px-6 text-base" disabled={!canPress || busy} onClick={() => void send("rescue")}>{account ? "Press Rescue" : "Connect wallet to press Rescue"}</Button>
           {end === "release" || end === "refund" ? <Button variant="ghost" disabled={dryEnd !== true || busy} onClick={() => void send(end)}>{end === "release" ? "Release the pledge to the backer" : "Refund the expired pledge to the backer"}</Button> : null}
@@ -153,10 +148,24 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
         {needsGas ? <div className="mt-4"><Notice tone="warn" title="You need a few cents of QIE for gas"><DustButton /></Notice></div> : null}
         <div className="mt-4"><TxStatus state={tx} /></div>
         {tx.phase === "done" && tx.hash ? <p className="mt-2 text-sm"><Link href={`/status-truth?tx=${tx.hash}`}>See what the chain and the wallet tool each say about this transaction</Link></p> : null}
-        <Details summary="Technical details">Health: {preview.priceOk ? formatHealth(preview.hf) : "not shown"}, Kinline's own reading on the lower of feed and pool, not QIELend's own liquidity check. {rulesLine(params)} Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
+        </div>
+        </div>
       </Card>
-      </div>
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <Card plane="well" className="lg:col-span-5">
+        <SheetTitle>This loan, in numbers</SheetTitle>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
+          <div><dt className="text-xs text-faint">Loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(preview.debt)}</span> QUSDC</dd></div>
+          <div><dt className="text-xs text-faint">Pledge</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(pledge.amount)}</span> QUSDC</dd></div>
+          <div><dt className="text-xs text-faint">Expires</dt><dd>{pledge.amount === 0n ? "n/a" : formatDate(pledge.expiry)}</dd></div>
+          <div><dt className="text-xs text-faint">Backer</dt><dd>{pledge.amount === 0n ? "none" : <Who address={pledge.backer} />}</dd></div>
+        </dl>
+        <Details summary="Technical details">{feed ? <>{feed} </> : null}Health: {preview.priceOk ? formatHealth(preview.hf) : "not shown"}, Kinline's own reading on the lower of feed and pool, not QIELend's own liquidity check. {rulesLine(params)} Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
+      </Card>
+      <div className="lg:col-span-7">
       <Ledger ledger={ledger} pendingTx={rescueTx} />
+      </div>
+      </div>
     </div>
   );
 }

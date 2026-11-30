@@ -313,8 +313,8 @@ details > summary:hover { color: var(--color-text); }
 /* Footer receipt: the room's dark with the settled double rule across its head. */
 @utility ground-receipt {
   background:
-    linear-gradient(var(--color-line-strong), var(--color-line-strong)) top / 100% 1px no-repeat,
-    linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 4px / 100% 1px no-repeat,
+    linear-gradient(oklch(0.76 0.11 160 / 0.5), oklch(0.76 0.11 160 / 0.5)) top / 100% 1px no-repeat,
+    linear-gradient(oklch(0.76 0.11 160 / 0.5), oklch(0.76 0.11 160 / 0.5)) 0 4px / 100% 1px no-repeat,
     radial-gradient(80% 120% at 50% 120%, oklch(0.8 0.135 72 / 0.06), transparent 70%),
     var(--color-well);
 }
@@ -327,13 +327,14 @@ details > summary:hover { color: var(--color-text); }
 .ll-strip { --ll-run: 2.2s; }
 .ll-trace { fill: none; stroke: var(--color-amber); stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; }
 .ll-trace-lift { stroke: var(--color-amber-bright); stroke-width: 3; }
-.ll-cord { stroke: var(--color-amber-bright); stroke-width: 2; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0.185); }
+.ll-cord { stroke: var(--color-amber-bright); stroke-width: 2.25; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0%; }
+.ll-clasp { transform-box: fill-box; transform-origin: 50% 50%; }
+.ll-settle { fill: var(--color-emerald); transform-box: fill-box; transform-origin: 50% 50%; }
 .ll-reserve { fill: oklch(0.8 0.135 72 / 0.12); stroke: var(--color-amber); stroke-width: 1.25; }
 .ll-reserve-fill { fill: var(--color-amber); transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0.7); }
 .ll-reserve-label { fill: var(--color-dim); font-size: 17px; font-family: var(--font-prose); }
 .ll-nib { fill: var(--color-amber-bright); }
 .ll-nib-ring { fill: none; stroke: var(--color-amber); stroke-width: 1.25; opacity: 0.55; }
-.ll-nib-g { transform: translate(0, -101.5px); }
 .ll-stub { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(-3deg); }
 .ll-stub rect { fill: var(--color-panel); stroke: var(--color-emerald); stroke-width: 1.25; }
 .ll-stub text { fill: var(--color-emerald); font-family: var(--font-mono); font-size: 14px; }
@@ -349,7 +350,8 @@ details > summary:hover { color: var(--color-text); }
   .ll-strip .ll-cord { animation: cord-hauls var(--ll-run) var(--ease-settle) 1 both; }
   .ll-strip .ll-reserve-fill { animation: pledge-drain var(--ll-run) var(--ease-settle) 1 both; }
   .ll-strip .ll-b { stroke-dasharray: 1; animation: lift-trace var(--ll-run) var(--ease-settle) 1 both; }
-  .ll-strip .ll-nib-g { animation: nib-lift var(--ll-run) var(--ease-settle) 1 both; }
+  .ll-strip .ll-clasp { animation: clasp-ties var(--ll-run) var(--ease-stamp) 1 both; }
+  .ll-strip .ll-settle { animation: settle-lands var(--ll-run) var(--ease-stamp) 1 both; }
   .ll-strip .ll-c { stroke-dasharray: 1; animation: settle-trace var(--ll-run) var(--ease-ink) 1 both; }
   .ll-strip .ll-stub { animation: stub-stamp var(--ll-run) var(--ease-stamp) 1 both; }
   .ll-strip .ll-step-1 { animation: caption-dip var(--ll-run) linear 1 both; }
@@ -361,10 +363,11 @@ details > summary:hover { color: var(--color-text); }
 @keyframes ink-trace { 0% { stroke-dashoffset: 1; } 34% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @keyframes ghost-warns { 0%, 30% { opacity: 0; } 42% { opacity: 0.8; } 100% { opacity: 0.55; } }
 @keyframes line-crossed { 0%, 27% { opacity: 0; transform: scale(1); } 32% { opacity: 1; } 100% { opacity: 0.5; } }
-@keyframes cord-hauls { 0%, 30% { transform: scaleY(0); } 42% { transform: scaleY(1); } 48% { transform: scaleY(1); } 64% { transform: scaleY(0.185); } 100% { transform: scaleY(0.185); } }
-@keyframes pledge-drain { 0%, 48% { transform: scaleY(1); } 64% { transform: scaleY(0.7); } 100% { transform: scaleY(0.7); } }
-@keyframes lift-trace { 0%, 48% { stroke-dashoffset: 1; } 64% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
-@keyframes nib-lift { 0%, 33% { transform: translate(0, 0); opacity: 0; } 38% { transform: translate(0, 0); opacity: 1; } 48% { transform: translate(0, 0); } 64% { transform: translate(0, -101.5px); } 100% { transform: translate(0, -101.5px); opacity: 1; } }
+@keyframes cord-hauls { 0%, 30% { transform: scaleY(0); } 42%, 100% { transform: scaleY(1); } }
+@keyframes clasp-ties { 0%, 38% { opacity: 0; transform: scale(1.8); } 46%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes settle-lands { 0%, 62% { opacity: 0; transform: scale(0.2); } 70%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes pledge-drain { 0%, 44% { transform: scaleY(1); } 60% { transform: scaleY(0.7); } 100% { transform: scaleY(0.7); } }
+@keyframes lift-trace { 0%, 44% { stroke-dashoffset: 1; } 62% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @keyframes settle-trace { 0%, 64% { stroke-dashoffset: 1; } 86% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @keyframes stub-stamp { 0%, 78% { opacity: 0; transform: scale(1.3) rotate(-8deg); } 90% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
 @keyframes caption-dip { 0%, 10% { color: var(--color-faint); } 20%, 44% { color: var(--color-text); border-color: var(--color-garnet); } 50%, 100% { color: var(--color-faint); } }
@@ -406,7 +409,7 @@ details > summary:hover { color: var(--color-text); }
 /* Live instrument (rescue, pledge, /skin): the nib glides to a new reading; labels show from md up (phones get the legend). */
 .gauge-nib { transform: translateY(var(--ny)); transition: transform 700ms var(--ease-settle); }
 .gauge-reserve { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--left)); transition: transform 700ms var(--ease-settle); }
-.gauge-label { font-family: var(--font-prose); font-size: 15px; }
+.gauge-label { font-family: var(--font-prose); font-size: 13px; }
 .gauge-mono { font-family: var(--font-mono); font-size: 13px; }
 @media (max-width: 47.99rem) { .gauge-label { display: none; } }
 
@@ -424,3 +427,17 @@ details > summary:hover { color: var(--color-text); }
 
 /* A disabled primary reads as deliberately off (an outline waiting for its condition), never as a muddy fill. */
 .btn-primary:disabled { background: transparent; color: var(--color-faint); box-shadow: none; border: 1px dashed var(--color-line-strong); opacity: 1; }
+
+/* The census seal (landing): a blind-embossed ring pressed into the well, lit top-left by the lamp, the settled double
+   rule echoing faintly across its middle (the signature carried into another ground). */
+@utility seal {
+  position: relative;
+  border: 1px solid var(--color-line-strong);
+  background:
+    linear-gradient(transparent calc(50% - 3px), oklch(0.76 0.11 160 / 0.14) calc(50% - 3px) calc(50% - 2px), transparent calc(50% - 2px) calc(50% + 2px), oklch(0.76 0.11 160 / 0.14) calc(50% + 2px) calc(50% + 3px), transparent calc(50% + 3px)),
+    radial-gradient(circle at 50% 50%, transparent 0 62%, oklch(1 0 0 / 0.06) 62.5% 63.5%, oklch(0 0 0 / 0.45) 64% 65.5%, transparent 66% 80%, oklch(1 0 0 / 0.05) 80.5% 81.5%, transparent 82%),
+    radial-gradient(circle at 34% 28%, oklch(0.8 0.135 72 / 0.14), transparent 55%),
+    radial-gradient(circle at 70% 78%, oklch(0 0 0 / 0.4), transparent 60%),
+    var(--color-well);
+  box-shadow: var(--shadow-well), 0 0 0 10px oklch(0.16 0.009 65), 0 0 0 11px var(--color-line), 0 50px 120px -40px oklch(0.8 0.135 72 / 0.35);
+}

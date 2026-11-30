@@ -163,7 +163,7 @@ export function BorrowFlow() {
         <div id="advice" className="mt-5 min-h-16 border-l-2 border-amber pl-4" aria-live="polite">
           {!prices || !market ? <Skeleton lines={2} /> : advice && advice.safeBorrowUsd > 0 ? (
             <p className="text-xl leading-snug">
-              You can safely borrow up to <span className="font-mono text-amber-bright">{advice.safeBorrowUsd.toFixed(4)}</span> <span className="text-amber-bright">QUSDC</span>. Your loan is in danger if QIE falls below <span className="font-mono text-garnet">${advice.dangerPriceUsd.toFixed(4)}</span>.
+              You can safely borrow up to <span className="figure text-amber-bright">{advice.safeBorrowUsd.toFixed(4)}</span> <span className="text-amber-bright">QUSDC</span>. Your loan is in danger if QIE falls below <span className="figure text-garnet">${advice.dangerPriceUsd.toFixed(4)}</span>.
             </p>
           ) : <p className="text-dim">Type an amount of QIE above zero.{!qieCheck.ok && qieText.trim() !== "" ? ` ${qieCheck.message}` : ""}</p>}
           {advice && advice.safeBorrowUsd > 0 ? <p className="mt-2 text-sm text-dim">This is advice, not a promise. QIELend decides the real limit, and every step is checked against what QIELend actually did.</p> : null}

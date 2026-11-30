@@ -8,5 +8,5 @@ export function Who({ address, link = false }: { address: string; link?: boolean
   const team = teamLabel(address);
   const text = labelFor(address);
   if (link) return <AddressLink address={address} label={text} />;
-  return team ? <span className="font-semibold text-amber" title={address}>{team}</span> : <span className="font-mono" title={address}>{text}</span>;
+  return team ? <span className="inline-block font-semibold text-amber" title={address}>{team}</span> : <span className="font-mono" title={address}>{text}</span>;
 }

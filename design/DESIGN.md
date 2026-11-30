@@ -69,26 +69,33 @@ trace = loan health; amber reserve block = the backer's pledge; vertical amber t
 emerald stub = the receipt. State encoding: no pledge (no block, no thread), active (thread solid), under line (taut thread,
 garnet cross mark), rescued (stub, trace on the double rule), drained pledge (block at 70%), unreadable (rail without nib and a
 plain sentence), healthy/above (nib emerald, no lift).
-Landing strip, `viewBox="0 0 1200 260"`, `preserveAspectRatio="xMidYMid slice"` (phones crop around the rescue):
+Landing strip, `viewBox="0 0 1200 260"`, `preserveAspectRatio="xMidYMid slice"` (phones crop around the rescue), clipped
+to its frame. The rescue is a SLING (round-2 critic: a vertical jump read as a step chart):
 - y(hf) = 300 - (hf - 1.0) x 350 (1.25 -> 212.5, 1.5 -> 125).
-- Trace before: `M0 83 C60 86 100 92 120 97 S200 112 240 118 S320 138 360 146 S440 166 480 174.5 S540 190 560 195 S590 208 600 212.5 S628 223 640 226.5 L652 226.5`
-- Lift: `M652 226.5 L652 125`
-- Trace after: `M652 125 C700 127 730 129 760 128.5 S860 122 900 121.5 S1000 125 1040 125 S1140 120 1200 118`
-- Reserve: rect x636 y10 w32 h60 rx2 (outline amber/20 fill) + fill rect same, scaleY 0.7 from top when drained.
-- Thread: line 652,70 -> 652,226.5. Cross mark: circle 600,212.5 r4 garnet. Nib: circle r4.5 + ring r10 at 652,226.5,
-  settled transform translate(0,-101.5px). Stub: rect x668 y142 w120 h30 rx2 emerald stroke, text "repaid 0.0456" at 679,162
-  DM Mono 13, rotate(-3deg).
+- Trace before: `M0 83 C60 86 100 92 120 97 S200 112 240 118 S320 138 360 146 S440 166 480 174.5 S540 190 560 195 S590 208 600 212.5 S628 224 646 228`
+- Lift (the loan rising out of the sling): `M646 228 C662 229 670 196 684 166 S708 128 736 125`
+- Trace after: `M736 125 C780 127 820 128 860 126 S960 121 1040 124 S1140 120 1200 118`
+- Ghost "without a pledge, it sinks" (garnet, dash 3 6, 55%): `M646 228 C690 236 740 248 800 262`, label at 560,254.
+- Reserve: rect x624 y6 w56 h96 rx3 (amber/12 fill, amber stroke) + fill rect, scaleY 0.7 from top when drained; label
+  "the backer's pledge" end-anchored at 612,30.
+- Cord: line 652,102 -> 646,228, amber-bright 2.25, taut at rest (scaleY 1). Clasp: ring r10 + dot r4 at 646,228.
+- Cross mark: circle 600,212.5 r5 garnet at 50%. Settle mark: emerald circle r5.5 at 736,125.
+- Stub: rect x492 y134 w128 h32 rx2 emerald stroke, text "repaid 0.0456" at 503,155 DM Mono 14, rotate(-3deg).
 - Rules (HTML, full bleed 100vw): double rule top 47.3077% (123/260), 4px tall, 1px emerald top and bottom; single rule top
-  81.7308% (212.5/260), 1px garnet. Labels sit on each rule's left end in its verdict colour.
-- Frame: 15rem tall below 40rem; `aspect-ratio: 1200/260` above.
-- Caption: three steps (dip, press, settled) synced to the cycle by colour and left-rule colour, plus Pause/Play
-  (`aria-pressed`), plus the honesty line "An illustration of the rule, not a live loan..." with the real rescue tx.
-Live instrument (`HealthGauge`, rescue page plate, /skin): a horizontal ledger rail, domain 0.75 to 2.25 (pct = (hf-0.75)/1.5):
-hairline track; amber/10 band between trigger and target; single garnet rule at trigger; emerald double rule (4px, border-x) at
-target; ink line 0 -> hf (amber, garnet under 1.0); nib 16px with 4px ink ring (garnet under the line with a breathing ring,
-amber in the band, emerald settled); when `previewRescue.allowed` a dashed amber lift from hf to target with a hollow ghost nib.
-Phones: legend list under the rail (F-21 spec); md+: trigger label right-anchored left of its rule, target label left-anchored
-right of it (they can never collide). Reading: `figure text-4xl` value + position sentence (F-7 wording unchanged).
+  81.7308% (212.5/260), 1px garnet. Labels (body size, verdict colour) sit just under each rule's left end.
+- Frame: 15rem tall below 40rem; `aspect-ratio: 1200/260` above. One performance (2.2s), then hold; Replay remounts.
+- Caption: three steps (dip, press, settled) lit in sync, Replay, and the honesty line with the real rescue tx.
+Live instrument (`HealthGauge`, rescue plate, pledge plate, /skin), `viewBox 0 0 640 220`, y(hf) = 200 - (hf - 0.9) / 1.2 x 180
+(clamped 0.9 to 2.1): amber/5 band between the rules; garnet single rule at y(trigger); emerald double rule at y(target) +/- 2;
+today's reading as a 2.75 amber stroke from x40 to the nib at x430 (garnet under 1.0); nib r7 (garnet under the line, amber
+in the band, emerald settled) with a hairline ring r13, gliding via `transform: translateY(var(--ny))` 700ms settle.
+With a pledge: reserve rect x470 y12 w44 h72 filled bottom-up to min(1, pledge/debt), cord 492,84 -> nib (solid when active,
+dashed 4 5 when pending), dashed lift from the nib to the target with a hollow ghost nib when `previewRescue.allowed`.
+Without a pledge: dashed empty reserve "no pledge yet", and under the line the garnet ghost curve
+`M nib C +60 +8, +120 +22, +190 +44` with "without a pledge, it sinks". Receipt stub (rect x514 w120 h26) when the
+address has a rescue. No loan: the two rules at rest (viewBox 0 70 640 150) plus the last receipt if any.
+Phones: SVG labels hide below 48rem and the legend list under the meter takes over (F-21). Reading: `figure text-5xl` value
+then the position sentence (F-7 wording unchanged); the gauge note sits behind "How this number is read".
 Mark (`LedgerMark`, header and `app/icon.svg`): 32-unit box, trace `M5 13 C9 15 12 19 15 21 L15 10 C19 10 24 10 29 9`, double
 rule `M5 12.5 H29 M5 7.5 H29` emerald, single rule `M5 19 H29` garnet.
 Elsewhere: `ledger-divider` (hairline, hairline, hairline at 0/4/7px, masked ends) under every page head and sheet title;

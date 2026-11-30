@@ -50,7 +50,7 @@ export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
             <p className="text-sm text-faint">The chain says</p>
             <p className={`mt-2 text-3xl ${answer.chain?.verdict === "FAILED_QUIETLY" ? "text-garnet" : "text-text"}`}>{answer.chain?.verdict === "FAILED_QUIETLY" ? "failed quietly" : (answer.chain?.verdict ?? "unclear").toLowerCase()}</p>
             <p className="mt-2 text-sm text-dim">{answer.chain?.sentence}</p>
-            {answer.chain?.failure ? <Details summary="QIELend's own failure event"><p>error {answer.chain.failure.error} ({answer.chain.failure.errorName}), info {answer.chain.failure.info} ({answer.chain.failure.infoName}), detail {answer.chain.failure.detail} ({answer.chain.failure.detailName})</p></Details> : null}
+            {answer.chain?.failure ? <Details summary="QIELend's own failure event"><p className="break-all">error {answer.chain.failure.error} ({answer.chain.failure.errorName}), info {answer.chain.failure.info} ({answer.chain.failure.infoName}), detail {answer.chain.failure.detail} ({answer.chain.failure.detailName})</p></Details> : null}
           </Card>
         </div>
       )}

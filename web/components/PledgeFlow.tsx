@@ -124,8 +124,8 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
   return (
     <div className="space-y-6">
       <PageHead title="Back one person's loan" lede="Your pledge is a gift that can only repay this one person's QIELend loan. If it is not needed, it comes back to you. Amounts are in QUSDC, QIE's dollar coin." />
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      <Card plane="plate" className="lg:col-span-7">
+      <div className="space-y-6">
+      <Card plane="plate">
         {editing || !borrower ? (
           <Field label="Borrower's address" hint="from their share link">
             <input className={inputClass} value={borrowerText} onChange={(e) => setBorrowerText(e.target.value.trim())} />
@@ -142,7 +142,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
         {loadError ? <div className="mt-4"><Notice tone="bad" title="Could not read this borrower">{loadError}</Notice></div> : null}
         {current ? <SummaryTable summary={current} label={label} pstate={pstate} /> : null}
       </Card>
-      <div className="space-y-6 lg:col-span-5">
+      <div className="mx-auto max-w-drive space-y-6">
 
       {current && current.pledge.amount === 0n ? (
         <Card>
