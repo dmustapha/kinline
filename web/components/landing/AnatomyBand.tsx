@@ -81,7 +81,7 @@ export function AnatomyBand({ letter }: { letter: ReactNode }) {
         <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="relative grid gap-12 lg:col-span-4 lg:block">
             <Who side="left" title="The backer ties on" does="Puts aside a gift for one borrower's loan, in dollars or plain QIE." never="the pledge cannot be sent anywhere else. What is not spent comes back." door="Back someone" href="/loans?filter=backable" anchor={LEAD.backer} />
-            <Who side="left" title="The borrower floats" does="Borrows dollars on QIELend and keeps their QIE." never="their QIE does not go to Kinline. It stays in their own QIELend position." door="Borrow against QIE" href="/app/borrow" anchor={LEAD.borrower} />
+            <Who side="left" title="The borrower floats" does="Borrows dollars on QIELend and keeps their QIE." never="their QIE does not go to Kinline. It stays in their own QIELend position." door="Borrow against QIE" href="/borrow" anchor={LEAD.borrower} />
           </div>
           <div className="order-first lg:order-none lg:col-span-4"><Drawing /></div>
           <div className="relative lg:col-span-4">

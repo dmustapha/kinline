@@ -65,7 +65,7 @@ export default async function Landing() {
               <Link href="/loans" className="btn btn-primary btn-lg no-underline">See the loans near the line <span aria-hidden="true">&rarr;</span></Link>
             </div>
             <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-faint">
-              <Link href="/app/borrow" className="inline-flex min-h-11 items-center text-dim">Borrow against your QIE</Link>
+              <Link href="/borrow" className="inline-flex min-h-11 items-center text-dim">Borrow against your QIE</Link>
               <span aria-hidden="true">&middot;</span>
               <Link href="/loans?filter=backable" className="inline-flex min-h-11 items-center text-dim">Someone sent me a link</Link>
             </p>

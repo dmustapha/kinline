@@ -20,7 +20,7 @@ export const BLEED = ["/loans", "/loan/", "/evidence", "/tour"];
 interface NavItem { href: string; label: string; match: string[] }
 const DO: NavItem[] = [
   { href: "/loans", label: "Loans near the line", match: ["/loans", "/loan/", "/app/rescue", "/rescue/"] },
-  { href: "/app/borrow", label: "Borrow", match: ["/app/borrow", "/borrow"] },
+  { href: "/borrow", label: "Borrow", match: ["/app/borrow", "/borrow"] },
   { href: "/loans?filter=backable", label: "Back someone", match: ["/app/pledge", "/back/"] },
 ];
 const CHECK: NavItem[] = [
