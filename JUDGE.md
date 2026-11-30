@@ -9,15 +9,15 @@ export R=https://rpc5mainnet.qie.digital
 export KIN_VAULT=0xedf560be4cd840f4cf1b31f980567e9ee9d67873   # KinVault, deployed in block 12261151 (deployments/mainnet.json)
 ```
 
-Honesty first: the TEAM wallets (deployer, demo borrowers, backers, caller, drip, keeper) are ours and are labelled TEAM on the census page. Kinline has no outside users yet (demand is D0). No liquidation has ever fired on QIELend. We do not claim to have saved or prevented a loan.
+Honesty first: the TEAM wallets (deployer, demo borrowers, backers, both callers including the Nov 30 cold wallet, drip, keeper) are ours and are labelled TEAM on the census page. Kinline has no outside users yet (demand is D0). On Nov 30 a TEAM pledge rescued one real QIELend borrower that is not ours (`0x8cda928514d6f03a2f3b6d0c592bd45c92218300`); it took no action, and the census lists it as its one external address. No liquidation has ever fired on QIELend. We do not claim to have saved or prevented a loan.
 
 ## The quickest path (five checks, about two minutes)
 
-1. Open the live app at https://kinline-eta.vercel.app and read the TEAM banner: every wallet so far is ours.
+1. Open the live app at https://kinline-eta.vercel.app and read the TEAM banner: every backer and presser so far is ours.
 2. Run row 7 below to see the vault's code on mainnet, then open the deploy tx on the explorer.
-3. Open the real rescue https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a and find `Rescued` next to QIELend's `RepayBorrow` (row 10).
+3. Open the rescue of a real third-party loan https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 and find `Rescued` next to QIELend's `RepayBorrow` for borrower `0x8cda...8300` (row 10 has the first, all-TEAM rescue).
 4. Run row 8 to confirm the vault has no function that can send a pledge anywhere else.
-5. Run row 6 to recompute the census and see `external` stay an empty list.
+5. Run row 6 to recompute the census: `external` holds only the rescued third-party borrower, and every backer is TEAM.
 
 ## Core files
 
@@ -26,6 +26,8 @@ Honesty first: the TEAM wallets (deployer, demo borrowers, backers, caller, drip
 - `web/lib/vault.ts`: how the pages read the vault and dry-run a press before a button lights.
 
 ## All ten claims
+
+Update 2026-11-30 (block 12,292,043): `pnpm verify-claims` now prints 16 borrowers ever, 6 with live debt, 53 repays of which 5 are third-party (all 5 ours: the Phase 0 probe and the vault's 4 rescues, one of them on the real third-party loan above), 0 liquidations, and a feed age of 15,590 s (the feed updated at about 18:40 UTC on Nov 30). The census in row 6 now reads "5 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 are external", and that one is the rescued borrower, not a user. Rows 1, 2, 4 and 6 below keep the values we read at their `last-verified` block.
 
 | # | Claim | Command | Expect | last-verified |
 |---|-------|---------|--------|---------------|

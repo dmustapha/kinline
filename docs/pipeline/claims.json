@@ -14,7 +14,7 @@
     },
     {
       "id": "rescue-fired",
-      "claim": "A caller with no relationship to the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is one test rescue, not a user.",
+      "claim": "The first vault rescue: a caller with no role in the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is a test rescue, not a user.",
       "headline": true,
       "tier": "VERIFIED",
       "surface": "chain:qie-mainnet",
@@ -22,6 +22,30 @@
       "proof": "https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a",
       "evidence": "Receipt carries a KinVault Rescued event (repaid 45640, tip 2282, debtAfter 168276) and no QIELend Failure topic.",
       "regenerate": "cast receipt 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a status --rpc-url https://rpc5mainnet.qie.digital",
+      "evidence_tier": "T3"
+    },
+    {
+      "id": "cold-press",
+      "claim": "A wallet created minutes earlier, with no history, pressed Rescue through the live site and the vault repaid part of a QIELend loan (health 1.18 to 1.4999, repaid 0.03794 QUSDC, tip 0.001897). The presser (CALLER-COLD, gas from our deployer), the borrower and the backer are all TEAM wallets.",
+      "headline": true,
+      "tier": "VERIFIED",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9",
+      "evidence": "Receipt carries Rescued (repaid 37940, tip 1897, debtAfter 139893) beside QIELend RepayBorrow, and no QIELend Failure topic; caller 0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726 is listed in team-wallets.json as CALLER-COLD.",
+      "regenerate": "cast receipt 0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9 status --rpc-url https://rpc5mainnet.qie.digital",
+      "evidence_tier": "T3"
+    },
+    {
+      "id": "third-party-rescue",
+      "claim": "The vault repaid part of a real QIELend loan held by an address that is not ours (0x8cda928514d6f03a2f3b6d0c592bd45c92218300), lifting its guarded health from about 1.125 to 1.50 (repaid 0.014924 QUSDC, tip 0.000746). The backer and the presser are TEAM wallets; the borrower never asked for help and is not counted as a user.",
+      "headline": true,
+      "tier": "VERIFIED",
+      "surface": "chain:qie-mainnet",
+      "proof_kind": "onchain_tx",
+      "proof": "https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5",
+      "evidence": "Receipt carries Rescued (repaid 14924, tip 746, debtAfter 44776) and QIELend RepayBorrow with payer KinVault and borrower 0x8cda...8300, and no QIELend Failure topic.",
+      "regenerate": "cast receipt 0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 status --rpc-url https://rpc5mainnet.qie.digital",
       "evidence_tier": "T3"
     },
     {
@@ -80,13 +104,13 @@
     },
     {
       "id": "demand",
-      "claim": "Kinline has real external users.",
+      "claim": "Kinline has real external users (the one non-TEAM address in the live census is the borrower our pledge rescued; it took no action itself).",
       "headline": false,
       "tier": "NOT_CLAIMED"
     },
     {
       "id": "feed-stale",
-      "claim": "The QIE/USD feed is stale at the snapshot block; the guard accepts it only because the pool corroborates it, so PriceDisagree has never fired.",
+      "claim": "PriceDisagree has never fired. For most of the build the QIE/USD feed was more than a day old (145,629 s at block 12,273,044, the committed evidence/claims.json snapshot) and the guard accepted it only because the QIEDEX pool corroborated it; a recompute at block 12,292,043 (submission/claims-recompute-block-12292043.json) reads the feed fresh again at 15,590 s, 412 bps from the pool.",
       "headline": false,
       "tier": "VERIFIED",
       "surface": "chain:qie-mainnet",

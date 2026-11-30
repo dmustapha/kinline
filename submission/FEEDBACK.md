@@ -56,4 +56,4 @@ Questions raised by reviewers of Kinline (our own adversarial review rounds and 
 
 **Answer.** No. 16 borrowers ever on QIELend includes our two TEAM borrowers, and both third-party repays are ours (our probe before the vault existed and the vault's own rescue). Every Kinline participant so far is a labelled TEAM wallet.
 
-**Change.** An early figure ("13 borrowers", "0 of 60 third-party repays") could not be reproduced and was retracted in `HONESTY-LEDGER.md`. The census tiers TEAM, funded-by-us and external, and external is empty.
+**Change.** An early figure ("13 borrowers", "0 of 60 third-party repays") could not be reproduced and was retracted in `HONESTY-LEDGER.md`. The census tiers TEAM, funded-by-us and external. Since Nov 30 external lists one address, the QIELend borrower a TEAM pledge rescued, which took no action and is not a user.

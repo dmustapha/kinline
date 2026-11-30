@@ -93,3 +93,14 @@ The two third-party repays are our Phase-0 probe ([0x80a5c887...](https://mainne
 - The keeper is unarmed and presses nothing; anyone can press Rescue.
 - Not audited, not insured. The price guard reads spot prices, not a time-weighted average.
 - A pledge is a gift once a rescue fires; it earns nothing.
+
+## Addendum, 2026-11-30 (read back from chain at block 12,292,043)
+
+Everything above was recorded through Nov 29. These rescues came later. Each receipt carries a KinVault `Rescued` event beside QIELend's `RepayBorrow`, and none carries a QIELend `Failure` topic (`cast receipt <tx> --json --rpc-url https://rpc5mainnet.qie.digital | grep -c 0x45b96fe442` prints 0).
+
+- Cold-wallet press on the live site, TEAM loan: [0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9](https://mainnet.qie.digital/tx/0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9), block 12289931, caller TEAM CALLER-COLD `0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726` (gas funded by our deployer in `0xee61366307f1a5633906cb0cfebc407598a0ba17e92fb20a14c6a03bb6b67477`), repaid 37940, tip 1897, debtAfter 139893 (QUSDC, 6 decimals).
+- Rescue of a real third-party QIELend loan: [0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5](https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5), block 12291186, borrower `0x8cda928514d6f03a2f3b6d0c592bd45c92218300` (not ours, took no action), backer TEAM BORROWER-NEAR-LINE (pledge `0x28a1b2906a1eeb9faf190eaab9c98686ba44e611854f2cc471f4d5d4139759fb`), caller TEAM CALLER-COLD, repaid 14924, tip 746, debtAfter 44776.
+- Fourth rescue, re-armed TEAM loan: [0xeef4ec81684f366de102916c18f88f4e0dbd9a8a697c2d583eed5680a64e666d](https://mainnet.qie.digital/tx/0xeef4ec81684f366de102916c18f88f4e0dbd9a8a697c2d583eed5680a64e666d), block 12291881, caller TEAM CALLER-COLD, repaid 37913, tip 1895, debtAfter 139882.
+- Second press refused: `cast call 0xedf560be4cd840f4cf1b31f980567e9ee9d67873 "rescue(address)" 0x8cda928514d6f03a2f3b6d0c592bd45c92218300 --from 0x6e0956A15994e964B558505820E433F3bda89363 --rpc-url https://rpc5mainnet.qie.digital` reverted `Cooldown()` (`0xb0782df7`) at block 12,292,043.
+- Market numbers at block 12,292,043 (`pnpm verify-claims`): 16 borrowers ever, 6 live, 53 repays, 5 third-party repays (all 5 ours: the probe and the vault's 4 rescues), 0 liquidations; QIE/USD feed age 15,590 s.
+- Live census at block 12,292,102: "5 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 are external". The one external address is the rescued third-party borrower. It is a pledged borrower in the vault's logs, not a user who acted.

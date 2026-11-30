@@ -4,12 +4,14 @@ project_type: `onchain` · proof kinds accepted for this project: `onchain_tx`, 
 
 Every headline claim below names the surface it lives on, the tier a tester actually measured on that surface, and the proof a stranger can re-check. A claim with no valid proof is listed as UNPROVEN and says why - it is never rounded up.
 
-## Headline claims (7: 5 proven · 2 unproven-disclosed · 0 blocked)
+## Headline claims (9: 7 proven · 2 unproven-disclosed · 0 blocked)
 
 | ID | Claim | Surface | Measured tier | Proof kind | Proof | Status |
 |---|---|---|---|---|---|---|
 | vault-deployed | KinVault is deployed on QIE mainnet (1990); the explorer lists its source as verified with a partial match, and scripts/wire/bytecode-match.sh re-derives the match outside the immutables. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 (re-derive: cast receipt 0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
-| rescue-fired | A caller with no relationship to the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is one test rescue, not a user. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a (re-derive: cast receipt 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a status --rpc-url https://rpc5mainnet.qie.digital) | proven |
+| rescue-fired | The first vault rescue: a caller with no role in the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is a test rescue, not a user. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a (re-derive: cast receipt 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a status --rpc-url https://rpc5mainnet.qie.digital) | proven |
+| cold-press | A wallet created minutes earlier, with no history, pressed Rescue through the live site and the vault repaid part of a QIELend loan (health 1.18 to 1.4999, repaid 0.03794 QUSDC, tip 0.001897). The presser (CALLER-COLD, gas from our deployer), the borrower and the backer are all TEAM wallets. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9 (re-derive: cast receipt 0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
+| third-party-rescue | The vault repaid part of a real QIELend loan held by an address that is not ours (0x8cda928514d6f03a2f3b6d0c592bd45c92218300), lifting its guarded health from about 1.125 to 1.50 (repaid 0.014924 QUSDC, tip 0.000746). The backer and the presser are TEAM wallets; the borrower never asked for help and is not counted as a user. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 (re-derive: cast receipt 0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
 | full-repay | The borrower repaid the loan in full after the rescue (TEAM wallet). | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a (re-derive: cast receipt 0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a status --rpc-url https://rpc5mainnet.qie.digital) | proven |
 | pledge-released | The unused pledge was released back to the backer after repay (TEAM wallets). | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4 (re-derive: cast receipt 0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
 | probe-third-party-repay | A third party repaid a QIELend loan on behalf of the borrower before Kinline existed (our Phase-0 probe; this is the call the vault reuses). | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49 (re-derive: cast receipt 0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
@@ -18,11 +20,11 @@ Every headline claim below names the surface it lives on, the tier a tester actu
 
 ## Supporting claims (not headline)
 
-- feed-stale [VERIFIED]: The QIE/USD feed is stale at the snapshot block; the guard accepts it only because the pool corroborates it, so PriceDisagree has never fired.
+- feed-stale [VERIFIED]: PriceDisagree has never fired. For most of the build the QIE/USD feed was more than a day old (145,629 s at block 12,273,044, the committed evidence/claims.json snapshot) and the guard accepted it only because the QIEDEX pool corroborated it; a recompute at block 12,292,043 (submission/claims-recompute-block-12292043.json) reads the feed fresh again at 15,590 s, 412 bps from the pool.
 
 ## Explicitly NOT claimed
 
-- demand: Kinline has real external users. - not asserted
+- demand: Kinline has real external users (the one non-TEAM address in the live census is the borrower our pledge rescued; it took no action itself). - not asserted
 
 ## Live surface universe (17 real-user routes)
 

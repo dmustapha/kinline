@@ -17,20 +17,20 @@ Built for QIE Hackathon 3.0 (Mainnet Edition) in a fresh repository started on 2
 
 ## Read this first
 
-Every wallet that has touched Kinline so far is ours. The deployer, the two demo borrowers, the two backers, the rescue caller, the gas-drip wallet and the keeper wallet are listed in [`team-wallets.json`](team-wallets.json) and labelled TEAM on every page. Kinline has no outside users yet, and the census lists no external address (`"external": []`) until a real outsider acts. No liquidation has ever fired on QIELend, and Kinline does not claim to have saved or prevented one. What the mainnet transactions prove is that the mechanism works against the real QIELend market, not that anyone outside the team has used it.
+Every backer and every presser so far is ours. The deployer, the two demo borrowers, the two backers, the two rescue callers (one of them a cold wallet made on Nov 30 and funded with gas by our deployer), the gas-drip wallet and the keeper wallet are listed in [`team-wallets.json`](team-wallets.json) and labelled TEAM on every page. One address that is not ours has been touched: on Nov 30 our own pledge rescued a real QIELend borrower, `0x8cda928514d6f03a2f3b6d0c592bd45c92218300`, who never asked for it and took no action. The live census lists that borrower as its one external address; it is not a user, and Kinline has no outside users yet. No liquidation has ever fired on QIELend, and Kinline does not claim to have saved or prevented one. What the mainnet transactions prove is that the mechanism works against the real QIELend market, including on a loan we do not own, not that anyone outside the team has chosen to use it.
 
 ## Judge in 2 minutes
 
 1. Open the live app at https://kinline-eta.vercel.app and press "See loans near the line": TEAM positions first, then every open QIELend loan read live.
-2. Open https://kinline-eta.vercel.app/proof for the vault, all 29 transactions in order and a recompute command beside each number.
-3. Open the one real rescue on the explorer, https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a, and find `Rescued` next to QIELend's `RepayBorrow`.
+2. Open https://kinline-eta.vercel.app/proof for the vault, the 29 transactions recorded through Nov 29 in order and a recompute command beside each number (the Nov 30 rescues are in the table under [On mainnet](#on-mainnet)).
+3. Open the rescue of a real third-party loan on the explorer, https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5, and find `Rescued` next to QIELend's `RepayBorrow` for borrower `0x8cda...8300`, which is not ours.
 4. Run the five read-only commands in [Verify it yourself in 60 seconds](#verify-it-yourself-in-60-seconds), or the ten rows in [JUDGE.md](JUDGE.md).
 
 ## The problem
 
 QIELend is the lending market on QIE. You lock QIE and borrow QUSDC (the QIE dollar) against it. If the price of QIE drops, your health factor falls, and below 1.0 anyone can liquidate you. Three things make that worse on QIE today.
 
-1. **The price behind every loan is stale.** The QIE/USD feed QIELend reads was about 40 hours old at our last snapshot (`feed-age` 145,629 seconds at block 12,273,044 in [`evidence/claims.json`](evidence/claims.json)). A borrower cannot trust the number that decides their liquidation. Kinline does not fix the feed: its rescue reads the lower of the feed and the QIEDEX pool price, and refuses to act on a stale price the pool does not corroborate.
+1. **The price behind every loan goes stale.** For most of the build the QIE/USD feed QIELend reads was more than a day old (`feed-age` 145,629 seconds, about 40 hours, at block 12,273,044). That figure is the committed snapshot in [`evidence/claims.json`](evidence/claims.json). The feed updated on Nov 30 at about 18:40 UTC; a recompute at block 12,292,043 ([`submission/claims-recompute-block-12292043.json`](submission/claims-recompute-block-12292043.json)) reads 15,590 seconds. A borrower cannot count on the number that decides their liquidation being fresh. Kinline does not fix the feed: its rescue reads the lower of the feed and the QIEDEX pool price, and refuses to act on a stale price the pool does not corroborate.
 2. **Help cannot be targeted.** A relative who wants to help today has to send money to the borrower, who can spend it on anything. Nothing lets them say "this money may only repay that loan".
 3. **Nobody is watching.** A loan drifts toward the line overnight, and there is no one obliged to act. Kinline's answer is that anyone may press Rescue and is paid a small tip for it; our own keeper script can press too, but it runs unarmed today.
 
@@ -90,15 +90,15 @@ curl -s https://kinline-eta.vercel.app/api/health | jq '{ok, vault, block: .rpc.
 cast call 0xedf560be4cd840f4cf1b31f980567e9ee9d67873 'tipBps()(uint256)' --rpc-url https://rpc5mainnet.qie.digital
 # -> 500
 
-# 3. A real rescue went through, called by a wallet that is neither the borrower nor the backer (both TEAM).
-curl -s https://mainnet.qie.digital/api/v2/transactions/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a | jq -r '[.status,.method,.from.hash]|join(" ")'
-# -> ok rescue 0x6e0956A15994e964B558505820E433F3bda89363
+# 3. A rescue repaid a real third-party QIELend loan, pressed by a cold wallet (TEAM CALLER-COLD) that is neither the borrower nor the backer.
+curl -s https://mainnet.qie.digital/api/v2/transactions/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 | jq -r '[.status,.method,.from.hash]|join(" ")'
+# -> ok rescue 0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726
 
-# 4. The census recomputes live and counts TEAM wallets as TEAM.
+# 4. The census recomputes live and counts TEAM wallets as TEAM. Its one "external" address is the rescued third-party borrower, who took no action.
 curl -s https://kinline-eta.vercel.app/api/census.json | jq '{headline, external}'
-# -> {"headline": "4 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 0 are external. ...", "external": []}
+# -> {"headline": "5 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 are external. ...", "external": ["0x8cda928514d6f03a2f3b6d0c592bd45c92218300"]}
 
-# 5. Re-derive every headline number from chain logs (16 borrowers ever, 50 repays, 2 third-party, 0 liquidations).
+# 5. Re-derive every headline number from chain logs (16 borrowers ever, 53 repays, 5 third-party, all 5 ours, 0 liquidations, at block 12,292,043).
 git clone https://github.com/dmustapha/kinline && cd kinline && pnpm install && pnpm verify-claims
 ```
 
@@ -110,13 +110,16 @@ git clone https://github.com/dmustapha/kinline && cd kinline && pnpm install && 
 |---|---|---|
 | KinVault | `0xedf560be4cd840f4cf1b31f980567e9ee9d67873` (block 12,261,151) | [address](https://mainnet.qie.digital/address/0xedf560be4cd840f4cf1b31f980567e9ee9d67873) |
 | Deploy | `0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4` | [tx](https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4) |
-| Rescue (TEAM caller, TEAM loan, repaid 0.04564 QUSDC, tip 0.002282) | `0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a` | [tx](https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a) |
+| First rescue (TEAM caller, TEAM loan, repaid 0.04564 QUSDC, tip 0.002282) | `0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a` | [tx](https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a) |
+| Cold-wallet press on the live site (TEAM CALLER-COLD, TEAM loan, health 1.18 to 1.4999, repaid 0.03794 QUSDC, tip 0.001897) | `0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9` | [tx](https://mainnet.qie.digital/tx/0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9) |
+| Rescue of a real third-party QIELend loan (borrower `0x8cda...8300`, not ours; TEAM backer and presser; health about 1.125 to 1.50, repaid 0.014924 QUSDC, tip 0.000746) | `0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5` | [tx](https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5) |
+| Fourth rescue (TEAM CALLER-COLD on the re-armed TEAM loan, repaid 0.037913 QUSDC) | `0xeef4ec81684f366de102916c18f88f4e0dbd9a8a697c2d583eed5680a64e666d` | [tx](https://mainnet.qie.digital/tx/0xeef4ec81684f366de102916c18f88f4e0dbd9a8a697c2d583eed5680a64e666d) |
 | Borrower repaid in full after the rescue | `0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a` | [tx](https://mainnet.qie.digital/tx/0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a) |
 | Unused pledge released to the backer | `0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4` | [tx](https://mainnet.qie.digital/tx/0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4) |
 | First third-party `repayBorrowBehalf` on QIELend (our probe, before the vault existed) | `0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49` | [tx](https://mainnet.qie.digital/tx/0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49) |
 | Second press refused | no transaction: a read-only call 6 blocks after the rescue reverts `Cooldown()` (`0xb0782df7`), recorded in [`evidence/proof-txs.json`](evidence/proof-txs.json) | |
 
-All 29 recorded transactions, in order, are on the [proof page](https://kinline-eta.vercel.app/proof) and in [`submission/proof.md`](submission/proof.md).
+The 29 transactions recorded through Nov 29, in order, are on the [proof page](https://kinline-eta.vercel.app/proof) and in [`submission/proof.md`](submission/proof.md). The Nov 30 re-arm, pledges and rescues are in [`evidence/spend-ledger.json`](evidence/spend-ledger.json) and on the explorer; the vault has emitted 4 `Rescued` and 2 `Released` events in all.
 
 Source verification: the explorer lists KinVault as verified with a partial match (`is_verified` true, `is_fully_verified` false). Two re-submissions did not change the badge, and Sourcify has no chain 1990. To check the source is the deployed code yourself, `bash scripts/wire/bytecode-match.sh` compiles the committed standard-json input with solc 0.8.24 and prints `MATCH-OUTSIDE-IMMUTABLES`.
 
@@ -176,14 +179,16 @@ REAL: proven (headline proof re-checked; supporting evidence cited). MOCKED: run
 | ID | Capability | Scope | Status | Evidence or limitation |
 |---|---|---|---|---|
 | vault-deployed | KinVault is deployed on QIE mainnet (1990); the explorer lists its source as verified with a partial match, and scripts/wire/bytecode-match.sh re-derives the match outside the immutables. | headline | REAL | https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 |
-| rescue-fired | A caller with no relationship to the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is one test rescue, not a user. | headline | REAL | https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a |
+| rescue-fired | The first vault rescue: a caller with no role in the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is a test rescue, not a user. | headline | REAL | https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a |
+| cold-press | A wallet created minutes earlier, with no history, pressed Rescue through the live site and the vault repaid part of a QIELend loan (health 1.18 to 1.4999, repaid 0.03794 QUSDC, tip 0.001897). The presser (CALLER-COLD, gas from our deployer), the borrower and the backer are all TEAM wallets. | headline | REAL | https://mainnet.qie.digital/tx/0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9 |
+| third-party-rescue | The vault repaid part of a real QIELend loan held by an address that is not ours (0x8cda928514d6f03a2f3b6d0c592bd45c92218300), lifting its guarded health from about 1.125 to 1.50 (repaid 0.014924 QUSDC, tip 0.000746). The backer and the presser are TEAM wallets; the borrower never asked for help and is not counted as a user. | headline | REAL | https://mainnet.qie.digital/tx/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 |
 | full-repay | The borrower repaid the loan in full after the rescue (TEAM wallet). | headline | REAL | https://mainnet.qie.digital/tx/0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a |
 | pledge-released | The unused pledge was released back to the backer after repay (TEAM wallets). | headline | REAL | https://mainnet.qie.digital/tx/0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4 |
 | probe-third-party-repay | A third party repaid a QIELend loan on behalf of the borrower before Kinline existed (our Phase-0 probe; this is the call the vault reuses). | headline | REAL | https://mainnet.qie.digital/tx/0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49 |
 | refusals | A second press is refused (Cooldown, then Healthy). | headline | UNPROVEN | Refusals are reverted read-only calls, so there is no transaction to cite. The calls and their revert data are recorded in evidence/proof-txs.json (refusal-cooldown block 12262356, refusal-healthy block 12263437). The public RPC serves archive state, so both re-derive on demand at those blocks (rechecked 2026-11-30: Cooldown() 0xb0782df7, then Healthy(1499994057381920178) 0xe2c7262c). |
 | no-liquidations | No LiquidateBorrow event has ever fired on QIELend; Kinline has not prevented a liquidation. | headline | UNPROVEN | An absence of events is not provable by one transaction. The count (0) is recomputed from Blockscout logs by pnpm verify-claims at a pinned block and is in evidence/claims.json. |
-| demand | Kinline has real external users. | not claimed | NOT CLAIMED | not asserted |
-| feed-stale | The QIE/USD feed is stale at the snapshot block; the guard accepts it only because the pool corroborates it, so PriceDisagree has never fired. | supporting | REAL | evidence/claims.json |
+| demand | Kinline has real external users (the one non-TEAM address in the live census is the borrower our pledge rescued; it took no action itself). | not claimed | NOT CLAIMED | not asserted |
+| feed-stale | PriceDisagree has never fired. For most of the build the QIE/USD feed was more than a day old (145,629 s at block 12,273,044, the committed evidence/claims.json snapshot) and the guard accepted it only because the QIEDEX pool corroborated it; a recompute at block 12,292,043 (submission/claims-recompute-block-12292043.json) reads the feed fresh again at 15,590 s, 412 bps from the pool. | supporting | REAL | evidence/claims.json |
 <!-- honesty-table:end -->
 
 ## Who would pay for this, and what is not built
@@ -202,15 +207,15 @@ Today nobody pays: the vault takes no fee, and the 5 percent tip goes to whoever
 | Web app | Live at [kinline-eta.vercel.app](https://kinline-eta.vercel.app), no database: every number is read from chain or the explorer on request (each server instance keeps only rate limits and a short census cache in memory) |
 | Gas drip for visiting wallets | Off on the public deployment. `/api/dust` answers `503 DISABLED` because no signing key is set on the host |
 | Keeper | Unarmed. A GitHub Actions job with an unfunded key is scheduled for one read-only pass every 5 minutes and presses nothing; GitHub runs schedules best effort, and at submission the only pass on record was started by hand. Anyone can press Rescue by hand |
-| Outside users | None yet |
+| Outside users | None yet. One real QIELend borrower was rescued by a TEAM pledge without taking any action |
 
 The longer list of known limits, each with its reason, is in [`LIMITATIONS.md`](LIMITATIONS.md). The ones a judge should know first:
 
-- Every participant so far is a TEAM wallet, and demand is zero.
-- In a fast crash while the QIE/USD feed is more than a day old (it is today), a pool move of more than 5 percent makes `rescue` revert `FeedStaleUncorroborated` until the feed updates or the pool comes back. The guard refuses to act on a price nothing corroborates, so a rescue can be delayed exactly when prices move most.
+- Every backer and presser so far is a TEAM wallet, and demand is zero. The only non-TEAM address on chain is the borrower our pledge rescued, which the live census lists as "external" although it took no action.
+- In a fast crash while the QIE/USD feed is more than a day old (it was for most of the build), a pool move of more than 5 percent makes `rescue` revert `FeedStaleUncorroborated` until the feed updates or the pool comes back. The guard refuses to act on a price nothing corroborates, so a rescue can be delayed exactly when prices move most.
 - A borrower can press Rescue on their own loan and collect the 5 percent tip (at most about 0.024 QUSDC on a pledge at the 0.50 starting cap, 0.26 at the 5.50 ceiling).
 - Anyone can take a borrower's single pledge slot with a minimum pledge, and the standing record behind the cap can be raised by one wallet looping pledge and release, so treat the cap history as a display, not as trust.
-- Wallet connection has been tested with scripted wallets only; a real QIE Wallet or MetaMask session on chain 1990 has not been recorded yet.
+- Wallet connection is proven with a fresh signer discovered by the site over EIP-6963 (the cold-wallet press); a QIE Wallet or MetaMask extension session on chain 1990 has not been recorded yet.
 - The price guard reads spot prices, so it bounds manipulation and does not remove it. A dump inside the band lets a rescue run at the lower price, and a sandwich around it loses money for the attacker, who only receives the tip.
 - Health is the vault's own guarded reading of qWQIE collateral against QUSDC debt, not QIELend's full liquidity check.
 - The cooldown is per pledge slot, so a new pledge and activation can be rescued in the same block.
@@ -305,6 +310,7 @@ submission/     proof.md (every transaction), JUDGES.md, JUDGE_GUIDE.md, FEEDBAC
 - [`submission/JUDGES.md`](submission/JUDGES.md) and [`submission/JUDGE_GUIDE.md`](submission/JUDGE_GUIDE.md): where to start and what to click
 - [`submission/FEEDBACK.md`](submission/FEEDBACK.md): questions a reviewer asked, the answer, and what changed
 - [`LIMITATIONS.md`](LIMITATIONS.md): scope and every known limit with its reason
+- [`FRICTION.md`](FRICTION.md): the real traps we hit building on QIE, each pinned to the line where it bit, and [`ORGANIZER-FEEDBACK.md`](ORGANIZER-FEEDBACK.md): the same notes written for the organisers
 - [`SECURITY.md`](SECURITY.md): threat matrix and what is not defended against
 - [`DECISIONS.md`](DECISIONS.md): one record per load-bearing choice
 - [`CLAIMS.md`](CLAIMS.md) and [`PROOF.md`](PROOF.md): every headline number and how to recompute it
