@@ -20,12 +20,15 @@ const config: NextConfig = {
   // payload" console errors on about 2 loads in 5 (verify milestone). A server redirect leaves no client work to fail.
   async redirects() {
     return [
-      { source: "/app", destination: "/app/borrow", permanent: false },
+      { source: "/app", destination: "/borrow", permanent: false },
       // W6: the evidence room and the tour replaced these pages; shared links land on the matching section.
       { source: "/census", destination: "/evidence#census", permanent: false },
       { source: "/proof", destination: "/evidence#proof", permanent: false },
       { source: "/status-truth", destination: "/evidence#status-truth", permanent: false },
       { source: "/demo", destination: "/tour", permanent: false },
+      // W5: /borrow and /loans replaced these pages.
+      { source: "/app/borrow", destination: "/borrow", permanent: false },
+      { source: "/app/rescue", destination: "/loans", permanent: false },
     ];
   },
   async headers() {
