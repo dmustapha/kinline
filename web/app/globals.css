@@ -1,109 +1,158 @@
 /* File: web/app/globals.css
-   THE ONE THEME SOURCE for Kinline ("Under One Lamp: the Ledger Line"). Every colour, type size, radius, shadow, ease and
-   duration the app uses is declared here; components reference tokens only (test/design-token-discipline.test.ts fails on
-   raw colours or arbitrary values outside this file, test/design-contrast.test.ts computes WCAG contrast from these values).
-   Spec: ../../design/DESIGN.md, tokens mirror: ../../design/tokens.json, motion mirror: ../../design/motion.json. */
+   THE ONE THEME SOURCE for Kinline v2, "Waterline with the Tape": a sodium lamp over a night harbour. Every colour, type
+   size, radius, shadow, ease and duration the app uses is declared here; components reference tokens only
+   (test/design-token-discipline.test.ts fails on raw colours or arbitrary values outside this file,
+   test/design-contrast.test.ts computes WCAG contrast from these values, test/design-system-parity.design.test.ts keeps
+   DESIGN_SYSTEM.md and brand.json in step). Spec: ../../DESIGN-V2/DESIGN.md (internal), ../../DESIGN_SYSTEM.md (shipped).
+   Values are lifted from proposals-v2/concept-1-*.html and converted to OKLCH; faint and line-strong are lifted to pass
+   WCAG AA on the plate (the proposal's #7F735F measured 3.5:1 there). */
 @import "tailwindcss";
 
 @theme {
-  /* Ground ladder (one warm role, four lightness steps): well < ink (page ground) < panel (sheet) < raised (plate). */
-  --color-well: oklch(0.13 0.008 65);
-  --color-ink: oklch(0.16 0.009 65);
-  --color-panel: oklch(0.195 0.011 65);
-  --color-raised: oklch(0.235 0.013 65);
-  /* Hairlines: solid warm greys so they never shift with what is under them. */
-  --color-line: oklch(0.3 0.012 70);
-  --color-line-strong: oklch(0.53 0.014 70);
-  /* Ink of the page: text, dim (secondary), faint (meta). */
-  --color-text: oklch(0.94 0.012 85);
-  --color-dim: oklch(0.79 0.016 80);
-  --color-faint: oklch(0.68 0.016 78);
-  /* The lamp: the single accent. */
-  --color-amber: oklch(0.8 0.135 72);
-  --color-amber-bright: oklch(0.86 0.12 80);
-  --color-amber-deep: oklch(0.5 0.095 62);
-  /* Muted jewel verdicts: data meaning only, never chrome. */
-  --color-emerald: oklch(0.76 0.11 160);
-  --color-garnet: oklch(0.72 0.12 18);
-  /* Garnet as a drawn rule (deeper, more chroma than garnet text, which must stay readable). */
-  --color-garnet-rule: oklch(0.6 0.16 20);
-  --color-sapphire: oklch(0.76 0.085 258);
+  /* Planes, darkest to lightest: deep (the water) < well (recessed) < ground (the page) < sheet < plate (lifted). */
+  --color-deep: oklch(0.145 0.005 86);
+  --color-well: oklch(0.151 0.005 68);
+  --color-ground: oklch(0.171 0.008 67);
+  --color-sheet: oklch(0.208 0.01 67);
+  --color-plate: oklch(0.243 0.013 72);
+  /* Hairlines: solid warm greys (hair, hair2 in the proposal) so they never shift with what is under them. */
+  --color-line: oklch(0.281 0.015 71);
+  --color-line-strong: oklch(0.53 0.028 80);
+  /* Ink of the page: text (proposal "ink"), dim (secondary), faint (meta). */
+  --color-text: oklch(0.937 0.023 82);
+  --color-dim: oklch(0.746 0.034 81);
+  --color-faint: oklch(0.64 0.03 80);
+  /* The waterline itself (1.0): pale foam. */
+  --color-foam: oklch(0.849 0.035 83);
+  /* Sodium: the lamp, the rope, the primary action. The one accent. */
+  --color-sodium: oklch(0.776 0.146 71);
+  --color-sodium-bright: oklch(0.83 0.13 76);
+  --color-sodium-deep: oklch(0.52 0.1 64);
+  /* Text set on a sodium fill. */
+  --color-on-sodium: oklch(0.19 0.021 69);
+  /* Verdicts: data meaning only, never chrome. Garnet is the readable text cut; garnet-rule is the drawn 1.25 line. */
+  --color-garnet: oklch(0.66 0.153 29);
+  --color-garnet-rule: oklch(0.619 0.158 29);
+  --color-emerald: oklch(0.735 0.102 157);
+  --color-sapphire: oklch(0.72 0.059 245);
+  /* Harbour materials (SVG only: buoys, pilings, pier, rope strands). Never text. */
+  --color-buoy-red: oklch(0.489 0.124 29);
+  --color-buoy-red-edge: oklch(0.341 0.078 27);
+  --color-buoy-amber: oklch(0.659 0.123 72);
+  --color-buoy-amber-edge: oklch(0.436 0.076 72);
+  --color-buoy-green: oklch(0.5 0.043 158);
+  --color-buoy-green-edge: oklch(0.333 0.024 157);
+  --color-pile: oklch(0.308 0.029 66);
+  --color-pile-edge: oklch(0.197 0.014 62);
+  --color-pier: oklch(0.272 0.021 67);
+  --color-cleat: oklch(0.652 0.036 82);
+  --color-rope: oklch(0.682 0.126 71);
+  --color-rope-twist: oklch(0.591 0.11 68);
+  --color-rope-shade: oklch(0.472 0.087 71);
+  --color-strand-home: oklch(0.662 0.093 157);
+  --color-strand-home-shade: oklch(0.57 0.082 157);
   /* The one audited exception: a QR code must be pure black on white to scan. */
   --color-qr-ink: oklch(0 0 0);
   --color-qr-paper: oklch(1 0 0);
+  /* Legacy aliases (v1 names still referenced by components the engineers are migrating). Do not use in new code. */
+  --color-ink: var(--color-ground);
+  --color-panel: var(--color-sheet);
+  --color-raised: var(--color-plate);
+  --color-amber: var(--color-sodium);
+  --color-amber-bright: var(--color-sodium-bright);
+  --color-amber-deep: var(--color-sodium-deep);
 
-  --font-prose: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-sans: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* One family for display and prose, one mono for numbers, addresses and hashes only. */
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Legacy aliases. */
+  --font-prose: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 
-  /* Type scale: major third (1.25) on a 16px phone body; display sizes are fluid. */
+  /* Type scale (px at 1440 in brackets), lifted from concept-1: tag 12.5, meta 14, small 15, body 17, lede 20, h3 24,
+     position sentence 34, h2 40, display 60. */
+  --text-tag: 0.78125rem;
+  --text-tag--line-height: 1.4;
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.45;
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.55;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
   --text-base: 1.0625rem;
-  --text-base--line-height: 1.6;
+  --text-base--line-height: 1.55;
   --text-lg: 1.25rem;
-  --text-lg--line-height: 1.4;
-  --text-xl: 1.5625rem;
-  --text-xl--line-height: 1.3;
-  --text-2xl: clamp(1.625rem, 1.35rem + 0.9vw, 1.953rem);
-  --text-2xl--line-height: 1.2;
-  --text-3xl: clamp(1.875rem, 1.45rem + 1.6vw, 2.441rem);
-  --text-3xl--line-height: 1.12;
-  --text-display: clamp(2rem, 1.2rem + 2.9vw, 3.4rem);
-  --text-display--line-height: 1.06;
-  --text-hero: clamp(1.75rem, 1.25rem + 1.9vw, 2.75rem);
-  --text-hero--line-height: 1.12;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+  --text-2xl--line-height: 1.12;
+  --text-3xl: clamp(1.875rem, 1.4rem + 1.5vw, 2.5rem);
+  --text-3xl--line-height: 1.08;
+  --text-display: clamp(2.625rem, 1.2rem + 3.4vw, 3.75rem);
+  --text-display--line-height: 1.04;
+  --text-hero: clamp(2rem, 1.3rem + 2.2vw, 3rem);
+  --text-hero--line-height: 1.06;
   --text-mono: 0.8125rem;
   --text-mono--line-height: 1.5;
 
-  --radius-sm: 2px;
+  --tracking-display: -0.035em;
+  --tracking-head: -0.03em;
+  --tracking-tight: -0.02em;
+
+  /* Radius doctrine: 4 tag/stamp, 6 control edge (r1), 12 well and inputs (r2), 20 plates and cards (r3). Pills use
+     rounded-full. */
+  --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
 
   --container-read: 48rem;
   --container-drive: 40rem;
-  --container-page: 72rem;
+  --container-page: 81rem;
 
+  /* Motion (DESIGN-V2/motion.json). */
   --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-stamp: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-bob: cubic-bezier(0.37, 0, 0.63, 1);
   --duration-tap: 120ms;
   --duration-state: 220ms;
   --duration-reveal: 600ms;
-  /* The instrument glide: a reading moving to its new value is data motion, not a UI response, so it is slower than tap/state. */
   --duration-rail: 700ms;
+  --duration-haul: 2200ms;
+  --duration-settle: 6000ms;
 
-  /* Elevation doctrine A: bg-step + hairline + top inset highlight. Only the lit plate gets a coloured glow. */
-  --shadow-sheet: inset 0 1px 0 oklch(1 0 0 / 0.05);
-  --shadow-well: inset 0 2px 10px oklch(0 0 0 / 0.45), inset 0 -1px 0 oklch(1 0 0 / 0.04);
-  --shadow-plate: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 40px 90px -50px oklch(0.8 0.135 72 / 0.45);
-  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), inset 0 -2px 0 oklch(0.5 0.095 62 / 0.6);
+  /* Elevation doctrine: ground carries nothing; sheet = inset top highlight; plate = lift (the only cast shadow);
+     well = inset dark. The primary button carries a sodium glow. */
+  --shadow-sheet: inset 0 1px 0 oklch(0.96 0.03 80 / 0.05);
+  --shadow-lift: inset 0 1px 0 oklch(0.96 0.03 80 / 0.06), 0 22px 48px -20px oklch(0 0 0 / 0.75), 0 2px 6px oklch(0 0 0 / 0.35);
+  --shadow-plate: inset 0 1px 0 oklch(0.96 0.03 80 / 0.06), 0 22px 48px -20px oklch(0 0 0 / 0.75), 0 2px 6px oklch(0 0 0 / 0.35);
+  --shadow-well: inset 0 2px 14px oklch(0 0 0 / 0.65), inset 0 -1px 0 oklch(0.96 0.03 80 / 0.03);
+  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 10px 30px -8px oklch(0.776 0.146 71 / 0.55);
 }
 
 html {
-  background: var(--color-ink);
+  background: var(--color-ground);
   color-scheme: dark;
   overflow-x: clip;
 }
 
 body {
   color: var(--color-text);
-  font-family: var(--font-prose);
+  background: var(--color-ground);
+  font-family: var(--font-display);
   font-size: var(--text-base);
-  line-height: 1.6;
-  font-optical-sizing: auto;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
   min-height: 100vh;
   position: relative;
+  isolation: isolate;
 }
 
-/* GROUND: the page is a desk under one lamp. A warm light pool centred over the top of the page (it sits behind the
-   hero ledger slip it lights), the cooler dark of the room at the edges, and paper fibre. No grid, no repeated lines. */
+/* GROUND: night harbour under one sodium lamp. A lamp bloom from the top right, a warm undertone on the left, and the
+   page darkening toward the water at the bottom. Grain sits over it. Registers at 1440 without competing with bands. */
 body::after {
   content: "";
   position: absolute;
@@ -111,36 +160,37 @@ body::after {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(70rem 34rem at 50% 6rem, oklch(0.8 0.135 72 / 0.11), transparent 70%),
-    radial-gradient(40rem 22rem at 50% 14rem, oklch(0.86 0.12 80 / 0.06), transparent 70%),
-    radial-gradient(150% 110% at 50% 0%, transparent 52%, oklch(0.09 0.008 60 / 0.85) 100%),
-    linear-gradient(180deg, var(--color-ink), var(--color-well));
+    radial-gradient(52rem 36rem at 82% -6rem, oklch(0.776 0.146 71 / 0.13), transparent 70%),
+    radial-gradient(36rem 30rem at 6% 18rem, oklch(0.45 0.07 60 / 0.12), transparent 70%),
+    linear-gradient(180deg, var(--color-ground) 0%, oklch(0.18 0.01 67) 40%, var(--color-deep) 100%);
 }
-
 body::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.06;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .86  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .75  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 @layer base {
-  a { color: var(--color-amber); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color var(--duration-tap) ease; }
-  @media (hover: hover) { a:hover { color: var(--color-amber-bright); } }
-  a:active { color: var(--color-amber-deep); }
-  h1, h2, h3 { font-optical-sizing: auto; letter-spacing: -0.012em; text-wrap: balance; }
+  a { color: var(--color-sodium); text-underline-offset: 5px; text-decoration-thickness: 1px; transition: color var(--duration-tap) ease; }
+  @media (hover: hover) { a:hover { color: var(--color-sodium-bright); } }
+  a:active { color: var(--color-sodium-deep); }
+  h1, h2, h3 { font-weight: 600; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+  h1 { letter-spacing: var(--tracking-display); }
+  h2 { letter-spacing: var(--tracking-head); }
   p { text-wrap: pretty; }
-  ::selection { background: oklch(0.8 0.135 72 / 0.35); color: var(--color-text); }
+  ::selection { background: oklch(0.776 0.146 71 / 0.35); color: var(--color-text); }
   code, pre { font-family: var(--font-mono); font-size: var(--text-mono); }
   table { font-variant-numeric: tabular-nums; }
 }
 
+/* Focus: a 2px sodium ring, 3px off the element (3:1 against every plane, asserted). */
 :focus-visible {
-  outline: 2px solid var(--color-amber);
+  outline: 2px solid var(--color-sodium);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
@@ -169,57 +219,16 @@ details > summary::before {
 details[open] > summary::before { transform: rotate(45deg); }
 @media (hover: hover) { details > summary:hover { color: var(--color-text); } }
 
-/* ---------- Planes (C1 depth law): ground -> sheet -> well -> plate ---------- */
-@utility sheet {
-  position: relative;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-line);
-  background-color: var(--color-panel);
-  background-image: linear-gradient(180deg, var(--color-raised) -40%, var(--color-panel) 55%);
-  box-shadow: var(--shadow-sheet);
+/* ---------- Numbers ---------- */
+@utility num {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+  letter-spacing: -0.01em;
 }
-@utility well {
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-line);
-  background: var(--color-well);
-  box-shadow: var(--shadow-well);
-}
-@utility plate {
-  position: relative;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-line-strong);
-  background-color: var(--color-raised);
-  background-image:
-    radial-gradient(120% 90% at 50% 0%, oklch(0.8 0.135 72 / 0.07), transparent 60%),
-    linear-gradient(180deg, var(--color-raised), var(--color-panel));
-  box-shadow: var(--shadow-plate);
-}
-
-/* ---------- The ledger rules: single = running line (1.25), double = settled (1.5) ---------- */
-@utility rule-single {
-  height: 0;
-  border-top: 1.5px solid var(--color-garnet-rule);
-  box-shadow: 0 0 14px 0.5px oklch(0.6 0.16 20 / 0.55);
-}
-@utility rule-double {
-  height: 4px;
-  border-top: 1px solid var(--color-emerald);
-  border-bottom: 1px solid var(--color-emerald);
-}
-/* Section divider: a single hairline, a gap, then the settled double rule (the signature at rest). */
-@utility ledger-divider {
-  height: 7px;
-  background:
-    linear-gradient(var(--color-line-strong), var(--color-line-strong)) top / 100% 1px no-repeat,
-    linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 4px / 100% 1px no-repeat,
-    linear-gradient(var(--color-line-strong), var(--color-line-strong)) bottom / 100% 1px no-repeat;
-  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
-}
-/* Dotted leader between a ledger label and its figure. */
-/* Display numerals: the prose face, lining and tabular (never mono at display size). */
+/* Display numerals (health at 40px on the loan page, big counts). Mono, tabular. */
 @utility figure {
-  font-family: var(--font-prose);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -231,132 +240,398 @@ details[open] > summary::before { transform: rotate(45deg); }
   border-bottom: 1px dotted var(--color-line-strong);
 }
 
-/* ---------- Controls ---------- */
+/* ---------- Planes: ground -> sheet -> plate (lifted) and well (recessed) ---------- */
+@utility sheet {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-sheet);
+  background-image: linear-gradient(180deg, oklch(0.225 0.012 70), var(--color-sheet));
+  box-shadow: var(--shadow-sheet);
+}
+@utility plate {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-plate);
+  background-image: linear-gradient(180deg, oklch(0.255 0.014 70), oklch(0.225 0.012 68));
+  box-shadow: var(--shadow-lift);
+}
+@utility well {
+  border-radius: var(--radius-lg);
+  border: 1px solid oklch(0 0 0 / 0.4);
+  background: var(--color-well);
+  box-shadow: var(--shadow-well);
+}
+
+/* ---------- The rules: single garnet = rescue line (1.25), double emerald = target (1.5) ---------- */
+@utility rule-single {
+  height: 0;
+  border-top: 1.8px solid var(--color-garnet-rule);
+  box-shadow: 0 0 0 3px oklch(0.619 0.158 29 / 0.12);
+}
+@utility rule-double {
+  height: 4px;
+  border-top: 1.3px solid var(--color-emerald);
+  border-bottom: 1.3px solid var(--color-emerald);
+}
+@utility ledger-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-line) 8%, var(--color-line) 92%, transparent);
+}
+
+/* ---------- Controls (all at least 44px tall) ---------- */
 @utility btn {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  border-radius: var(--radius-md);
-  padding: 0.5rem 1.05rem;
+  gap: 0.625rem;
+  border-radius: 999px;
+  padding: 0 1.25rem;
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.005em;
   text-decoration: none;
-  transition: background-color var(--duration-tap) ease, border-color var(--duration-tap) ease, color var(--duration-tap) ease, transform var(--duration-tap) ease;
+  transition: background-color var(--duration-tap) ease, border-color var(--duration-tap) ease, color var(--duration-tap) ease, transform var(--duration-tap) ease, box-shadow var(--duration-tap) ease;
   &:active:not(:disabled) { transform: translateY(1px); }
-  &:disabled { cursor: not-allowed; opacity: 0.42; }
+  &:disabled { cursor: not-allowed; }
+}
+@utility btn-lg {
+  min-height: 3.25rem;
+  padding: 0 1.625rem;
+  font-size: var(--text-base);
 }
 @utility btn-primary {
-  background: var(--color-amber);
-  color: var(--color-well);
+  background: var(--color-sodium);
+  color: var(--color-on-sodium);
   box-shadow: var(--shadow-press);
-  @media (hover: hover) { &:hover:not(:disabled) { background: var(--color-amber-bright); color: var(--color-well); } }
-  &:active:not(:disabled) { background: var(--color-amber); box-shadow: inset 0 2px 0 oklch(0.5 0.095 62 / 0.6); }
+  @media (hover: hover) { &:hover:not(:disabled) { background: var(--color-sodium-bright); color: var(--color-on-sodium); } }
+  &:active:not(:disabled) { background: var(--color-sodium); box-shadow: inset 0 2px 0 oklch(0.52 0.1 64 / 0.6); }
 }
 @utility btn-ghost {
   border: 1px solid var(--color-line-strong);
-  background: oklch(0.235 0.013 65 / 0.4);
+  background: oklch(1 0 0 / 0.02);
   color: var(--color-text);
-  @media (hover: hover) { &:hover:not(:disabled) { border-color: var(--color-amber); color: var(--color-amber-bright); } }
+  font-weight: 500;
+  @media (hover: hover) { &:hover:not(:disabled) { border-color: var(--color-sodium); color: var(--color-sodium-bright); } }
   &:active:not(:disabled) { background: var(--color-well); }
 }
+/* A control that is off for a stated reason: dashed outline, never a muddy fill. The reason sits next to it. */
+@utility btn-off {
+  border: 1.5px dashed var(--color-line-strong);
+  background: transparent;
+  color: var(--color-faint);
+  font-weight: 500;
+  box-shadow: none;
+}
+/* A disabled primary reads as deliberately off. */
+.btn-primary:disabled { background: transparent; color: var(--color-faint); box-shadow: none; border: 1.5px dashed var(--color-line-strong); }
+.btn-ghost:disabled { color: var(--color-faint); border-style: dashed; }
+
 @utility field {
   width: 100%;
   min-height: 2.75rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-line-strong);
   background: var(--color-well);
   box-shadow: var(--shadow-well);
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 1rem;
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--color-text);
   transition: border-color var(--duration-tap) ease;
   @media (hover: hover) { &:hover { border-color: var(--color-faint); } }
-  &:focus-visible { border-color: var(--color-amber); outline-offset: 2px; }
+  &:focus-visible { border-color: var(--color-sodium); outline-offset: 2px; }
   &[aria-invalid="true"] { border-color: var(--color-garnet); }
 }
-/* A stamp: square-cornered, sentence case. Shape means "a recorded state" everywhere (tally state-as-shape). */
+/* The big amount input (60px tall, 24px mono) for the backer seat and borrow. */
+@utility field-lg {
+  min-height: 3.75rem;
+  font-size: var(--text-xl);
+}
+
+/* A stamp: a recorded state, sentence case, square-ish corners, outlined in its tone colour. */
 @utility stamp {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   border-radius: var(--radius-sm);
   border: 1px solid currentColor;
-  padding: 0.05rem 0.45rem;
-  font-size: var(--text-xs);
+  padding: 0.0625rem 0.4375rem;
+  font-size: var(--text-tag);
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+/* The TEAM tag: garnet outline on a faint garnet wash. */
+@utility tag-team {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid oklch(0.619 0.158 29 / 0.6);
+  background: oklch(0.619 0.158 29 / 0.08);
+  color: var(--color-garnet);
+  padding: 0.0625rem 0.4375rem;
+  font-size: var(--text-tag);
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+/* A rounded state chip (loan page stamps row, filmstrip captions). */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--color-dim);
+}
+/* Segmented choice (Dollars | Plain QIE, demo mode): a recessed track; selected = raised. */
+@utility seg-track {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-well);
+  box-shadow: inset 0 2px 8px oklch(0 0 0 / 0.6);
+}
+@utility seg {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-dim);
+  background: transparent;
+  @media (hover: hover) { &:hover { color: var(--color-text); } }
+  &[aria-pressed="true"] { background: oklch(0.3 0.02 70); border-color: var(--color-line); color: var(--color-text); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08); }
+}
+/* The gift acknowledgement frame (PD-8), set at 18px. */
+@utility gift-frame {
+  display: flex;
+  gap: 1rem;
+  border-radius: 14px;
+  border: 1.5px solid oklch(0.776 0.146 71 / 0.55);
+  background: oklch(0.776 0.146 71 / 0.06);
+  padding: 1.125rem 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
 }
 
-/* ---------- Band grounds (each composed for its own argument) ---------- */
-/* Hero: the lamp pool sits directly behind the ledger slip and lights it. */
+/* ---------- Band grounds (authored; each band gets a different construction) ---------- */
+/* Hero: sodium bloom from top right, warm undertone left, water reflection lines in the lower 42 percent. */
+@utility ground-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(52% 60% at 76% 0%, oklch(0.776 0.146 71 / 0.22), transparent 62%),
+    radial-gradient(40% 40% at 10% 30%, oklch(0.42 0.07 60 / 0.14), transparent 70%),
+    linear-gradient(180deg, var(--color-ground) 0%, oklch(0.19 0.012 67) 58%, var(--color-deep) 100%);
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 42%;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(180deg, oklch(0.776 0.146 71 / 0.06) 0 1px, transparent 1px 11px),
+      linear-gradient(90deg, transparent 58%, oklch(0.776 0.146 71 / 0.1) 66%, transparent 70%, transparent 76%, oklch(0.776 0.146 71 / 0.07) 80%, transparent 84%);
+    mask: linear-gradient(180deg, transparent, black 40%);
+  }
+}
+/* Harbour frame: the plate that holds a Harbour drawing (board or one loan). */
+@utility ground-harbour {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-lift);
+  background:
+    radial-gradient(60% 50% at 22% 62%, oklch(0.776 0.146 71 / 0.16), transparent 70%),
+    linear-gradient(180deg, oklch(0.215 0.013 67), oklch(0.185 0.01 65));
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 26%;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, oklch(0.776 0.146 71 / 0.05) 0 1px, transparent 1px 10px);
+  }
+}
+/* Deck planks (money band, backer band): vertical hairlines every 132px with dark joints. */
+@utility ground-deck {
+  position: relative;
+  background: linear-gradient(180deg, var(--color-deep), oklch(0.2 0.011 67) 30%, oklch(0.2 0.011 67) 70%, var(--color-ground));
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.55;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, oklch(0.937 0.023 82 / 0.025) 0 1px, transparent 1px 132px),
+      repeating-linear-gradient(90deg, transparent 0 64px, oklch(0 0 0 / 0.18) 64px 66px, transparent 66px 132px);
+  }
+}
+/* Ripple well (people/anatomy band): recessed, concentric elliptical rings under the float. */
+@utility ground-ripple {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 50% 38% at 50% 70%, oklch(0.776 0.146 71 / 0.08), transparent 70%),
+    repeating-radial-gradient(ellipse 120% 40% at 50% 92%, oklch(0.937 0.023 82 / 0.045) 0 1px, transparent 1px 26px),
+    var(--color-well);
+  box-shadow: inset 0 24px 40px -20px oklch(0 0 0 / 0.8), inset 0 -24px 40px -20px oklch(0 0 0 / 0.8);
+}
+/* Ledger rules (count/register band, evidence): a hairline every 44px under a lamp radial, faded top and bottom. */
+@utility ground-ledger {
+  position: relative;
+  background:
+    linear-gradient(180deg, var(--color-ground), transparent 18%, transparent 82%, var(--color-ground)),
+    radial-gradient(45% 55% at 85% 20%, oklch(0.776 0.146 71 / 0.1), transparent 65%),
+    linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 44px,
+    var(--color-ground);
+}
+/* Drive pages (loan, loans, borrow): a soft lamp from the top left. */
+@utility ground-drive {
+  position: relative;
+  background:
+    radial-gradient(40% 50% at 30% 0%, oklch(0.776 0.146 71 / 0.14), transparent 65%),
+    linear-gradient(180deg, transparent, oklch(0.16 0.008 66) 60%, transparent);
+}
+/* Footer: the night past the last light, under an emerald hairline (the target colour: "this is settled"). */
+@utility ground-footer {
+  position: relative;
+  border-top: 1px solid oklch(0.735 0.102 157 / 0.35);
+  box-shadow: 0 -1px 0 oklch(0.735 0.102 157 / 0.12);
+  background: linear-gradient(180deg, oklch(0.16 0.008 66), oklch(0.145 0.006 70));
+}
+/* The Tape (Concept 2 borrowing): a perforated paper strip with a torn bottom edge. Mono, 13px. */
+@utility tape {
+  position: relative;
+  padding: 1.5rem 1.375rem 2.875rem;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1.5;
+  background:
+    linear-gradient(90deg, oklch(0 0 0 / 0.25), transparent 12%, transparent 88%, oklch(0 0 0 / 0.25)),
+    oklch(0.26 0.018 72);
+  box-shadow: 0 14px 34px oklch(0 0 0 / 0.55);
+  mask: radial-gradient(circle at 0 9px, transparent 4px, black 4.5px) 0 0 / 51% 18px repeat-y, radial-gradient(circle at 100% 9px, transparent 4px, black 4.5px) 100% 0 / 51% 18px repeat-y;
+  clip-path: polygon(0 0, 100% 0, 100% 97%, 92% 100%, 84% 97%, 76% 100%, 68% 97%, 60% 100%, 52% 97%, 44% 100%, 36% 97%, 28% 100%, 20% 97%, 12% 100%, 4% 97%, 0 100%);
+}
+/* The empty record: dashed sheet with ruled lines waiting for the first entry. */
+@utility record-empty {
+  border-radius: 18px;
+  border: 1.5px dashed var(--color-line-strong);
+  padding: 1.75rem 1.875rem;
+  background: repeating-linear-gradient(180deg, transparent 0 47px, var(--color-line) 47px 48px);
+}
+/* Grain overlay for a hero (absolute child). */
+@utility grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .75  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Legacy band grounds, restyled into the Waterline family (v1 components still use these names). */
 @utility ground-lamp {
   background:
-    radial-gradient(48% 70% at 54% 52%, oklch(0.8 0.135 72 / 0.16), transparent 72%),
-    radial-gradient(30% 40% at 54% 46%, oklch(0.86 0.12 80 / 0.08), transparent 70%),
-    linear-gradient(180deg, transparent, oklch(0.13 0.008 65 / 0.6) 85%, transparent);
+    radial-gradient(48% 70% at 70% 30%, oklch(0.776 0.146 71 / 0.14), transparent 72%),
+    linear-gradient(180deg, transparent, oklch(0.151 0.005 68 / 0.6) 85%, transparent);
 }
-/* Count sheet: a recessed well with a blind-embossed census seal (raised ring, lit top-left, shadowed bottom-right)
-   behind the recorded state stamps. */
 @utility ground-seal {
   background:
-    radial-gradient(circle at 88% 18%, transparent 0 5.6rem, oklch(1 0 0 / 0.07) 5.65rem 5.8rem, oklch(0 0 0 / 0.4) 5.85rem 6rem, transparent 6.05rem 6.9rem, oklch(1 0 0 / 0.045) 6.95rem 7.05rem, transparent 7.1rem),
-    radial-gradient(circle at 85% 12%, oklch(1 0 0 / 0.035), transparent 6rem),
-    radial-gradient(circle at 91% 25%, oklch(0 0 0 / 0.35), transparent 6rem),
-    radial-gradient(circle at 88% 18%, oklch(0.8 0.135 72 / 0.09), transparent 10rem),
+    radial-gradient(45% 55% at 85% 20%, oklch(0.776 0.146 71 / 0.09), transparent 65%),
+    linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 44px,
     var(--color-well);
   box-shadow: var(--shadow-well);
 }
-/* Letter to family: a torn-off slip with a perforated top edge, lit from its top corner. */
 @utility ground-letter {
-  background-color: var(--color-panel);
+  background-color: var(--color-sheet);
   background-image:
-    radial-gradient(70% 90% at 0% 0%, oklch(0.8 0.135 72 / 0.12), transparent 60%),
-    linear-gradient(180deg, var(--color-raised), var(--color-panel));
-  mask: radial-gradient(circle 5px at 9px 0, transparent 98%, black) -9px 0 / 18px 100% repeat-x;
+    radial-gradient(70% 90% at 0% 0%, oklch(0.776 0.146 71 / 0.12), transparent 60%),
+    linear-gradient(180deg, var(--color-plate), var(--color-sheet));
 }
-/* Footer receipt: the room's dark with the settled double rule across its head. */
 @utility ground-receipt {
-  background:
-    linear-gradient(oklch(0.76 0.11 160 / 0.5), oklch(0.76 0.11 160 / 0.5)) top / 100% 1px no-repeat,
-    linear-gradient(oklch(0.76 0.11 160 / 0.5), oklch(0.76 0.11 160 / 0.5)) 0 4px / 100% 1px no-repeat,
-    radial-gradient(80% 120% at 50% 120%, oklch(0.8 0.135 72 / 0.06), transparent 70%),
-    var(--color-well);
+  border-top: 1px solid oklch(0.735 0.102 157 / 0.35);
+  background: linear-gradient(180deg, oklch(0.16 0.008 66), oklch(0.145 0.006 70));
 }
 
-/* ---------- The Ledger Line signature (landing strip) ----------
-   One performance on arrival (2.2s), then it holds the settled frame; "Replay" remounts it. Order: the trace inks down and
-   crosses the garnet rule, the cord drops from the backer's pledge and goes taut on the loan, then hauls it up the lift to
-   the emerald double rule while the pledge drains, the trace settles, and the receipt stub is stamped.
-   Base styles below ARE the settled frame (what reduced motion and every screenshot after 2.2s show). */
+/* The position sentence: its turn (<em>) is set upright in garnet. */
+.plate-sentence em { font-style: normal; color: var(--color-garnet); }
+
+/* ---------- Harbour SVG materials (W2 renders; classes here so components carry no raw colour) ---------- */
+.hb-stop-red-edge { stop-color: var(--color-buoy-red-edge); }
+.hb-stop-red { stop-color: var(--color-buoy-red); }
+.hb-stop-amber-edge { stop-color: var(--color-buoy-amber-edge); }
+.hb-stop-amber { stop-color: var(--color-buoy-amber); }
+.hb-stop-green-edge { stop-color: var(--color-buoy-green-edge); }
+.hb-stop-green { stop-color: var(--color-buoy-green); }
+.hb-stop-pile-edge { stop-color: var(--color-pile-edge); }
+.hb-stop-pile { stop-color: var(--color-pile); }
+.hb-stop-water { stop-color: oklch(0.2 0.013 67); }
+.hb-stop-water-end { stop-color: var(--color-deep); stop-opacity: 0.2; }
+.hb-stop-spot { stop-color: var(--color-sodium); stop-opacity: 0.32; }
+.hb-stop-spot-end { stop-color: var(--color-sodium); stop-opacity: 0; }
+.hb-label { font-family: var(--font-display); font-size: 14px; }
+.hb-num { font-family: var(--font-mono); }
+
+/* ---------- Loading ---------- */
+@utility reserve-page {
+  min-height: 70vh;
+}
+@utility skeleton-line {
+  height: 0.9rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--color-sheet) 0 40%, var(--color-plate) 50%, var(--color-sheet) 60% 100%) 100% 0 / 300% 100%;
+}
+.bleed-x { position: relative; left: 50%; width: 100vw; margin-left: -50vw; }
+
+/* ---------- Motion (base styles ARE the settled frame: reduced motion and screenshots show the end state) ---------- */
+@keyframes float-settle { 0% { transform: translateY(-14px); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes rope-taut { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes hold-lit { 0%, 100% { stroke-opacity: 0.2; } 50% { stroke-opacity: 0.38; } }
+@keyframes value-arrive { from { color: var(--color-sodium-bright); } to { color: inherit; } }
+@keyframes ink-skeleton { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .float-live { animation: float-settle var(--duration-settle) var(--ease-bob) 1 both; }
+  .rope-draw { stroke-dasharray: 1; animation: rope-taut var(--duration-reveal) var(--ease-settle) 1 both; }
+  .hold-glow { animation: hold-lit 2.4s var(--ease-bob) 3; }
+  .skeleton-line { animation: ink-skeleton 1.4s var(--ease-ink) infinite; }
+  .value-arrive { animation: value-arrive 900ms var(--ease-settle) both; }
+}
+
+/* ======================================================================================================================
+   LEGACY v1 signature classes (LedgerLine strip, HealthGauge). Kept, recoloured through the aliases, so the app builds
+   while W2 to W6 replace those components. Delete with the components.
+   ==================================================================================================================== */
 .ll-strip { --ll-run: 2.2s; }
-.ll-trace { fill: none; stroke: var(--color-amber); stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; }
-.ll-trace-lift { stroke: var(--color-amber-bright); stroke-width: 3; }
-.ll-cord { stroke: var(--color-amber-bright); stroke-width: 2.25; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0%; }
+.ll-trace { fill: none; stroke: var(--color-sodium); stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; }
+.ll-trace-lift { stroke: var(--color-sodium-bright); stroke-width: 3; }
+.ll-cord { stroke: var(--color-sodium-bright); stroke-width: 2.25; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0%; }
 .ll-clasp { transform-box: fill-box; transform-origin: 50% 50%; }
 .ll-settle { fill: var(--color-emerald); transform-box: fill-box; transform-origin: 50% 50%; }
-.ll-reserve { fill: oklch(0.8 0.135 72 / 0.12); stroke: var(--color-amber); stroke-width: 1.5; }
-.ll-eye { fill: var(--color-ink); stroke: var(--color-amber); stroke-width: 1.5; }
-.ll-shackle { fill: none; stroke: var(--color-amber-bright); stroke-width: 3; stroke-linecap: round; }
-.ll-shackle-pin { stroke: var(--color-amber-bright); stroke-width: 3.5; stroke-linecap: round; }
-.ll-cord-slack { fill: none; stroke: var(--color-amber); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0; }
+.ll-reserve { fill: oklch(0.776 0.146 71 / 0.12); stroke: var(--color-sodium); stroke-width: 1.5; }
+.ll-eye { fill: var(--color-ground); stroke: var(--color-sodium); stroke-width: 1.5; }
+.ll-shackle { fill: none; stroke: var(--color-sodium-bright); stroke-width: 3; stroke-linecap: round; }
+.ll-shackle-pin { stroke: var(--color-sodium-bright); stroke-width: 3.5; stroke-linecap: round; }
+.ll-cord-slack { fill: none; stroke: var(--color-sodium); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0; }
 .ll-perf { stroke: var(--color-emerald); stroke-width: 1; stroke-dasharray: 2 3; }
-.ll-reserve-fill { fill: var(--color-amber); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.7); }
-.ll-reserve-label { fill: var(--color-dim); font-size: 17px; font-family: var(--font-prose); }
-.ll-nib { fill: var(--color-amber-bright); }
-.ll-nib-ring { fill: none; stroke: var(--color-amber); stroke-width: 1.25; opacity: 0.55; }
+.ll-reserve-fill { fill: var(--color-sodium); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.7); }
+.ll-reserve-label { fill: var(--color-dim); font-size: 17px; font-family: var(--font-display); }
+.ll-nib { fill: var(--color-sodium-bright); }
+.ll-nib-ring { fill: none; stroke: var(--color-sodium); stroke-width: 1.25; opacity: 0.55; }
 .ll-stub { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(-3deg); }
-.ll-stub rect { fill: var(--color-panel); stroke: var(--color-emerald); stroke-width: 1.25; }
+.ll-stub rect { fill: var(--color-sheet); stroke: var(--color-emerald); stroke-width: 1.25; }
 .ll-stub text { fill: var(--color-emerald); font-family: var(--font-mono); font-size: 14px; }
 .ll-cross { fill: var(--color-garnet-rule); opacity: 0.6; }
 .ll-ghost { fill: none; stroke: var(--color-garnet-rule); stroke-width: 1.75; stroke-dasharray: 3 6; opacity: 0.75; }
-.ll-ghost-label { fill: var(--color-garnet); font-size: 15px; font-family: var(--font-prose); opacity: 0.85; }
+.ll-ghost-label { fill: var(--color-garnet); font-size: 15px; font-family: var(--font-display); opacity: 0.85; }
 @media (max-width: 39.99rem) { .ll-ghost-label, .ll-reserve-label { display: none; } }
 .ll-step { transition: color var(--duration-state) ease, border-color var(--duration-state) ease; }
-
 @media (prefers-reduced-motion: no-preference) {
   .ll-strip .ll-a { stroke-dasharray: 1; animation: ink-trace var(--ll-run) var(--ease-ink) 1 both; }
   .ll-strip .ll-ghost { animation: ghost-warns var(--ll-run) ease 1 both; }
@@ -373,8 +648,6 @@ details[open] > summary::before { transform: rotate(45deg); }
   .ll-strip .ll-step-2 { animation: caption-rescue var(--ll-run) var(--ease-ink) 1 both; }
   .ll-strip .ll-step-3 { animation: caption-settled var(--ll-run) var(--ease-ink) 1 both; }
 }
-
-/* Keyframes are named for what the ledger is doing (ronin semantic naming). */
 @keyframes ink-trace { 0% { stroke-dashoffset: 1; } 34% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @keyframes ghost-warns { 0%, 30% { opacity: 0; } 42% { opacity: 0.8; } 100% { opacity: 0.55; } }
 @keyframes line-crossed { 0%, 27% { opacity: 0; transform: scale(1); } 32% { opacity: 1; } 100% { opacity: 0.5; } }
@@ -387,36 +660,8 @@ details[open] > summary::before { transform: rotate(45deg); }
 @keyframes settle-trace { 0%, 64% { stroke-dashoffset: 1; } 86% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @keyframes stub-stamp { 0%, 78% { opacity: 0; transform: scale(1.3) rotate(-8deg); } 90% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
 @keyframes caption-dip { 0%, 10% { color: var(--color-faint); } 20%, 44% { color: var(--color-text); border-color: var(--color-garnet); } 50%, 100% { color: var(--color-faint); } }
-@keyframes caption-rescue { 0%, 44% { color: var(--color-faint); } 50%, 72% { color: var(--color-text); border-color: var(--color-amber); } 80%, 100% { color: var(--color-faint); } }
+@keyframes caption-rescue { 0%, 44% { color: var(--color-faint); } 50%, 72% { color: var(--color-text); border-color: var(--color-sodium); } 80%, 100% { color: var(--color-faint); } }
 @keyframes caption-settled { 0%, 74% { color: var(--color-faint); } 84%, 100% { color: var(--color-text); border-color: var(--color-emerald); } }
-@keyframes value-arrive { from { color: var(--color-amber-bright); } to { color: inherit; } }
-@keyframes ink-skeleton { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-
-/* A page-level loading placeholder holds the space its content will take, so the footer does not jump on arrival
- * (livetest L-4: CLS 0.23 to 0.30 on /census, /rescue/[borrower] and /app/pledge?borrower=). */
-@utility reserve-page {
-  min-height: 70vh;
-}
-
-@utility skeleton-line {
-  height: 0.9rem;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--color-panel) 0 40%, var(--color-raised) 50%, var(--color-panel) 60% 100%) 100% 0 / 300% 100%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton-line { animation: ink-skeleton 1.4s var(--ease-ink) infinite; }
-  .value-arrive { animation: value-arrive 900ms var(--ease-settle) both; }
-}
-
-/* Reduced motion: the END state is the base style above, so killing animation shows the settled ledger (two-sided). */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .ll-strip * { animation: none !important; }
-  .skeleton-line { animation: none !important; }
-}
-
-/* Ledger strip frame: the drawing keeps the 1200 x 260 proportion on wide screens and is cropped around the rescue on
-   phones (preserveAspectRatio slice), so the rules' vertical positions stay exact percentages at every width. */
 .ll-frame { height: 15rem; }
 .ll-at-target { position: absolute; top: 47.3077%; }
 .ll-at-line { position: absolute; top: 81.7308%; }
@@ -426,31 +671,18 @@ details[open] > summary::before { transform: rotate(45deg); }
   .ll-frame { height: auto; aspect-ratio: 1200 / 260; }
   .ll-caption { grid-template-columns: 1fr 1fr 1fr auto; align-items: start; }
 }
-.bleed-x { position: relative; left: 50%; width: 100vw; margin-left: -50vw; }
-
-/* Live instrument (rescue, pledge, /skin): the nib glides to a new reading; labels show from md up (phones get the legend). */
 .gauge-nib { transform: translateY(var(--ny)); transition: transform var(--duration-rail) var(--ease-settle); }
 .gauge-reserve { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--left)); transition: transform var(--duration-rail) var(--ease-settle); }
-.gauge-label { font-family: var(--font-prose); font-size: 13px; }
+.gauge-label { font-family: var(--font-display); font-size: 13px; }
 .gauge-mono { font-family: var(--font-mono); font-size: 13px; }
 @media (max-width: 47.99rem) { .gauge-label { display: none; } }
-
-/* Segmented choice (asset, demo mode, status-truth transaction): never a primary button; selected = raised plate + amber edge. */
-@utility seg {
-  border: 1px solid transparent;
-  color: var(--color-dim);
-  background: transparent;
-  @media (hover: hover) { &:hover { color: var(--color-text); } }
-  &[aria-pressed="true"] { background: var(--color-raised); border-color: var(--color-amber); color: var(--color-text); box-shadow: var(--shadow-sheet); }
-}
-
-/* A disabled primary reads as deliberately off (an outline waiting for its condition), never as a muddy fill. */
-.btn-primary:disabled { background: transparent; color: var(--color-dim); box-shadow: none; border: 1px solid var(--color-line-strong); opacity: 0.6; }
-
-
-
-/* Instrument frame: full drawing on wide screens; on phones a 4:3 crop anchored to the right keeps the clasp, the cord and
-   the pledge tag large instead of shrinking the whole plot to a thumbnail. */
 .gauge-frame { position: relative; width: 100%; aspect-ratio: 640 / 220; }
 .gauge-frame-rest { aspect-ratio: 640 / 160; }
 @media (max-width: 47.99rem) { .gauge-frame { aspect-ratio: 4 / 3; } .gauge-frame-rest { aspect-ratio: 16 / 9; } }
+
+/* Reduced motion: the END state is the base style, so killing animation shows the settled harbour. The cooldown arc is
+   drawn at its current fraction by the component (a prop, not an animation), so it stays truthful here. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .ll-strip *, .float-live, .rope-draw, .hold-glow, .skeleton-line { animation: none !important; }
+}
