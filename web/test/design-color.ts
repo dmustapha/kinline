@@ -11,7 +11,17 @@ export function tokens(): Record<string, [number, number, number]> {
   for (const m of THEME.matchAll(/--color-([a-z-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/g)) {
     out[m[1] ?? ""] = [Number(m[2]), Number(m[3]), Number(m[4])];
   }
+  // Legacy aliases (--color-ink: var(--color-ground)) resolve to their target's value.
+  for (const m of THEME.matchAll(/--color-([a-z-]+):\s*var\(--color-([a-z-]+)\)/g)) {
+    const target = out[m[2] ?? ""];
+    if (target) out[m[1] ?? ""] = target;
+  }
   return out;
+}
+
+/** The alias map: legacy token name to the canonical token it points at. */
+export function aliases(): Record<string, string> {
+  return Object.fromEntries([...THEME.matchAll(/--color-([a-z-]+):\s*var\(--color-([a-z-]+)\)/g)].map((m) => [m[1] ?? "", m[2] ?? ""]));
 }
 
 /** OKLCH to linear sRGB (Ottosson), clamped to the gamut. */

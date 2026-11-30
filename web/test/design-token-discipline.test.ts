@@ -2,7 +2,7 @@
 // Design tooth (dreyth kit, adapted): tokens are enforced, not documented. Every .tsx/.ts under app, components and
 // features must use theme tokens only: no raw hex, rgb()/rgba()/hsl()/oklch() colour literals, no Tailwind arbitrary
 // values (x-[...]), and inline style={{ }} may only pass CSS custom properties (--name). The single audited literal is the
-// browser chrome colour in lib/brand.ts, which must match the --color-ink token.
+// browser chrome colour in lib/brand.ts, which must match the --color-ground token.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -51,9 +51,9 @@ describe("token discipline: components reference the theme, never raw values", (
     expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
-  it("the one audited literal (browser chrome colour) matches the --color-ink token", () => {
-    const ink = tokens().ink;
-    if (!ink) throw new Error("no --color-ink token");
+  it("the one audited literal (browser chrome colour) matches the --color-ground token", () => {
+    const ink = tokens().ground;
+    if (!ink) throw new Error("no --color-ground token");
     const [r = 0, g = 0, b = 0] = oklchToLinear(ink).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)));
     const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
     const near = (x: string, y: string) => [1, 3, 5].every((i) => Math.abs(parseInt(x.slice(i, i + 2), 16) - parseInt(y.slice(i, i + 2), 16)) <= 2);
