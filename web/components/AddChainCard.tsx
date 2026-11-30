@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { ADD_CHAIN_PARAMS } from "@/lib/wallet";
-import { Button, Card, Notice } from "./ui";
+import { Button, Card, Notice, SheetTitle } from "./ui";
 import { useWallet } from "./WalletProvider";
 
 const ROWS: { label: string; value: string }[] = [
@@ -31,13 +31,13 @@ export function AddChainCard() {
 
   return (
     <Card id="add-chain">
-      <p className="font-serif text-lg">Add QIE Mainnet to your wallet</p>
-      <p className="mt-1 text-sm text-dim">Pressing Connect does this for you in most wallets. If yours cannot, paste these five values into its network settings by hand.</p>
+      <SheetTitle>Add QIE Mainnet to your wallet</SheetTitle>
+      <p className="text-sm text-dim">Pressing Connect does this for you in most wallets. If yours cannot, paste these five values into its network settings by hand.</p>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         {ROWS.map((r) => (
-          <div key={r.label} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-ink/60 px-3 py-2">
-            <div className="min-w-0"><dt className="text-xs text-dim">{r.label}</dt><dd className="break-all font-mono text-xs text-text">{r.value}</dd></div>
-            <Button variant="ghost" className="min-h-9 shrink-0 px-3 py-1 text-xs" onClick={() => void copy(r.value)} aria-label={`Copy ${r.label}`}>{copied === r.value ? "Copied" : "Copy"}</Button>
+          <div key={r.label} className="well flex items-center justify-between gap-3 px-3 py-2">
+            <div className="min-w-0"><dt className="text-xs text-faint">{r.label}</dt><dd className="break-all font-mono text-xs text-text">{r.value}</dd></div>
+            <Button variant="ghost" className="shrink-0 px-3 py-1 text-xs" onClick={() => void copy(r.value)} aria-label={`Copy ${r.label}`}>{copied === r.value ? "Copied" : "Copy"}</Button>
           </div>
         ))}
       </dl>

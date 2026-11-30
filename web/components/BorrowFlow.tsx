@@ -13,7 +13,7 @@ import { formatAge, formatUsdc, validateAmount } from "@/lib/format";
 import { explainError } from "@/lib/errors";
 import { publicClient } from "@/lib/chain";
 import { walletClientFor } from "@/lib/wallet";
-import { Button, Card, Details, Field, Notice, Skeleton, TxLink, inputClass } from "./ui";
+import { Button, Card, Details, Field, Notice, PageHead, SheetTitle, Skeleton, TxLink, inputClass } from "./ui";
 import { ShareCard } from "./ShareCard";
 import { useWallet } from "./WalletProvider";
 import { guarded } from "./async-guards";
@@ -153,20 +153,20 @@ export function BorrowFlow() {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-3xl">Borrow dollars without selling your QIE</h1>
+    <div className="mx-auto max-w-drive space-y-6">
+      <PageHead title="Borrow dollars without selling your QIE" lede="Type how much QIE you will put in. The page tells you how much you can borrow with room to spare, and the price where the loan would turn dangerous." />
       {loadError ? <Notice tone="bad" title="Could not read the market">{loadError}</Notice> : null}
-      <Card>
+      <Card plane="plate">
         <Field label="How much QIE will you put in?" hint="QIE">
           <input className={inputClass} inputMode="decimal" value={qieText} onChange={(e) => setQieText(e.target.value)} aria-describedby="advice" aria-invalid={!qieCheck.ok} />
         </Field>
-        <div id="advice" className="mt-4 min-h-16">
+        <div id="advice" className="mt-5 min-h-16 border-l-2 border-amber pl-4" aria-live="polite">
           {!prices || !market ? <Skeleton lines={2} /> : advice && advice.safeBorrowUsd > 0 ? (
-            <p className="font-serif text-xl leading-snug">
-              You can safely borrow up to <span className="text-amber">{advice.safeBorrowUsd.toFixed(4)} QUSDC</span>. Your loan is in danger if QIE falls below <span className="text-amber">${advice.dangerPriceUsd.toFixed(4)}</span>.
+            <p className="text-xl leading-snug">
+              You can safely borrow up to <span className="font-mono text-amber-bright">{advice.safeBorrowUsd.toFixed(4)}</span> <span className="text-amber-bright">QUSDC</span>. Your loan is in danger if QIE falls below <span className="font-mono text-garnet">${advice.dangerPriceUsd.toFixed(4)}</span>.
             </p>
           ) : <p className="text-dim">Type an amount of QIE above zero.{!qieCheck.ok && qieText.trim() !== "" ? ` ${qieCheck.message}` : ""}</p>}
-          {advice && advice.safeBorrowUsd > 0 ? <p className="mt-2 text-xs text-dim">This is advice, not a promise. QIELend decides the real limit, and every step below is checked against what QIELend actually did.</p> : null}
+          {advice && advice.safeBorrowUsd > 0 ? <p className="mt-2 text-xs text-faint">This is advice, not a promise. QIELend decides the real limit, and every step below is checked against what QIELend actually did.</p> : null}
         </div>
         {prices ? (
           <Details summary="How this was worked out">
@@ -181,11 +181,12 @@ export function BorrowFlow() {
       </Card>
       {plan ? (
         <Card>
+          <SheetTitle>Your steps</SheetTitle>
           <p className="text-sm text-dim">Steps ({plan.source === "qielend-api" ? "built by QIELend" : "built locally from the contract calls"}). Approve each one in your wallet.</p>
           <ol className="mt-3 space-y-2">
             {plan.steps.map((s, i) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm">
-                <span>{i + 1}. {s.label}</span>
+              <li key={s.id} className={`well flex min-h-12 items-center justify-between gap-3 border-l-2 px-4 py-2 text-sm ${chips[s.id] === "done" ? "border-l-emerald" : chips[s.id] === "active" ? "border-l-amber" : chips[s.id] === "rejected" || chips[s.id] === "refused" || chips[s.id] === "failed" ? "border-l-garnet" : "border-l-line-strong"}`}>
+                <span><span className="mr-2 font-mono text-xs text-faint">{i + 1}</span>{s.label}</span>
                 <span className={chips[s.id] === "done" ? "text-emerald" : chips[s.id] === "rejected" || chips[s.id] === "refused" || chips[s.id] === "failed" ? "text-garnet" : "text-dim"}>
                   {chips[s.id] ?? "waiting"} {hashes[s.id] ? <TxLink hash={hashes[s.id] ?? ""} /> : null}
                 </span>

@@ -1,7 +1,7 @@
 // File: web/app/proof/page.tsx
 // Proof for judges: addresses, deploy tx, claims with recompute commands, the QIE components with delete-smoke lines, limitations.
 import { AddChainCard } from "@/components/AddChainCard";
-import { Card, AddressLink, Details, TxLink } from "@/components/ui";
+import { AddressLink, Card, Details, PageHead, SheetTitle, TxLink } from "@/components/ui";
 import { CLAIMS } from "@/lib/claims";
 import { OFFICIAL } from "@/lib/chain";
 import { DEPLOY_TX, FAILED_BORROWS, KIN_VAULT } from "@/lib/config";
@@ -18,10 +18,10 @@ const COMPONENTS = [
 
 export default function ProofPage() {
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-3xl">Proof</h1>
+    <div className="mx-auto max-w-read space-y-8">
+      <PageHead title="Proof" lede="Everything a judge needs to check us without trusting us: the contract, every transaction in order, our own wallets labelled, each number with the command that recomputes it, and the limits stated plainly." />
       <Card>
-        <p className="font-serif text-lg">Contract</p>
+        <SheetTitle>Contract</SheetTitle>
         {KIN_VAULT ? (
           <p className="mt-2 text-sm">KinVault <AddressLink address={KIN_VAULT} label={KIN_VAULT} /> {DEPLOY_TX ? <>deployed in <TxLink hash={DEPLOY_TX} /></> : null}. The explorer page shows whether the source is verified; this page does not claim it.</p>
         ) : <p className="mt-2 text-sm text-dim">KinVault is not deployed yet. This page fills in when the address is set. Nothing here claims otherwise.</p>}
@@ -30,43 +30,44 @@ export default function ProofPage() {
         </Details>
       </Card>
       <Card id="rescue">
-        <p className="font-serif text-lg">The real rescue, on mainnet</p>
+        <SheetTitle>The real rescue, on mainnet</SheetTitle>
         <p className="mt-1 text-sm text-dim">A TEAM wallet in the stranger role pressed Rescue on a TEAM borrower with a TEAM-funded pledge. The vault repaid 0.04564 QUSDC of the loan through QIELend and paid the caller 0.002282 QUSDC. These are our own test wallets, not users.</p>
         {RESCUE_TX ? <p className="mt-2 text-sm">Rescue transaction <TxLink hash={RESCUE_TX} /></p> : null}
       </Card>
       <Card id="transactions">
-        <p className="font-serif text-lg">Every transaction, in order</p>
+        <SheetTitle>Every transaction, in order</SheetTitle>
         <p className="mt-1 text-xs text-dim">{PROOF_TXS.length} mainnet transactions from evidence/proof-txs.json. Each opens on the explorer. Recompute a status with <code>cast receipt &lt;hash&gt; status --rpc-url https://rpc5mainnet.qie.digital</code>.</p>
-        <ol className="mt-3 space-y-1 text-sm">{PROOF_TXS.map((r) => <li key={r.tx} className="flex flex-wrap gap-x-3"><TxLink hash={r.tx} /> <span>{r.what}</span>{r.block ? <span className="text-xs text-dim">block {r.block}</span> : null}</li>)}</ol>
+        <ol className="divide-y divide-line text-sm">{PROOF_TXS.map((r) => <li key={r.tx} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2"><TxLink hash={r.tx} /> <span>{r.what}</span>{r.block ? <span className="ml-auto font-mono text-xs text-faint">block {r.block}</span> : null}</li>)}</ol>
         <Details summary="Refusals and the dry run (read-only calls that return no transaction)">
           <ul className="space-y-2">{PROOF_CALLS.map((c) => <li key={c.label}><p className="text-text">{c.what}{c.block ? ` at block ${c.block}` : ""}</p><p className="text-xs">{c.call}</p><code className="break-all text-xs">{c.output}</code></li>)}</ul>
         </Details>
       </Card>
       <Card id="team">
-        <p className="font-serif text-lg">Our own wallets, labelled</p>
+        <SheetTitle>Our own wallets, labelled</SheetTitle>
         <p className="mt-1 text-sm text-dim">Every address that touched Kinline so far is one of ours. The census counts none of them as users.</p>
         <ul className="mt-2 space-y-1 text-sm">{TEAM_WALLETS.map((w) => <li key={w.address}>{w.label} <AddressLink address={w.address} /></li>)}</ul>
       </Card>
       <AddChainCard />
+      <p className="text-sm text-faint">The design kit this site is built from is on the <a href="/skin">style sheet</a>.</p>
       <Card>
-        <p className="font-serif text-lg">Numbers, with the command that recomputes each one</p>
+        <SheetTitle>Numbers, with the command that recomputes each one</SheetTitle>
         <p className="mt-1 text-xs text-dim">Snapshot at block {CLAIMS.block} from evidence/claims.json. Live recompute: <code>pnpm verify-claims</code> or <a href="/api/claims">/api/claims</a>.</p>
         <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
-          <thead className="text-dim"><tr><th className="py-1 pr-3">What</th><th className="py-1 pr-3">Value</th><th className="py-1">Recompute</th></tr></thead>
-          <tbody>{CLAIMS.claims.map((c) => <tr key={c.id} className="border-t border-line align-top"><td className="py-2 pr-3">{c.label}</td><td className="py-2 pr-3 font-mono">{c.value} {c.unit}</td><td className="py-2"><code className="break-all text-xs text-dim">{c.recompute}</code></td></tr>)}</tbody>
+          <thead className="text-xs text-faint"><tr className="border-b border-line-strong"><th className="py-2 pr-3 font-normal">What</th><th className="py-2 pr-3 font-normal">Value</th><th className="py-2 font-normal">Recompute</th></tr></thead>
+          <tbody>{CLAIMS.claims.map((c) => <tr key={c.id} className="border-t border-line align-top"><td className="py-2 pr-3">{c.label}</td><td className="py-2.5 pr-3 font-mono text-text">{c.value} {c.unit}</td><td className="py-2"><code className="break-all text-xs text-dim">{c.recompute}</code></td></tr>)}</tbody>
         </table></div>
       </Card>
       <Card id="status-truth">
-        <p className="font-serif text-lg">Three real borrows that mined and did nothing</p>
+        <SheetTitle>Three real borrows that mined and did nothing</SheetTitle>
         <p className="mt-1 text-sm text-dim">Each has receipt status 1 and a QIELend failure event. Open one in <a href="/status-truth">status-truth</a> to see the wallet tool and the chain side by side.</p>
         <ul className="mt-2 space-y-1 text-sm">{FAILED_BORROWS.map((h) => <li key={h}><TxLink hash={h} /> <a href={`/status-truth?tx=${h}`}>compare</a></li>)}</ul>
       </Card>
       <Card>
-        <p className="font-serif text-lg">QIE components and what happens without each</p>
-        <ul className="mt-2 space-y-3 text-sm">{COMPONENTS.map((c) => <li key={c.name}><p className="font-semibold">{c.name}</p><p className="text-dim">{c.role}</p><p className="text-dim">Without it: {c.smoke}</p></li>)}</ul>
+        <SheetTitle>QIE components and what happens without each</SheetTitle>
+        <ul className="divide-y divide-line text-sm">{COMPONENTS.map((c) => <li key={c.name} className="py-3"><p className="font-medium text-text">{c.name}</p><p className="text-dim">{c.role}</p><p className="text-dim">Without it: {c.smoke}</p></li>)}</ul>
       </Card>
       <Card>
-        <p className="font-serif text-lg">Limitations, stated plainly</p>
+        <SheetTitle>Limitations, stated plainly</SheetTitle>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-dim">
           <li>No liquidation has ever fired on QIELend. Kinline has not prevented one and never claims to.</li>
           <li>The QIE/USD feed is stale (over a day old at the snapshot block, see feed age above). The guard accepts it only because the pool price corroborates it, so the price-disagreement refusal has never fired.</li>

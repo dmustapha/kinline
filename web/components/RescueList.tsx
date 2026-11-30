@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isAddress } from "viem";
-import { Button, Card, Field, Notice, Skeleton, inputClass } from "./ui";
+import { Button, Card, Field, Notice, PageHead, SheetTitle, Skeleton, inputClass } from "./ui";
 import { Who } from "./Who";
 
 export function RescueList() {
@@ -20,16 +20,16 @@ export function RescueList() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-3xl">Press Rescue on a live position</h1>
-      <Card>
+    <div className="mx-auto max-w-drive space-y-6">
+      <PageHead title="Press Rescue on a live position" lede="Open one loan to see how close it is to the rescue line. The Rescue button only works when the chain says it will." />
+      <Card plane="plate">
         <Field label="Borrower address"><input className={inputClass} value={text} onChange={(e) => setText(e.target.value.trim())} /></Field>
         <div className="mt-3"><Button disabled={!isAddress(text)} onClick={() => router.push(`/rescue/${text}`)}>Open this loan</Button></div>
       </Card>
       <Card>
-        <p className="font-serif text-lg">Loans with a pledge</p>
-        {list === null ? <Skeleton lines={2} /> : failed ? <Notice tone="warn">The list could not load. Paste an address above.</Notice> : list.length === 0 ? <p className="mt-2 text-sm text-dim">No loan has a pledge yet.</p> : (
-          <ul className="mt-2 space-y-1">{list.map((a) => <li key={a}><Link href={`/rescue/${a}`} className="inline-flex min-h-11 items-center"><Who address={a} /></Link></li>)}</ul>
+        <SheetTitle>Loans with a pledge</SheetTitle>
+        {list === null ? <Skeleton lines={2} /> : failed ? <Notice tone="warn">The list could not load. Paste an address above.</Notice> : list.length === 0 ? <p className="text-sm text-dim">No loan has a pledge yet.</p> : (
+          <ul className="divide-y divide-line">{list.map((a) => <li key={a}><Link href={`/rescue/${a}`} className="group flex min-h-12 items-center justify-between gap-3 no-underline"><Who address={a} /><span aria-hidden="true" className="text-faint transition-colors group-hover:text-amber">Open</span></Link></li>)}</ul>
         )}
       </Card>
     </div>

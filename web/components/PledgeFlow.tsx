@@ -17,7 +17,7 @@ import {
   type GuardView, type PledgeView, type Preview, type RecordView,
 } from "@/lib/vault";
 import { labelFor, teamLabel } from "@/lib/team";
-import { Button, Card, Details, Field, Notice, Pill, Skeleton, inputClass } from "./ui";
+import { Button, Card, Details, Field, Notice, PageHead, Pill, SheetTitle, Skeleton, inputClass } from "./ui";
 import { TxStatus } from "./TxStatus";
 import { Who } from "./Who";
 import { createLatestGate } from "./async-guards";
@@ -42,12 +42,12 @@ async function approveThenPledge(one: RunOne, account: Address | null, borrower:
 
 function SummaryTable({ summary, label, pstate }: { summary: Summary; label: string | null; pstate: string }) {
   return (
-    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-      <div><dt className="text-dim">Their loan</dt><dd>{formatUsdc(summary.debt)} QUSDC</dd></div>
-      <div><dt className="text-dim">Health</dt><dd>{healthCell(summary.preview, summary.guard)}</dd></div>
-      <div><dt className="text-dim">Pledge limit</dt><dd>{formatUsdc(summary.cap)} QUSDC</dd></div>
-      <div><dt className="text-dim">Track record</dt><dd>{summary.record.rescued} rescued, {summary.record.released} released</dd></div>
-      <div className="col-span-2 sm:col-span-4">{label ? <Pill tone="warn">{label}</Pill> : <Pill>{labelFor(summary.borrower)}</Pill>}{" "}
+    <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 text-sm sm:grid-cols-4">
+      <div><dt className="text-xs text-faint">Their loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.debt)}</span> QUSDC</dd></div>
+      <div><dt className="text-xs text-faint">Health</dt><dd className="mt-0.5 font-mono text-text">{healthCell(summary.preview, summary.guard)}</dd></div>
+      <div><dt className="text-xs text-faint">Pledge limit</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.cap)}</span> QUSDC</dd></div>
+      <div><dt className="text-xs text-faint">Track record</dt><dd>{summary.record.rescued} rescued, {summary.record.released} released</dd></div>
+      <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-4">{label ? <Pill tone="warn">{label}</Pill> : <Pill>{labelFor(summary.borrower)}</Pill>}{" "}
         <Pill tone={pstate === "active" ? "good" : pstate === "pending" ? "info" : "neutral"}>pledge: {pstate}</Pill></div>
     </dl>
   );
@@ -120,9 +120,9 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-3xl">Back one person's loan</h1>
-      <Card>
+    <div className="mx-auto max-w-drive space-y-6">
+      <PageHead title="Back one person's loan" lede="Your pledge is a gift that can only repay this one person's QIELend loan. If it is not needed, it comes back to you." />
+      <Card plane="plate">
         <Field label="Borrower's address" hint="from their share link">
           <input className={inputClass} value={borrowerText} onChange={(e) => setBorrowerText(e.target.value.trim())} />
         </Field>
@@ -134,20 +134,21 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
 
       {current && current.pledge.amount === 0n ? (
         <Card>
-          <div className="flex gap-2" role="group" aria-label="Pledge asset">
+          <SheetTitle>Your pledge</SheetTitle>
+          <div className="well inline-flex gap-1 p-1" role="group" aria-label="Pledge asset">
             {(["QUSDC", "QIE"] as const).map((a) => <Button key={a} variant={asset === a ? "primary" : "ghost"} onClick={() => setAsset(a)} aria-pressed={asset === a}>{a === "QUSDC" ? "Pledge dollars (QUSDC)" : "Pledge QIE"}</Button>)}
           </div>
-          <div className="mt-4"><Field label={`Amount in ${asset}`} hint={asset === "QUSDC" ? `smallest ${minText}` : "swapped to dollars behind a price floor"}>
+          <div className="mt-5"><Field label={`Amount in ${asset}`} hint={asset === "QUSDC" ? `smallest ${minText}` : "swapped to dollars behind a price floor"}>
             <input className={inputClass} inputMode="decimal" value={amountText} aria-invalid={!amount.ok} aria-describedby="amount-msg" onChange={(e) => { setAmountText(e.target.value); setRefusal(null); }} />
           </Field></div>
           <p id="amount-msg" className="mt-2 min-h-5 text-sm text-garnet" aria-live="polite">{amount.ok ? "" : amount.message}</p>
           <Notice tone="warn" title="Read this first">If a rescue fires, your pledge is spent paying down their loan and does not come back. What is not spent returns to you after the loan is repaid or the pledge expires. It earns nothing.</Notice>
-          <div className="mt-4">
-            <label className="mb-3 flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1 size-4 accent-amber" checked={giftAck} onChange={(e) => setGiftAck(e.target.checked)} />
+          <div className="mt-5">
+            <label className="mb-4 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-amber/50 bg-amber/5 px-4 py-3 text-base text-text transition-colors hover:border-amber">
+              <input type="checkbox" className="mt-1 size-5 shrink-0 accent-amber" checked={giftAck} onChange={(e) => setGiftAck(e.target.checked)} />
               <span>I understand this is a gift, not a loan or a deposit. I have no claim on their collateral, and they may never repay.</span>
             </label>
-            <Button disabled={!giftAck || !amount.ok || busy} onClick={() => void onPledge()}>{account ? "Pledge" : "Connect wallet to pledge"}</Button>
+            <Button className="min-h-12 px-6 text-base" disabled={!giftAck || !amount.ok || busy} onClick={() => void onPledge()}>{account ? "Pledge" : "Connect wallet to pledge"}</Button>
           </div>
           {refusal ? <div className="mt-4"><Notice tone="bad" title={refusal.title}>{refusal.body} Nothing was sent; your wallet was not opened.</Notice></div> : null}
           {asset === "QIE" ? <Details summary="How the QIE swap is protected">The vault swaps your QIE to dollars on QIEDEX and refuses any price worse than the lower of the oracle feed and the pool, minus 2 percent. If the market moved, nothing is taken.</Details> : null}
@@ -156,7 +157,8 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
 
       {current && current.pledge.amount > 0n ? (
         <Card>
-          <p className="text-sm text-dim">Pledge of {formatUsdc(current.pledge.amount)} QUSDC by <Who address={current.pledge.backer} />, {pstate === "expired" ? "expired" : `expires ${formatDate(current.pledge.expiry)}`}.</p>
+          <SheetTitle>The pledge on this loan</SheetTitle>
+          <p className="text-base text-dim">Pledge of {formatUsdc(current.pledge.amount)} QUSDC by <Who address={current.pledge.backer} />, {pstate === "expired" ? "expired" : `expires ${formatDate(current.pledge.expiry)}`}.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {pstate === "pending" ? <Button disabled={busy} onClick={() => void call("activate")}>Activate (needs a live loan)</Button> : null}
             {pstate === "active" && current.debt === 0n ? <Button disabled={busy} onClick={() => void call("release")}>Release (loan repaid, pledge goes home)</Button> : null}

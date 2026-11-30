@@ -1,76 +1,407 @@
-/* File: web/app/globals.css */
+/* File: web/app/globals.css
+   THE ONE THEME SOURCE for Kinline ("Under One Lamp: the Ledger Line"). Every colour, type size, radius, shadow, ease and
+   duration the app uses is declared here; components reference tokens only (test/design-token-discipline.test.ts fails on
+   raw colours or arbitrary values outside this file, test/design-contrast.test.ts computes WCAG contrast from these values).
+   Spec: ../../design/DESIGN.md, tokens mirror: ../../design/tokens.json, motion mirror: ../../design/motion.json. */
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0c0b09;
-  --color-panel: #151411;
-  --color-raised: #1d1b17;
-  --color-line: #2e2b25;
-  --color-text: #efebe3;
-  --color-dim: #a09a8e;
-  --color-amber: #f2a93b;
-  --color-amber-deep: #8a5b12;
-  --color-emerald: #46b88a;
-  --color-garnet: #e0707e;
-  --color-sapphire: #7a9cec;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Ground ladder (one warm role, four lightness steps): well < ink (page ground) < panel (sheet) < raised (plate). */
+  --color-well: oklch(0.13 0.008 65);
+  --color-ink: oklch(0.16 0.009 65);
+  --color-panel: oklch(0.195 0.011 65);
+  --color-raised: oklch(0.235 0.013 65);
+  /* Hairlines: solid warm greys so they never shift with what is under them. */
+  --color-line: oklch(0.3 0.012 70);
+  --color-line-strong: oklch(0.53 0.014 70);
+  /* Ink of the page: text, dim (secondary), faint (meta). */
+  --color-text: oklch(0.94 0.012 85);
+  --color-dim: oklch(0.79 0.016 80);
+  --color-faint: oklch(0.68 0.016 78);
+  /* The lamp: the single accent. */
+  --color-amber: oklch(0.8 0.135 72);
+  --color-amber-bright: oklch(0.86 0.12 80);
+  --color-amber-deep: oklch(0.5 0.095 62);
+  /* Muted jewel verdicts: data meaning only, never chrome. */
+  --color-emerald: oklch(0.76 0.11 160);
+  --color-garnet: oklch(0.72 0.12 18);
+  --color-sapphire: oklch(0.76 0.085 258);
+  /* The one audited exception: a QR code must be pure black on white to scan. */
+  --color-qr-ink: oklch(0 0 0);
+  --color-qr-paper: oklch(1 0 0);
+
+  --font-prose: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale: major third (1.25) on a 16px phone body; display sizes are fluid. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: clamp(1.625rem, 1.35rem + 0.9vw, 1.953rem);
+  --text-2xl--line-height: 1.2;
+  --text-3xl: clamp(1.875rem, 1.45rem + 1.6vw, 2.441rem);
+  --text-3xl--line-height: 1.12;
+  --text-display: clamp(2rem, 1.2rem + 2.9vw, 3.4rem);
+  --text-display--line-height: 1.06;
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.5;
+
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --container-read: 48rem;
+  --container-drive: 40rem;
+  --container-page: 72rem;
+
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-stamp: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-tap: 120ms;
+  --duration-state: 220ms;
+  --duration-reveal: 600ms;
+
+  /* Elevation doctrine A: bg-step + hairline + top inset highlight. Only the lit plate gets a coloured glow. */
+  --shadow-sheet: inset 0 1px 0 oklch(1 0 0 / 0.05);
+  --shadow-well: inset 0 2px 10px oklch(0 0 0 / 0.45), inset 0 -1px 0 oklch(1 0 0 / 0.04);
+  --shadow-plate: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 40px 90px -50px oklch(0.8 0.135 72 / 0.45);
+  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.35), inset 0 -2px 0 oklch(0.5 0.095 62 / 0.6);
 }
 
 html {
   background: var(--color-ink);
   color-scheme: dark;
+  overflow-x: clip;
 }
 
-/* Authored background: a ledger-paper rule grid, a warm amber glow top left and a cool glow top right, and fine grain.
-   The one visual idea is the health line: the rescue band between 1.25 and 1.5 is drawn on the landing page. */
 body {
   color: var(--color-text);
-  font-family: var(--font-sans);
-  line-height: 1.55;
+  font-family: var(--font-prose);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  font-optical-sizing: auto;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  min-height: 100vh;
+  position: relative;
 }
 
-/* Fixed pseudo-elements instead of background-attachment: fixed, which iOS Safari ignores. */
+/* GROUND: the page is a desk under one lamp. A warm light pool centred over the top of the page (it sits behind the
+   hero ledger slip it lights), the cooler dark of the room at the edges, and paper fibre. No grid, no repeated lines. */
 body::after {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-image:
-    radial-gradient(52rem 30rem at 8% -6%, rgb(242 169 59 / 0.14), transparent 62%),
-    radial-gradient(40rem 26rem at 100% 2%, rgb(122 156 236 / 0.08), transparent 66%),
-    linear-gradient(rgb(239 235 227 / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(239 235 227 / 0.03) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
+  background:
+    radial-gradient(70rem 34rem at 50% 6rem, oklch(0.8 0.135 72 / 0.11), transparent 70%),
+    radial-gradient(40rem 22rem at 50% 14rem, oklch(0.86 0.12 80 / 0.06), transparent 70%),
+    radial-gradient(150% 110% at 50% 0%, transparent 52%, oklch(0.09 0.008 60 / 0.85) 100%),
+    linear-gradient(180deg, var(--color-ink), var(--color-well));
 }
 
 body::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .94  0 0 0 0 .92  0 0 0 0 .89  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.09;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .86  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
 }
 
 @layer base {
-  a { color: var(--color-amber); text-underline-offset: 3px; }
-  a:hover { color: #ffc766; }
+  a { color: var(--color-amber); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color var(--duration-tap) ease; }
+  a:hover { color: var(--color-amber-bright); }
+  a:active { color: var(--color-amber-deep); }
+  h1, h2, h3 { font-optical-sizing: auto; letter-spacing: -0.012em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: oklch(0.8 0.135 72 / 0.35); color: var(--color-text); }
+  code, pre { font-family: var(--font-mono); font-size: var(--text-mono); }
+  table { font-variant-numeric: tabular-nums; }
 }
 
 :focus-visible {
   outline: 2px solid var(--color-amber);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
 
-details > summary { cursor: pointer; color: var(--color-dim); }
+details > summary {
+  cursor: pointer;
+  color: var(--color-dim);
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  transition: color var(--duration-tap) ease;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--duration-state) var(--ease-settle);
+  flex: none;
+}
+details[open] > summary::before { transform: rotate(45deg); }
 details > summary:hover { color: var(--color-text); }
 
+/* ---------- Planes (C1 depth law): ground -> sheet -> well -> plate ---------- */
+@utility sheet {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background: linear-gradient(180deg, var(--color-raised) -40%, var(--color-panel) 55%);
+  box-shadow: var(--shadow-sheet);
+}
+@utility well {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  background: var(--color-well);
+  box-shadow: var(--shadow-well);
+}
+@utility plate {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line-strong);
+  background:
+    radial-gradient(120% 90% at 50% 0%, oklch(0.8 0.135 72 / 0.07), transparent 60%),
+    linear-gradient(180deg, var(--color-raised), var(--color-panel));
+  box-shadow: var(--shadow-plate);
+}
+
+/* ---------- The ledger rules: single = running line (1.25), double = settled (1.5) ---------- */
+@utility rule-single {
+  height: 0;
+  border-top: 1px solid var(--color-garnet);
+}
+@utility rule-double {
+  height: 4px;
+  border-top: 1px solid var(--color-emerald);
+  border-bottom: 1px solid var(--color-emerald);
+}
+/* Section divider: a single hairline, a gap, then the settled double rule (the signature at rest). */
+@utility ledger-divider {
+  height: 7px;
+  background:
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) top / 100% 1px no-repeat,
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 4px / 100% 1px no-repeat,
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) bottom / 100% 1px no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+/* Dotted leader between a ledger label and its figure. */
+/* Display numerals: the prose face, lining and tabular (never mono at display size). */
+@utility figure {
+  font-family: var(--font-prose);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+@utility leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  align-self: end;
+  margin-bottom: 0.4em;
+  border-bottom: 1px dotted var(--color-line-strong);
+}
+
+/* ---------- Controls ---------- */
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-md);
+  padding: 0.5rem 1.05rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  transition: background-color var(--duration-tap) ease, border-color var(--duration-tap) ease, color var(--duration-tap) ease, transform var(--duration-tap) ease;
+  &:active:not(:disabled) { transform: translateY(1px); }
+  &:disabled { cursor: not-allowed; opacity: 0.42; }
+}
+@utility btn-primary {
+  background: var(--color-amber);
+  color: var(--color-well);
+  box-shadow: var(--shadow-press);
+  &:hover:not(:disabled) { background: var(--color-amber-bright); color: var(--color-well); }
+  &:active:not(:disabled) { background: var(--color-amber); box-shadow: inset 0 2px 0 oklch(0.5 0.095 62 / 0.6); }
+}
+@utility btn-ghost {
+  border: 1px solid var(--color-line-strong);
+  background: oklch(0.235 0.013 65 / 0.4);
+  color: var(--color-text);
+  &:hover:not(:disabled) { border-color: var(--color-amber); color: var(--color-amber-bright); }
+  &:active:not(:disabled) { background: var(--color-well); }
+}
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-well);
+  box-shadow: var(--shadow-well);
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  transition: border-color var(--duration-tap) ease;
+  &:hover { border-color: var(--color-faint); }
+  &:focus-visible { border-color: var(--color-amber); outline-offset: 2px; }
+  &[aria-invalid="true"] { border-color: var(--color-garnet); }
+}
+/* A stamp: square-cornered, sentence case. Shape means "a recorded state" everywhere (tally state-as-shape). */
+@utility stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+  padding: 0.05rem 0.45rem;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* ---------- Band grounds (each composed for its own argument) ---------- */
+/* Hero: the lamp pool sits directly behind the ledger slip and lights it. */
+@utility ground-lamp {
+  background:
+    radial-gradient(48% 70% at 54% 52%, oklch(0.8 0.135 72 / 0.16), transparent 72%),
+    radial-gradient(30% 40% at 54% 46%, oklch(0.86 0.12 80 / 0.08), transparent 70%),
+    linear-gradient(180deg, transparent, oklch(0.13 0.008 65 / 0.6) 85%, transparent);
+}
+/* Count sheet: a recessed well with a blind-embossed census seal (raised ring, lit top-left, shadowed bottom-right)
+   behind the recorded state stamps. */
+@utility ground-seal {
+  background:
+    radial-gradient(circle at 84% 50%, transparent 0 5.6rem, oklch(1 0 0 / 0.07) 5.65rem 5.8rem, oklch(0 0 0 / 0.4) 5.85rem 6rem, transparent 6.05rem 6.9rem, oklch(1 0 0 / 0.045) 6.95rem 7.05rem, transparent 7.1rem),
+    radial-gradient(circle at 81% 44%, oklch(1 0 0 / 0.035), transparent 6rem),
+    radial-gradient(circle at 87% 57%, oklch(0 0 0 / 0.35), transparent 6rem),
+    radial-gradient(circle at 84% 50%, oklch(0.8 0.135 72 / 0.09), transparent 10rem),
+    var(--color-well);
+  box-shadow: var(--shadow-well);
+}
+/* Letter to family: a torn-off slip with a perforated top edge, lit from its top corner. */
+@utility ground-letter {
+  background:
+    radial-gradient(70% 90% at 0% 0%, oklch(0.8 0.135 72 / 0.12), transparent 60%),
+    linear-gradient(180deg, var(--color-raised), var(--color-panel));
+  mask: radial-gradient(circle 5px at 9px 0, transparent 98%, black) -9px 0 / 18px 100% repeat-x;
+}
+/* Footer receipt: the room's dark with the settled double rule across its head. */
+@utility ground-receipt {
+  background:
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) top / 100% 1px no-repeat,
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 4px / 100% 1px no-repeat,
+    radial-gradient(80% 120% at 50% 120%, oklch(0.8 0.135 72 / 0.06), transparent 70%),
+    var(--color-well);
+}
+
+/* ---------- The Ledger Line signature (landing strip) ---------- */
+.ll-strip { --ll-cycle: 10s; }
+.ll-trace { fill: none; stroke: var(--color-amber); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.ll-trace-lift { stroke: var(--color-amber-bright); stroke-width: 2.5; }
+.ll-thread { stroke: var(--color-amber); stroke-width: 1.5; stroke-dasharray: 0; }
+.ll-reserve { fill: oklch(0.8 0.135 72 / 0.2); stroke: var(--color-amber); stroke-width: 1; }
+.ll-reserve-fill { fill: var(--color-amber); transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0.7); }
+.ll-nib { fill: var(--color-amber-bright); }
+.ll-nib-ring { fill: none; stroke: var(--color-amber); stroke-width: 1; opacity: 0.5; }
+.ll-stub { transform-box: fill-box; transform-origin: 50% 50%; }
+.ll-stub rect { fill: var(--color-panel); stroke: var(--color-emerald); stroke-width: 1; }
+.ll-stub text { fill: var(--color-emerald); font-family: var(--font-mono); font-size: 13px; }
+.ll-cross { fill: var(--color-garnet); }
+.ll-step { transition: color var(--duration-state) ease, border-color var(--duration-state) ease; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ll-strip .ll-a { stroke-dasharray: 1; animation: ink-trace var(--ll-cycle) var(--ease-ink) infinite both; }
+  .ll-strip .ll-b { stroke-dasharray: 1; animation: lift-trace var(--ll-cycle) var(--ease-settle) infinite both; }
+  .ll-strip .ll-c { stroke-dasharray: 1; animation: settle-trace var(--ll-cycle) var(--ease-ink) infinite both; }
+  .ll-strip .ll-thread { transform-box: fill-box; transform-origin: 50% 0%; animation: thread-taut var(--ll-cycle) var(--ease-settle) infinite both; }
+  .ll-strip .ll-reserve-fill { animation: pledge-drain var(--ll-cycle) var(--ease-settle) infinite both; }
+  .ll-strip .ll-nib-g { animation: nib-lift var(--ll-cycle) var(--ease-settle) infinite both; }
+  .ll-strip .ll-stub { animation: stub-stamp var(--ll-cycle) var(--ease-stamp) infinite both; }
+  .ll-strip .ll-cross { animation: line-crossed var(--ll-cycle) ease infinite both; }
+  .ll-strip .ll-step-1 { animation: caption-dip var(--ll-cycle) linear infinite both; }
+  .ll-strip .ll-step-2 { animation: caption-rescue var(--ll-cycle) linear infinite both; }
+  .ll-strip .ll-step-3 { animation: caption-settled var(--ll-cycle) linear infinite both; }
+  .ll-strip[data-paused="true"] * { animation-play-state: paused !important; }
+  .nib-under { animation: under-line-pulse 2.4s ease-in-out infinite; }
+}
+
+/* Keyframes are named for what the ledger is doing (ronin semantic naming). 10s cycle: the rescue lands by 2.0s (20%). */
+@keyframes ink-trace { 0% { stroke-dashoffset: 1; } 9% { stroke-dashoffset: 0; } 94% { stroke-dashoffset: 0; opacity: 1; } 99% { opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+@keyframes lift-trace { 0%, 11% { stroke-dashoffset: 1; } 15% { stroke-dashoffset: 0; } 94% { stroke-dashoffset: 0; opacity: 1; } 99% { opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+@keyframes settle-trace { 0%, 15% { stroke-dashoffset: 1; } 20% { stroke-dashoffset: 0; } 94% { stroke-dashoffset: 0; opacity: 1; } 99% { opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+@keyframes thread-taut { 0%, 8.5% { transform: scaleY(0); opacity: 0; } 11% { transform: scaleY(1); opacity: 1; } 94% { opacity: 1; } 99%, 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes pledge-drain { 0%, 11% { transform: scaleY(1); } 15% { transform: scaleY(0.7); } 96% { transform: scaleY(0.7); } 100% { transform: scaleY(1); } }
+@keyframes nib-lift { 0%, 8.5% { transform: translate(-200px, 0); opacity: 0; } 9% { transform: translate(0, 0); opacity: 1; } 11% { transform: translate(0, 0); } 15% { transform: translate(0, -101.5px); } 94% { opacity: 1; transform: translate(0, -101.5px); } 99%, 100% { opacity: 0; transform: translate(0, -101.5px); } }
+@keyframes stub-stamp { 0%, 15% { opacity: 0; transform: scale(1.25) rotate(-6deg); } 18% { opacity: 1; transform: scale(1) rotate(-3deg); } 94% { opacity: 1; transform: scale(1) rotate(-3deg); } 99%, 100% { opacity: 0; transform: scale(1) rotate(-3deg); } }
+@keyframes line-crossed { 0%, 8% { opacity: 0; } 9.5% { opacity: 1; } 14% { opacity: 1; } 20%, 100% { opacity: 0.35; } }
+@keyframes caption-dip { 0%, 2% { color: var(--color-faint); } 4%, 10% { color: var(--color-text); border-color: var(--color-garnet); } 12%, 100% { color: var(--color-faint); } }
+@keyframes caption-rescue { 0%, 10% { color: var(--color-faint); } 11%, 16% { color: var(--color-text); border-color: var(--color-amber); } 18%, 100% { color: var(--color-faint); } }
+@keyframes caption-settled { 0%, 16% { color: var(--color-faint); } 18%, 92% { color: var(--color-text); border-color: var(--color-emerald); } 96%, 100% { color: var(--color-faint); } }
+@keyframes under-line-pulse { 0%, 100% { r: 7; opacity: 0.55; } 50% { r: 12; opacity: 0; } }
+@keyframes value-arrive { from { color: var(--color-amber-bright); } to { color: inherit; } }
+@keyframes ink-skeleton { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+@utility skeleton-line {
+  height: 0.9rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--color-panel) 0 40%, var(--color-raised) 50%, var(--color-panel) 60% 100%) 100% 0 / 300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-line { animation: ink-skeleton 1.4s var(--ease-ink) infinite; }
+  .value-arrive { animation: value-arrive 900ms var(--ease-settle) both; }
+}
+
+/* Reduced motion: the END state is the base style above, so killing animation shows the settled ledger (two-sided). */
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .ll-strip * { animation: none !important; }
+  .nib-under, .skeleton-line { animation: none !important; }
+}
+
+/* Settled base positions (what reduced-motion and paused frames show). */
+.ll-nib-g { transform: translate(0, -101.5px); }
+.ll-stub { transform: rotate(-3deg); }
+.ll-cross { opacity: 0.35; }
+
+/* Ledger strip frame: the drawing keeps the 1200 x 260 proportion on wide screens and is cropped around the rescue on
+   phones (preserveAspectRatio slice), so the rules' vertical positions stay exact percentages at every width. */
+.ll-frame { height: 15rem; }
+.ll-at-target { position: absolute; top: 47.3077%; }
+.ll-at-line { position: absolute; top: 81.7308%; }
+.ll-bleed { left: 50%; width: 100vw; margin-left: -50vw; }
+.ll-caption { display: grid; gap: 0.75rem 2rem; }
+@media (min-width: 40rem) {
+  .ll-frame { height: auto; aspect-ratio: 1200 / 260; }
+  .ll-caption { grid-template-columns: 1fr 1fr 1fr auto; align-items: start; }
+}
+.bleed-x { position: relative; left: 50%; width: 100vw; margin-left: -50vw; }
+
+/* Live rail (rescue page instrument): state changes glide, the under-line nib breathes (no-preference only). */
+.rail-move { transition: width 700ms var(--ease-settle), left 700ms var(--ease-settle); }
+@keyframes under-line-breathe { 0%, 100% { transform: scale(1); opacity: 0.8; } 60% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nib-ring { animation: under-line-breathe 2.4s var(--ease-settle) infinite; }
 }

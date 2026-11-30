@@ -11,7 +11,7 @@ import { ARMED_BORROWER, FAILED_BORROWS, KIN_VAULT, SPARE_BORROWER } from "@/lib
 import { formatHealth } from "@/lib/format";
 import { describeParams, healthReading, previewSentence, requireVault } from "@/lib/vault";
 import { labelFor } from "@/lib/team";
-import { Button, Card, LinkButton, Notice, Pill, Skeleton, TxLink } from "./ui";
+import { Button, Card, LinkButton, Notice, PageHead, Pill, SheetTitle, Skeleton, TxLink } from "./ui";
 import { DustButton } from "./DustButton";
 import { TxStatus } from "./TxStatus";
 import { useRescueState } from "./useRescueState";
@@ -43,10 +43,12 @@ export function demoSay(cooldown = "1 hour"): Record<1 | 2 | 3 | 4 | 5 | 6 | 7 |
 
 function Step({ n, title, say, children }: { n: number; title: string; say: string; children: React.ReactNode }) {
   return (
-    <li className="rounded-xl border border-line bg-panel p-4">
-      <p className="font-serif text-lg">{n}. {title}</p>
-      <p className="mt-1 text-sm text-dim">Say: {say}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3">{children}</div>
+    <li className="grid gap-x-5 gap-y-2 px-5 py-5 sm:grid-cols-12 sm:px-7">
+      <p className="flex items-baseline gap-3 sm:col-span-4"><span className="font-mono text-xs text-amber">{n}</span><span className="text-lg font-medium text-text">{title}</span></p>
+      <div className="sm:col-span-8">
+        <p className="text-sm text-dim"><span className="text-faint">Say:</span> {say}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">{children}</div>
+      </div>
     </li>
   );
 }
@@ -86,17 +88,17 @@ export function DemoGuided() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-3xl">Demo</h1>
-      <div className="flex gap-2" role="group" aria-label="Demo mode">
+    <div className="mx-auto max-w-read space-y-6">
+      <PageHead title="Demo" lede="The presenter's guided run, kept apart from the user path. Every step opens the real page; nothing here changes state without a transaction." />
+      <div className="well inline-flex gap-1 p-1" role="group" aria-label="Demo mode">
         <Button variant={mode === "presenter" ? "primary" : "ghost"} aria-pressed={mode === "presenter"} onClick={() => setMode("presenter")}>Presenter guided run</Button>
         <Button variant={mode === "judge" ? "primary" : "ghost"} aria-pressed={mode === "judge"} onClick={() => setMode("judge")}>Judge try (optional)</Button>
       </div>
       <Notice tone={banner.tone} title="State of the staged position">{banner.text}</Notice>
-      <p className="text-xs text-dim">The staged wallets are TEAM wallets, labelled. The position was built by real borrowing earlier; no price was moved. Last read {state.readAt ? new Date(state.readAt).toISOString().slice(11, 19) + " UTC" : "n/a"}. <Button variant="ghost" onClick={() => void refresh()}>Re-check now</Button></p>
+      <p className="text-xs text-faint">The staged wallets are TEAM wallets, labelled. The position was built by real borrowing earlier; no price was moved. Last read {state.readAt ? new Date(state.readAt).toISOString().slice(11, 19) + " UTC" : "n/a"}. <Button variant="ghost" onClick={() => void refresh()}>Re-check now</Button></p>
 
       {mode === "presenter" ? (
-        <ol className="space-y-4">
+        <ol className="sheet divide-y divide-line">
           <Step n={1} title="The honest census" say={say[1]}><LinkButton href="/census">Open the census</LinkButton></Step>
           <Step n={2} title="A guided borrow" say={say[2]}><LinkButton href="/app/borrow">Open borrow</LinkButton></Step>
           <Step n={3} title="A backer pledges" say={say[3]}><LinkButton href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
@@ -115,7 +117,7 @@ export function DemoGuided() {
         </ol>
       ) : (
         <Card>
-          <p className="font-serif text-lg">Judge try (optional)</p>
+          <SheetTitle>Judge try (optional)</SheetTitle>
           <p className="mt-2 text-sm text-dim">If you would like to press Rescue yourself, open the staged position, connect your own wallet, and press. You will need about 0.003 QIE for gas; the button below asks the team's capped gas wallet for 0.03 QIE once. The demo does not depend on you doing this.</p>
           <div className="mt-4 flex flex-wrap gap-3">{target ? <LinkButton href={`/rescue/${target}`}>Open the staged position</LinkButton> : null}</div>
           <div className="mt-4"><DustButton /></div>
@@ -123,7 +125,7 @@ export function DemoGuided() {
       )}
 
       <Card>
-        <p className="font-serif text-lg">If something fails on the day</p>
+        <SheetTitle>If something fails on the day</SheetTitle>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-dim">
           <li>The dry run is red: read the sentence in the banner. It says why the chain would refuse. Nothing has been spent.</li>
           <li>The press fails after you sign: the page shows the plain reason and the technical detail. If the chain refused it, nothing changed. Re-check, then press again.</li>
