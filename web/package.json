@@ -15,7 +15,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "next": "15.1.3",
+    "next": "15.1.12",
     "qrcode-generator": "1.4.4",
     "react": "19.0.0",
     "react-dom": "19.0.0",
