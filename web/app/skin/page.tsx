@@ -4,6 +4,7 @@
 // at block 12,275,755 from the proposal; the money rope and the tape are recorded from our own TEAM loan.
 import type { ReactNode } from "react";
 import { Cleat, Float, HandHold, Harbour, MoneyRope, Rope, Tape, describeBoard, describeLoan } from "@/components/harbour";
+import { Replay } from "./Replay";
 import type { HoldState, LoanFloat, RopeState, TapeEntry, WaterScale } from "@/components/harbour";
 
 export const metadata = { title: "Style sheet - Kinline" };
@@ -113,6 +114,18 @@ function Section({ title, lede, children }: { title: string; lede: string; child
 
 const ROPE_FLOAT = 1.39;
 
+const LOAN_MAIN: { name: string; loan: LoanFloat }[] = [
+  { name: "No backer", loan: { address: addr("0x8cda", "8300"), hf: 1.13, rope: "none" } },
+  { name: "Backed, Rescue lit", loan: { address: addr("0x8cda", "8300"), hf: 1.13, rope: "active", hold: "lit", pledgeLeft: "0.08" } },
+];
+
+const LOAN_MORE: { name: string; loan: LoanFloat }[] = [
+  { name: "Near, pledge waiting", loan: { address: addr("0x67f6", "dc83"), hf: 1.39, rope: "pending", pledgeLeft: "0.10" } },
+  { name: "Rescued, cooling down", loan: { address: addr("0x85dc", "47df"), hf: 1.5, rope: "spent", hold: "cooldown", cooldownFraction: 1 / 60, pledgeLeft: "0.032078" } },
+  { name: "Under the water", loan: { address: addr("0x9a11", "0c2e"), hf: 0.94, rope: "expired" } },
+  { name: "No reading", loan: { address: addr("0x2d0a", "e6e6"), hf: null, rope: "none" } },
+];
+
 export default function SkinPage() {
   const ropeTop = 250 - (ROPE_FLOAT - 1) * 300 - 23 - 4.6 - 1.3;
   return (
@@ -124,17 +137,21 @@ export default function SkinPage() {
       </header>
 
       <Section title="The board" lede="Every open loan on one harbour, lowest health on the left. Specimen: the five loans read from the chain at block 12,275,755 for the proposal. Higher means further from the water.">
-        <div className="ground-harbour p-6 md:p-10"><Harbour mode="board" loans={BOARD} label={describeBoard(BOARD)} /></div>
+        <div className="ground-harbour p-6 md:p-10"><Replay><Harbour mode="board" loans={BOARD} label={describeBoard(BOARD)} settle /></Replay></div>
       </Section>
 
-      <Section title="One loan, full size" lede="The loan page drawing. Left, under the line with nobody tied on. Right, the same height with an active pledge and the hand-hold lit: illustrative states, not a recorded moment.">
+      <Section title="One loan, full size" lede="The loan page drawing, in each state it can be in. These are illustrative states drawn from fixed props, not recorded moments.">
         <div className="grid gap-8 lg:grid-cols-2">
-          {([
-            { address: addr("0x8cda", "8300"), hf: 1.13, rope: "none" },
-            { address: addr("0x8cda", "8300"), hf: 1.13, rope: "active", hold: "lit", pledgeLeft: "0.08" },
-          ] as LoanFloat[]).map((l) => (
-            <Specimen key={l.rope} name={l.rope === "none" ? "No backer" : "Backed, Rescue lit"} when={describeLoan(l)}>
-              <Harbour mode="loan" loans={[l]} label={describeLoan(l)} />
+          {LOAN_MAIN.map((sp) => (
+            <Specimen key={sp.name} name={sp.name} when={describeLoan(sp.loan)}>
+              <Harbour mode="loan" loans={[sp.loan]} label={describeLoan(sp.loan)} />
+            </Specimen>
+          ))}
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
+          {LOAN_MORE.map((sp) => (
+            <Specimen key={sp.name} name={sp.name} when={describeLoan(sp.loan)}>
+              <Harbour mode="loan" loans={[sp.loan]} label={describeLoan(sp.loan)} />
             </Specimen>
           ))}
         </div>
