@@ -116,3 +116,15 @@ DEPLOY-REPORT.md
 .interrogate-findings/
 .interrogate-*.json
 INTERROGATE-GATE-INPUT.json
+
+# internal design direction (not for the public repo)
+CREATIVE-BRIEF.md
+JOURNEYS.md
+IA.md
+CONCEPTS.md
+BUILD-PLAN-V2.md
+proposals/
+proposals-v2/
+design-results/
+refs/
+DESIGN-V2/
