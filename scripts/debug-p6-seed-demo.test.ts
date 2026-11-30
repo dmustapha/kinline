@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseUnits } from "viem";
-import { plan, validateSeedParams } from "./seed-demo";
+import { plan, underlyingOf, validateSeedParams } from "./seed-demo";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TSX = join(HERE, "../node_modules/.bin/tsx");
@@ -65,4 +65,15 @@ test("execute refuses without KIN_SPEND_CONFIRMED=yes, and without a key, before
   assert.match(noConfirm.err, /refusing to send: set KIN_SPEND_CONFIRMED=yes/);
   const noKey = runSeed(["--execute"], { SEED_ADDRESS: "0x00000000000000000000000000000000000000b1", KIN_SPEND_CONFIRMED: "yes" });
   assert.match(noKey.err, /execute needs TEAM_A_PRIVATE_KEY/);
+});
+
+test("dust shares left over from a redeemed position do not count as supplied collateral", () => {
+  // The real near-line wallet after the recorded demo: 15784890045 shares at exchangeRateStored 20000799372694633
+  // is 3.2e-10 WQIE, so a 3 QIE run must still wrap, approve and mint (regression for the rejected borrow
+  // 0x631eb04282b45804f2515f43956177540c6d81493d81d987f0808b1f3a8a9c38, QIELend Failure(3, 14, 4)).
+  const dust = underlyingOf(15784890045n, 20000799372694633n);
+  assert.ok(dust < parseUnits("1", 12), `expected dust, got ${dust}`);
+  assert.ok(dust < parseUnits("3", 18));
+  // a genuinely supplied 3 WQIE position (qWQIE carries 18 decimals here) measures at or above what the run asked for
+  assert.ok(underlyingOf(parseUnits("150", 18), 20000799372694633n) >= parseUnits("3", 18));
 });

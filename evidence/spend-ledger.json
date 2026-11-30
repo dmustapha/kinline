@@ -138,5 +138,55 @@
     "qieOut": "0.3",
     "qusdcOut": "0",
     "note": "TEAM-A buys missing QUSDC to repay in full"
+  },
+  {
+    "ts": "2026-11-30T15:41:00Z",
+    "label": "a-borrow-rejected",
+    "tx": "0x631eb04282b45804f2515f43956177540c6d81493d81d987f0808b1f3a8a9c38",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Re-arm attempt 1: mined status 1 but QIELend rejected it with Failure(3, 14, 4) INSUFFICIENT_LIQUIDITY. The wallet held only dust qWQIE shares (3.2e-10 WQIE) after the recorded demo was unwound, and seed-demo.ts counted any nonzero share balance as a supplied position, so it skipped wrap, approve and mint. Gas only, no debt created. Fixed by underlyingOf() in scripts/seed-demo.ts."
+  },
+  {
+    "ts": "2026-11-30T15:52:00Z",
+    "label": "a-rearm-wrap",
+    "tx": "0xf12092290dc49922d05bfd652d68793347cc61380346e8aff378bc0296962723",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x0087904D95BEe9E5F24dc8852804b547981A9139",
+    "qieOut": "2.5",
+    "qusdcOut": "0",
+    "note": "Re-arm step 1 of 4: wrap 2.5 QIE to WQIE for fresh collateral."
+  },
+  {
+    "ts": "2026-11-30T15:52:30Z",
+    "label": "a-rearm-approve",
+    "tx": "0x26c789ac40ec0a4ba238967fc962d1bf01ebbd74f0910337c52a775b5c0bcc3f",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x0087904D95BEe9E5F24dc8852804b547981A9139",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Re-arm step 2 of 4: approve qWQIE to pull 2.5 WQIE."
+  },
+  {
+    "ts": "2026-11-30T15:53:00Z",
+    "label": "a-rearm-mint",
+    "tx": "0x46752262cfd4fe565a19179131e346275a3e26b2a333e161a4c7a6352b17b2e1",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x25A9bD97C90161A622a75A4Fd87ea0e7507324CA",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Re-arm step 3 of 4: supply 2.5 WQIE to QIELend as collateral (redeemable)."
+  },
+  {
+    "ts": "2026-11-30T15:53:30Z",
+    "label": "a-rearm-borrow",
+    "tx": "0xbc38c57ae79749c6bd3339cd524f2e473e4b5652d6bec8ad374a2f116e761c7a",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542",
+    "qieOut": "0",
+    "qusdcOut": "-0.17783",
+    "note": "Re-arm step 4 of 4: borrow 0.17783 QUSDC. Borrow event 0x13ed6866, no Failure topic: the first QIELend borrow in this project that QIELend actually accepted. Guarded health 1.180, under the 1.25 rescue line. TEAM wallet, disclosed as a staged position."
   }
 ]

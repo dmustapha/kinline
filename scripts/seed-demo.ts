@@ -16,7 +16,7 @@ import { comptrollerAbi, feedAbi, pairAbi, qTokenAbi } from "../shared/kinvault-
 import { OFFICIAL, QIE_RPC_URL, explorerTx, qieMainnet } from "../adapters/qie/chain";
 
 const wqieAbi = parseAbi(["function deposit() payable", "function approve(address spender, uint256 amount) returns (bool)", "function balanceOf(address owner) view returns (uint256)", "function allowance(address owner, address spender) view returns (uint256)"]);
-const mintAbi = parseAbi(["function mint(uint256 mintAmount) returns (uint256)", "function borrow(uint256 borrowAmount) returns (uint256)", "function balanceOf(address owner) view returns (uint256)"]);
+const mintAbi = parseAbi(["function mint(uint256 mintAmount) returns (uint256)", "function borrow(uint256 borrowAmount) returns (uint256)", "function balanceOf(address owner) view returns (uint256)", "function exchangeRateStored() view returns (uint256)"]);
 const enterAbi = parseAbi(["function enterMarkets(address[] qTokens) returns (uint256[])", "function checkMembership(address account, address qToken) view returns (bool)"]);
 
 const client = createPublicClient({ chain: qieMainnet, transport: http(process.env.QIE_RPC_URL ?? QIE_RPC_URL) });
@@ -26,6 +26,11 @@ export const SEED_HF_MIN = 1.1;
 export const SEED_HF_MAX = 1.24;
 
 interface Planned { id: string; label: string; to: Address; data: Hex; value: bigint }
+
+/** Underlying WQIE behind a qWQIE share balance, the Compound way: shares * exchangeRateStored / 1e18. */
+export function underlyingOf(shares: bigint, exchangeRateStored: bigint): bigint {
+  return (shares * exchangeRateStored) / 10n ** 18n;
+}
 
 async function worseOfPrice(): Promise<number> {
   const [round, reserves] = await Promise.all([
@@ -37,16 +42,21 @@ async function worseOfPrice(): Promise<number> {
   return Math.min(feed, pool);
 }
 
-async function readState(who: Address) {
-  const [debt, shares, entered, market, wqieBalance, allowance] = await Promise.all([
+/** `wqieWanted` is the collateral this run needs. A leftover dust share balance is NOT a supplied position:
+ * redeeming a position out leaves a few wei of shares behind, and counting those as collateral made the plan skip
+ * wrap, approve and mint and go straight to a borrow that QIELend then rejected with Failure(3, 14, 4). */
+async function readState(who: Address, wqieWanted: bigint) {
+  const [debt, shares, rate, entered, market, wqieBalance, allowance] = await Promise.all([
     client.readContract({ address: OFFICIAL.qQUSDC, abi: qTokenAbi, functionName: "borrowBalanceStored", args: [who] }),
     client.readContract({ address: OFFICIAL.qWQIE, abi: mintAbi, functionName: "balanceOf", args: [who] }),
+    client.readContract({ address: OFFICIAL.qWQIE, abi: mintAbi, functionName: "exchangeRateStored" }),
     client.readContract({ address: OFFICIAL.COMPTROLLER, abi: enterAbi, functionName: "checkMembership", args: [who, OFFICIAL.qWQIE] }),
     client.readContract({ address: OFFICIAL.COMPTROLLER, abi: comptrollerAbi, functionName: "markets", args: [OFFICIAL.qWQIE] }),
     client.readContract({ address: OFFICIAL.WQIE, abi: wqieAbi, functionName: "balanceOf", args: [who] }),
     client.readContract({ address: OFFICIAL.WQIE, abi: wqieAbi, functionName: "allowance", args: [who, OFFICIAL.qWQIE] }),
   ]);
-  return { debt, supplied: shares > 0n, entered, wqieBalance, allowance, cf: Number(formatUnits(market[1], 18)) };
+  const suppliedUnderlying = underlyingOf(shares, rate);
+  return { debt, supplied: suppliedUnderlying >= wqieWanted, suppliedUnderlying, entered, wqieBalance, allowance, cf: Number(formatUnits(market[1], 18)) };
 }
 
 /** Refuses a typo before anything is sent: the band is only checked after the borrow otherwise. */
@@ -86,11 +96,12 @@ async function main(): Promise<void> {
   if (mode === "execute" && !account) throw new Error("execute needs TEAM_A_PRIVATE_KEY");
   if (mode === "execute" && process.env.KIN_SPEND_CONFIRMED !== "yes") throw new Error("refusing to send: set KIN_SPEND_CONFIRMED=yes after Dami confirms the spend");
   const price = await worseOfPrice();
-  const state = await readState(who);
+  const wqieWanted = parseUnits(qieIn, 18);
+  const state = await readState(who, wqieWanted);
   const collateralUsd = Number(qieIn) * price * state.cf;
   const targetDebtRaw = BigInt(Math.floor((collateralUsd / targetHf) * 1e6));
   const steps = plan(qieIn, targetDebtRaw, state);
-  console.log(`address ${who}  worse-of price ${price.toFixed(6)}  target debt ${formatUnits(targetDebtRaw, 6)} QUSDC  target health ${targetHf}`);
+  console.log(`address ${who}  worse-of price ${price.toFixed(6)}  collateral on QIELend ${formatUnits(state.suppliedUnderlying, 18)} WQIE  target debt ${formatUnits(targetDebtRaw, 6)} QUSDC  target health ${targetHf}`);
   for (const [i, s] of steps.entries()) console.log(`${i + 1}. ${s.label}`);
   if (steps.length === 0) console.log("nothing to do: the position is already at or above the target debt");
   if (mode === "plan") return;
@@ -103,7 +114,7 @@ async function main(): Promise<void> {
     console.log(`${s.id} ${receipt.status} ${explorerTx(hash)}`);
     if (receipt.status !== "success") throw new Error(`${s.id} reverted`);
   }
-  const after = await readState(who);
+  const after = await readState(who, wqieWanted);
   const hf = after.debt === 0n ? Infinity : (Number(qieIn) * price * after.cf) / Number(formatUnits(after.debt, 6));
   console.log(`debt ${formatUnits(after.debt, 6)} QUSDC  guarded health ${hf.toFixed(3)}`);
   if (!(hf >= 1.1 && hf <= 1.24)) {

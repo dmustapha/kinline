@@ -129,3 +129,8 @@ design-results/
 refs/
 DESIGN-V2/
 .next-*/
+
+# design exploration and internal audit: kept locally, not shipped
+logo-v2/
+GAP-AUDIT.md
+RECORDING-BRIEF.md
