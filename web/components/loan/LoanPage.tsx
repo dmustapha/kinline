@@ -23,7 +23,6 @@ import { DustButton } from "@/components/DustButton";
 import { SLOW_TEXT, useSlow } from "@/components/useSlow";
 import { useRescueState } from "@/components/useRescueState";
 import { useTx } from "@/components/useTx";
-import { useWallet } from "@/components/WalletProvider";
 import { BackSeatForm } from "./BackSeatForm";
 import { LoanFacts, StampRow } from "./LoanFacts";
 import { RecordedFrames } from "./RecordedFrames";
@@ -72,16 +71,16 @@ function drawingLabel(borrower: string, f: LoanFloat, key: LoanStateKey): string
 
 export function LoanPage({ borrower, tape }: { borrower: Address; tape: ReactNode }) {
   const { state: tx, run, busy, account, lastBlock } = useTx();
-  const { wrongChain } = useWallet();
   const { state, refresh } = useRescueState(borrower, account);
   const side = useSide(borrower, account, state.readAt ?? tx.phase);
   const slow = useSlow(state.loading && !state.preview);
   const share = useShareLink(borrower);
 
-  if (!KIN_VAULT) return <Wrap className="py-16"><Notice tone="warn" title="Not deployed yet">KinVault is not on mainnet yet. This page shows live health the moment it is.</Notice></Wrap>;
-  if (state.error) return <Wrap className="py-16"><Notice tone="bad" title="Could not read this loan">{state.error} <Button variant="ghost" onClick={() => void refresh()}>Check again</Button></Notice></Wrap>;
+  const title = <h1 className="sr-only">{`Loan ${shortAddress(borrower)}`}</h1>;
+  if (!KIN_VAULT) return <Wrap className="py-16">{title}<Notice tone="warn" title="Not deployed yet">KinVault is not on mainnet yet. This page shows live health the moment it is.</Notice></Wrap>;
+  if (state.error) return <Wrap className="py-16">{title}<Notice tone="bad" title="Could not read this loan">{state.error} <Button variant="ghost" onClick={() => void refresh()}>Check again</Button></Notice></Wrap>;
   const { preview, pledge, record } = state;
-  if (!preview || !pledge || !record) return <Wrap className="reserve-page py-16"><Skeleton lines={6} />{slow ? <p className="mt-3 text-sm text-dim">{SLOW_TEXT}</p> : null}</Wrap>;
+  if (!preview || !pledge || !record) return <Wrap className="reserve-page py-16">{title}<Skeleton lines={6} />{slow ? <p className="mt-3 text-sm text-dim">{SLOW_TEXT}</p> : null}</Wrap>;
 
   const reading: LoanReading = { preview, pledge, record, params: state.params, guard: state.guard, dry: state.dry, nowSeconds: Math.floor(Date.now() / 1000) };
   const key = loanStateFor(reading);
@@ -114,7 +113,7 @@ export function LoanPage({ borrower, tape }: { borrower: Address; tape: ReactNod
         </div>
         <Wrap className="ends-three relative mt-2 gap-y-12">
           <BorrowerSide plate={plate}>
-            <PlateFooter tx={tx} borrower={borrower} invite={plate.secondary?.label === share.label} needsGas={needsGas} wrongChain={wrongChain} hasAccount={account !== null} onCheck={() => void refresh()} actionable={Boolean(plate.primary?.onClick || plate.rescue.state === "lit")} />
+            <PlateFooter tx={tx} borrower={borrower} invite={plate.secondary?.label === share.label} needsGas={needsGas} hasAccount={account !== null} onCheck={() => void refresh()} actionable={Boolean(plate.primary?.onClick || plate.rescue.state === "lit")} />
           </BorrowerSide>
           <RescueGutter rescue={plate.rescue} checked={plate.rescue.state === "hidden" ? undefined : checked} />
           <div className="lg:px-2">
@@ -147,13 +146,12 @@ export function LoanPage({ borrower, tape }: { borrower: Address; tape: ReactNod
   );
 }
 
-function PlateFooter({ tx, borrower, invite, needsGas, wrongChain, hasAccount, onCheck, actionable }: {
-  tx: ReturnType<typeof useTx>["state"]; borrower: string; invite: boolean; needsGas: boolean; wrongChain: boolean; hasAccount: boolean; onCheck: () => void; actionable: boolean;
+function PlateFooter({ tx, borrower, invite, needsGas, hasAccount, onCheck, actionable }: {
+  tx: ReturnType<typeof useTx>["state"]; borrower: string; invite: boolean; needsGas: boolean; hasAccount: boolean; onCheck: () => void; actionable: boolean;
 }) {
   return (
     <div className="mt-5 space-y-3">
       {actionable && !hasAccount ? <p className="text-sm text-dim">Your wallet opens when you press. Anyone can press; it does not have to be your loan.</p> : null}
-      {wrongChain ? <Notice tone="warn" title="Your wallet is on another network">Pressing asks it to switch to QIE Mainnet first. Nothing is sent until it does.</Notice> : null}
       {needsGas ? <Notice tone="warn" title="You need a few cents of QIE for gas"><DustButton /></Notice> : null}
       <TxStatus state={tx} />
       {tx.phase === "done" && tx.hash ? <p className="text-sm"><Link href={`/evidence?tx=${tx.hash}#status-truth`}>See what the chain and the wallet tool each say about this transaction</Link></p> : null}
