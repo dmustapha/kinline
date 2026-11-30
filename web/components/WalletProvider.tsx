@@ -129,7 +129,7 @@ export function ConnectButton() {
       ) : (
         <Button variant="ghost" disabled={busy} onClick={() => void connect()}>{busy ? "Connecting" : "Connect wallet"}</Button>
       )}
-      {error ? <Notice tone="bad">{error} {needsManualAdd(errorName) ? <a href="/proof#add-chain">Add the network by hand</a> : null}</Notice> : null}
+      {error ? <Notice tone="bad">{error} {needsManualAdd(errorName) ? <a href="/evidence#add-chain">Add the network by hand</a> : null}</Notice> : null}
     </div>
   );
 }

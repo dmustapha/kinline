@@ -3,6 +3,7 @@
 // #census (ledger), #proof (deck), #status-truth (ripple), #recompute (lamp), #limits (drive). /census, /proof and
 // /status-truth redirect here (next.config.ts).
 import { headers } from "next/headers";
+import { AddChainCard } from "@/components/AddChainCard";
 import { Wrap } from "@/components/Shell";
 import { ARMED_BORROWER } from "@/lib/config";
 import { CensusBand } from "./CensusBand";
@@ -63,6 +64,9 @@ export default async function EvidencePage({ searchParams }: { searchParams: Pro
       <TruthBand initialTx={tx && /^0x[0-9a-fA-F]{64}$/.test(tx) ? tx : ""} />
       <RecomputeBand />
       <LimitsBand />
+      <section aria-label="Add QIE Mainnet" className="ground-drive border-t border-line">
+        <Wrap className="py-20"><div className="mx-auto max-w-read"><AddChainCard /></div></Wrap>
+      </section>
     </>
   );
 }

@@ -102,7 +102,7 @@ export function LedgerStrip({ rescueTxHref }: { rescueTxHref: string | null }) {
         An illustration of the rule, not a live loan. The one real rescue so far, between our own TEAM wallets, repaid 0.04564 dollars (QUSDC)
         {rescueTxHref ? <> (<a href={rescueTxHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">see the transaction</a>)</> : null}.
       </p>
-      <p className="text-sm text-dim">New to QIE? <a href="/proof#add-chain" className="inline-flex min-h-11 items-center">Add QIE Mainnet to your wallet</a> first.</p>
+      <p className="text-sm text-dim">New to QIE? <a href="/evidence#add-chain" className="inline-flex min-h-11 items-center">Add QIE Mainnet to your wallet</a> first.</p>
     </figure>
   );
 }
