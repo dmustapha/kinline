@@ -9,7 +9,7 @@
 // SAFETY: the keeper is read-only unless KEEPER_ARMED=1 is set. Unset, 0 or anything else means it can never send.
 //         KEEPER_WATCH_ONLY=0xabc,0xdef replaces the log-scanned watch list (used for dry passes on a chosen borrower).
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync, renameSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
+import { appendFileSync, linkSync, readFileSync, renameSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -51,6 +51,8 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOG_WINDOW = 8_999n; // the RPC caps eth_getLogs at 10,000 blocks
 const LOW_GAS = parseEther("0.005");
+/** Every watch-list scan re-reads this many blocks below the saved height, so a Pledged log moved by a short reorg is not missed (stress ST-KEEP-1). */
+const REORG_OVERLAP = 64n;
 const pledgedEvent = getAbiItem({ abi: kinVaultAbi, name: "Pledged" });
 
 interface Config {
@@ -93,6 +95,7 @@ interface Ctx {
 }
 
 let redactions: string[] = [];
+let myLockToken = "";
 let logFile = "";
 let stopping = false;
 
@@ -164,20 +167,51 @@ function holderAlive(text: string): number {
   return start === "" || processStart(pid) === start ? pid : 0;
 }
 
-function acquireLock(path: string): void {
+/**
+ * Takes a stale lock over by RENAMING it away (only one process can rename a given file) and re-creating it with
+ * an exclusive create, never by unlink-then-create: two keepers that both judged the same lock stale used to both
+ * delete and both start (stress ST-KEEP-3). A lock that changed between the read and the rename is put back.
+ */
+function takeOverStale(path: string, seen: string): void {
+  const grave = `${path}.stale-${process.pid}`;
   try {
-    writeFileSync(path, lockToken(), { flag: "wx" });
+    renameSync(path, grave);
+  } catch {
+    throw new Error("the lock moved while this keeper was starting, not starting");
+  }
+  const moved = readFileSync(grave, "utf8");
+  if (moved !== seen) {
+    try { linkSync(grave, path); } finally { unlinkSync(grave); }
+    throw new Error("another keeper took the lock while this one was starting, not starting");
+  }
+  unlinkSync(grave);
+  writeFileSync(path, myLockToken, { flag: "wx" }); // throws if another keeper created it first
+}
+
+function acquireLock(path: string): void {
+  myLockToken = lockToken();
+  try {
+    writeFileSync(path, myLockToken, { flag: "wx" });
     return;
   } catch {
-    const holder = holderAlive(existsSync(path) ? readFileSync(path, "utf8") : "");
+    const seen = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const holder = holderAlive(seen);
     if (holder > 0) throw new Error(`another keeper instance is running (pid ${holder})`);
-    unlinkSync(path);
-    writeFileSync(path, lockToken(), { flag: "wx" });
+    takeOverStale(path, seen);
+  }
+}
+
+/** True while the lock file still carries this process's token. A keeper that lost it stops before its next tick. */
+function holdsLock(path: string): boolean {
+  try {
+    return readFileSync(path, "utf8") === myLockToken;
+  } catch {
+    return false;
   }
 }
 
 function releaseLock(path: string): void {
-  if (existsSync(path) && readFileSync(path, "utf8") === lockToken()) unlinkSync(path);
+  if (holdsLock(path)) unlinkSync(path);
 }
 
 // ----------------------------------------------------------------------------- watch list
@@ -210,7 +244,15 @@ async function refreshWatchlist(ctx: Ctx): Promise<void> {
     return;
   }
   const head = await ctx.pc.getBlockNumber();
-  let from = BigInt(ctx.state.lastBlock) + 1n;
+  const first = ctx.cfg.deployBlock;
+  let last = BigInt(ctx.state.lastBlock);
+  if (last > head) {
+    // a saved height above the chain head (a copied state file, a fork run, a deep reorg) would skip every new block forever
+    log({ event: "STATE_AHEAD_OF_CHAIN", lastBlock: last, head, note: "rescanning from the deploy block" });
+    last = first > 0n ? first - 1n : 0n;
+  }
+  let from = last + 1n > REORG_OVERLAP ? last + 1n - REORG_OVERLAP : 0n;
+  if (from < first) from = first;
   while (from <= head && !stopping) {
     const to = from + LOG_WINDOW > head ? head : from + LOG_WINDOW;
     const logs = await ctx.pc.getLogs({ address: ctx.cfg.vault, event: pledgedEvent, fromBlock: from, toBlock: to });
@@ -252,6 +294,7 @@ async function execute(ctx: Ctx, action: Action, borrower: Address): Promise<voi
     log({ event: "DRY_RUN_OK", action, borrower, note: "WOULD PRESS, eth_call passed, nothing sent (KEEPER_ARMED is not 1)" });
     return;
   }
+  await assertNoStuckNonce(ctx);
   const hash = await ctx.wc.sendTransaction({ account: ctx.account, chain: qieMainnet, to: ctx.cfg.vault, data });
   ctx.pending.set(`${borrower}:${action}`, { hash, sentAt: Date.now() }); // kept if the wait below times out
   const receipt = await ctx.pc.waitForTransactionReceipt({ hash, timeout: ctx.cfg.receiptTimeoutMs });
@@ -259,6 +302,17 @@ async function execute(ctx: Ctx, action: Action, borrower: Address): Promise<voi
   if (receipt.status !== "success") throw new Error(`transaction ${hash} reverted`);
   const rescued = parseEventLogs({ abi: kinVaultAbi, logs: receipt.logs, eventName: "Rescued" })[0]?.args;
   log({ event: "SENT", action, borrower, tx: hash, url: explorerTx(hash), gasUsed: receipt.gasUsed, rescued });
+}
+
+/** A keeper transaction still pending (pending nonce above latest) blocks a new send, so a stuck low-fee transaction
+ * cannot have a second press stacked behind it (stress ST-KEEP-2). The send is retried after the usual backoff. */
+async function assertNoStuckNonce(ctx: Ctx): Promise<void> {
+  const address = ctx.account.address;
+  const [latest, pending] = await Promise.all([
+    ctx.pc.getTransactionCount({ address, blockTag: "latest" }),
+    ctx.pc.getTransactionCount({ address, blockTag: "pending" }),
+  ]);
+  if (pending > latest) throw new Error(`NONCE_BUSY: ${pending - latest} keeper transaction(s) still pending, not stacking another`);
 }
 
 function noteFailure(ctx: Ctx, key: string, err: unknown): void {
@@ -361,6 +415,10 @@ async function main(): Promise<void> {
   log({ event: "START", rpcNodes: cfg.rpcUrls.length, keeper: ctx.account.address, vault: cfg.vault, once: cfg.once, armed: !cfg.dryRun, watchOnly: cfg.watchOnly?.length ?? 0 });
   try {
     do {
+      if (!holdsLock(cfg.lockFile)) {
+        log({ event: "LOCK_LOST", note: "the lock file no longer carries this keeper's token, stopping before the next tick" });
+        break;
+      }
       await tick(ctx).catch((err) => log({ event: "TICK_ERROR", error: shortError(err) }));
       if (!cfg.once) await sleepInterruptible(cfg.pollSec);
     } while (!cfg.once && !stopping);
