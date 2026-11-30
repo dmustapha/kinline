@@ -8,6 +8,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Parallel builders each set NEXT_DIST_DIR so concurrent dev servers do not share one .next folder. Unset in production.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // shared/ and adapters/ live one directory above web/ (the one-way dependency flow keeps them outside the app).
   experimental: { externalDir: true },
   outputFileTracingRoot: join(here, ".."),
