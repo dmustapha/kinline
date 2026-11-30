@@ -1,6 +1,6 @@
 # The first 60 seconds
 
-1. **Open https://kinline-eta.vercel.app.** The red TEAM banner under the menu is on every page: all activity so far is ours. The headline says what a pledge can do, and the line under it quotes how old the price behind every QIELend loan was at the last recompute (over a day). The rescue pages read it live.
+1. **Open [the live app](https://kinline-eta.vercel.app).** The red TEAM banner under the menu is on every page: all activity so far is ours. The headline says what a pledge can do, and the line under it quotes how old the price behind every QIELend loan was at the last recompute (over a day). The rescue pages read it live.
 2. **Press "See loans near the line".** You land on `/app/rescue`: the loans that have had a pledge, each with a stamp read live from the vault ("No loan now", "No pledge now"). Our two TEAM positions are idle between demos, so no Rescue button is lit. The button only lights when a dry run of the exact call succeeds.
 3. **Open `/proof`.** The vault address, the deploy transaction, all 29 recorded transactions with explorer links, the refusal calls (Cooldown, then Healthy) and the TEAM wallet list. Each number has the command that recomputes it.
 4. **Open `/census`.** It recomputes from chain logs on every load: Kinline participants by tier (TEAM, funded by us, external) next to the QIELend market as context. External is empty, and the page says so.

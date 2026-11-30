@@ -104,3 +104,4 @@ design/SCORECARD.md
 web/test/design-tools/
 durability-tier.json
 DEPLOY-REPORT.md
+.env*.bak*
