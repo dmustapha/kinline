@@ -11,6 +11,8 @@ export function formatQie(raw: bigint, maxDecimals = 4): string {
 }
 
 const MAX_UINT256 = 2n ** 256n - 1n;
+/** Pledge amounts are stored as uint128 on chain; nothing anyone can type above this is a real amount. */
+const MAX_UINT128 = 2n ** 128n - 1n;
 
 /** Health factors are 1e18-scaled on chain. The vault reports uint256 max for a borrower with no loan. */
 export function formatHealth(raw: bigint): string {
@@ -73,6 +75,8 @@ export function validateAmount(text: string, decimals: number): AmountCheck {
   const raw = parseUnitsSafe(clean, decimals);
   if (raw === null) return { ok: false, message: `Use at most ${decimals} digits after the point.` };
   if (raw === 0n) return { ok: false, message: "Type an amount above zero." };
+  // A 78-digit amount is a plain decimal but no chain value can hold it; refuse it here instead of failing in the encoder (stress ST-FE-1).
+  if (raw > MAX_UINT128) return { ok: false, message: "That amount is far too large." };
   return { ok: true, raw };
 }
 

@@ -4,7 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Address, EIP1193Provider } from "viem";
-import { discoverWallets, ensureChain1990, isQieChain, requestAccount, restoreAccount, type DiscoveredWallet } from "@/lib/wallet";
+import { accountFromEvent, discoverWallets, ensureChain1990, isQieChain, requestAccount, restoreAccount, type DiscoveredWallet } from "@/lib/wallet";
 import { explainError, needsManualAdd } from "@/lib/errors";
 import { shortAddress } from "@/lib/format";
 import { Button, Notice } from "./ui";
@@ -62,7 +62,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const provider = selected?.provider;
     if (!provider?.on) return;
-    const onAccounts = (accs: unknown) => setAccount((Array.isArray(accs) ? (accs[0] as Address | undefined) : undefined) ?? null);
+    // A wallet event is untrusted input (stress ST-FE-2): only a real address becomes the account, anything else disconnects.
+    const onAccounts = (accs: unknown) => setAccount(accountFromEvent(accs));
     const onChain = (chainId: unknown) => setWrongChain(!isQieChain(chainId));
     provider.on("accountsChanged", onAccounts);
     provider.on("chainChanged", onChain);

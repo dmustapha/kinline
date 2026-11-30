@@ -1,7 +1,7 @@
 // File: web/lib/wallet.ts
 // Browser wallet layer: EIP-6963 discovery (QIE Wallet, MetaMask and any other announced provider), connect,
 // and add or switch to chain 1990. [UNVERIFIED end to end on a real QIE Wallet: risk U2, tested with MetaMask-class providers only in spec].
-import { createWalletClient, custom, type Address, type AddEthereumChainParameter, type EIP1193Provider } from "viem";
+import { createWalletClient, custom, isAddress, type Address, type AddEthereumChainParameter, type EIP1193Provider } from "viem";
 import { qieMainnet } from "@adapters/qie/chain";
 import { QIE_EXPLORER_URL, QIE_RPC_URL } from "@adapters/qie/chain";
 
@@ -38,8 +38,7 @@ export function discoverWallets(onFound: (w: DiscoveredWallet) => void): () => v
 }
 
 export async function requestAccount(provider: EIP1193Provider): Promise<Address> {
-  const accounts = (await provider.request({ method: "eth_requestAccounts" })) as Address[];
-  const first = accounts[0];
+  const first = accountFromEvent(await provider.request({ method: "eth_requestAccounts" }));
   if (!first) throw new Error("The wallet returned no account.");
   return first;
 }
@@ -99,11 +98,16 @@ export function isQieChain(chainId: unknown): boolean {
  */
 export async function restoreAccount(provider: EIP1193Provider): Promise<{ account: Address; onQie: boolean } | null> {
   try {
-    const accounts = (await provider.request({ method: "eth_accounts" })) as Address[];
-    const first = accounts[0];
+    const first = accountFromEvent(await provider.request({ method: "eth_accounts" }));
     if (!first) return null;
     return { account: first, onQie: isQieChain(await provider.request({ method: "eth_chainId" })) };
   } catch {
     return null;
   }
+}
+
+/** The account an accountsChanged event names, or null when the payload is not a list whose first entry is an address (stress ST-FE-2). */
+export function accountFromEvent(accs: unknown): Address | null {
+  const first: unknown = Array.isArray(accs) ? accs[0] : undefined;
+  return typeof first === "string" && isAddress(first, { strict: false }) ? (first as Address) : null;
 }
