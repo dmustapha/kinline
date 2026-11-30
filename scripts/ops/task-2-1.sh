@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Task 2.1: generate TEAM keys, three verified backups, register labelled addresses. Prints no key.
 set -euo pipefail
-cd .
-T=../.env.team
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." && ROOT=$PWD
+T="${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"
 if [ -s "$T" ]; then echo "env.team already exists; refusing to regenerate"; exit 1; fi
 umask 077; : > "$T"
 for n in TEAM_A TEAM_B TEAM_R1 TEAM_R2 TEAM_CALLER KEEPER DUST; do

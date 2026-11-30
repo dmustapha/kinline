@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 rec seed-wrap 0x2a0bc0aaf167c4af855f0b272f8ed869cadcf74e6c1c867aa1a250b388e4393d
 rec seed-approve 0xf76faa3c456fd409c2a301d1224227312978912e1a3b9e7cb22b90946107aa29
 rec seed-supply 0x456844124b65983272b9255d4eaf3c3c610d88387fc6780e47b4ff4147abb3aa

@@ -5,7 +5,7 @@
 # - refusal probes first (no chain write), then the single drip, then the proofs
 # Usage: drip.sh <port>      (server must already be running with the dust key: serve.sh start <port> with-dust-key)
 set -uo pipefail
-ROOT=.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PORT=${1:?port}
 P=http://127.0.0.1:$PORT
 RPC=https://rpc5mainnet.qie.digital
@@ -16,7 +16,7 @@ N=0
 # each probe gets its own caller key (x-real-ip) so the per-caller limiter does not mask the drip rules; the limiter has its own probe below
 post() { N=$((N+1)); curl -s -m 60 -w ' HTTP %{http_code}' -X POST "$P/api/dust" -H 'content-type: application/json' -H "x-real-ip: 10.77.$RANDOM.$RANDOM" -d "$1"; }
 
-. ../.env.team
+. "${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"
 DUST_ADDR=$DUST_ADDRESS
 bal() { cast balance "$1" --rpc-url $RPC; }
 
@@ -57,7 +57,7 @@ say "tx value wei: $(cast tx "$HASH" value --rpc-url $RPC)  (0.03 QIE = 30000000
 say "recipient balance after: $(bal "$RECIP") wei"
 say "dust balance after: $(bal "$DUST_ADDR") wei (before $DUST_BEFORE)"
 say "response contains the key? $(if echo "$RESP" | grep -qiF "${DUST_PRIVATE_KEY#0x}"; then echo YES-LEAK; else echo no; fi)"
-say "server log contains the key? $(if grep -qiF "${DUST_PRIVATE_KEY#0x}" ${TMPDIR:-/tmp}/wire/server.log; then echo YES-LEAK; else echo no; fi)"
+say "server log contains the key? $(if grep -qiF "${DUST_PRIVATE_KEY#0x}" ${KIN_SCRATCH:-${TMPDIR:-/tmp}}/wire/server.log; then echo YES-LEAK; else echo no; fi)"
 
 say "== second request to the same address (same server instance)"
 say "second: $(post "{\"address\":\"$RECIP\"}")"

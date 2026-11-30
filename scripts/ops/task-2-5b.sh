@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.5 step 2: TEAM-R2 pledges 0.35 QIE for TEAM-B (vault swaps via QIEDEX), then activate.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 B=$TEAM_B_ADDRESS; P='pledges(address)(address,uint128,uint40,uint40,bool)'
 echo "R2 bal before: $(cast balance $TEAM_R2_ADDRESS --rpc-url $R | xargs cast from-wei)"
 cast call $V "pledgeQIE(address)" $B --value 0.35ether --from $TEAM_R2_ADDRESS --rpc-url $R

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.5: TEAM-B live borrow, TEAM-R2 plain-QIE pledge through QIEDEX, activate. Stops on any unexpected read.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 bal
 K=$TEAM_B_PRIVATE_KEY; B=$TEAM_B_ADDRESS; F=$TEAM_B_ADDRESS
 P='pledges(address)(address,uint128,uint40,uint40,bool)'

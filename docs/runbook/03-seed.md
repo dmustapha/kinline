@@ -16,7 +16,7 @@ Every position is built by real QIELend borrows. Nothing is faked and no price i
 
 ## Commands
 ```bash
-cd .
+cd kinline   # the repository root
 SEED_ADDRESS=<team-a-address> SEED_QIE=3 SEED_TARGET_HF=1.18 pnpm seed:plan        # prints the plan, sends nothing
 rg -q 'Dami confirmed funds and spend limit' HONESTY-LEDGER.md && KIN_SPEND_CONFIRMED=yes SEED_QIE=3 SEED_TARGET_HF=1.18 pnpm seed:execute
 ```

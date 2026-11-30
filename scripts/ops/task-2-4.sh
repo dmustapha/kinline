@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.4: TEAM-R1 pledges QUSDC for TEAM-A; activation guard then real activation.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 P='pledges(address)(address,uint128,uint40,uint40,bool)'
 echo "pre-pledge: $(cast call $V "$P" $TEAM_A_ADDRESS --rpc-url $R | tr '\n' ' ')"
 cast call $QUSDC "transfer(address,uint256)(bool)" $TEAM_R1_ADDRESS 80000 --from $TEAM_A_ADDRESS --rpc-url $R

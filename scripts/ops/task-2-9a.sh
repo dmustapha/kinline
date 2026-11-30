@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.9 steps 1,2,4: TEAM-A buys missing QUSDC (0.30 QIE), repays in full, TEAM-CALLER releases, then both borrowers unwind collateral.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 A=$TEAM_A_ADDRESS; C=$TEAM_CALLER_ADDRESS; MAX=$(cast max-uint); P='pledges(address)(address,uint128,uint40,uint40,bool)'
 chk() { echo "$1 debt $(cast call $QQ 'borrowBalanceStored(address)(uint256)' $A --rpc-url $R) recs $(cast call $V 'records(address)(uint32,uint32,uint128)' $A --rpc-url $R | tr '\n' ' ') cap $(cast call $V 'pledgeCap(address)(uint256)' $A --rpc-url $R | awk '{print $1}') pledge $(cast call $V "$P" $A --rpc-url $R | tr '\n' ' ') Aqusdc $(cast call $QUSDC 'balanceOf(address)(uint256)' $A --rpc-url $R | awk '{print $1}') R1qusdc $(cast call $QUSDC 'balanceOf(address)(uint256)' $TEAM_R1_ADDRESS --rpc-url $R | awk '{print $1}')"; }
 send() { local lbl=$1; shift; local rc t; rc=$(cast send "$@" --json); t=$(echo "$rc" | jq -r .transactionHash); echo "$lbl tx $t status $(echo "$rc" | jq -r .status)"; rec $lbl $t; LAST=$t; LASTRC=$rc; }
@@ -28,4 +28,4 @@ for W in A B; do eval K=\$TEAM_${W}_PRIVATE_KEY; eval AD=\$TEAM_${W}_ADDRESS
   send $(echo $W | tr A-Z a-z)-unwrap $WQIE "withdraw(uint256)" $U --private-key $K --rpc-url $R
   echo "$W qie $(cast balance $AD --rpc-url $R | xargs cast from-wei) QW left $(cast call $QW 'balanceOf(address)(uint256)' $AD --rpc-url $R | awk '{print $1}') debt $(cast call $QQ 'borrowBalanceStored(address)(uint256)' $AD --rpc-url $R | awk '{print $1}')"
 done
-bash ./scripts/ops/team-bal.sh; bal || true
+bash "$(dirname "${BASH_SOURCE[0]}")/team-bal.sh"; bal || true

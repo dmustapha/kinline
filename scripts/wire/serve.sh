@@ -4,9 +4,10 @@
 # With "with-dust-key" the dust signer key is loaded from the team env file INSIDE this script and exported only to the
 # server process; it is never printed. The pid file lets `stop` kill exactly what this script started.
 set -euo pipefail
-ROOT=.
-PIDFILE=${TMPDIR:-/tmp}/wire/server.pid
-LOG=${TMPDIR:-/tmp}/wire/server.log
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PIDFILE=${KIN_SCRATCH:-${TMPDIR:-/tmp}}/wire/server.pid
+LOG=${KIN_SCRATCH:-${TMPDIR:-/tmp}}/wire/server.log
+mkdir -p "$(dirname "$PIDFILE")"
 
 case "${1:-}" in
   start)
@@ -14,7 +15,7 @@ case "${1:-}" in
     if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then echo "port $PORT is busy, refusing"; exit 2; fi
     if [ "${3:-}" = "with-dust-key" ]; then
       # no `set -a`: only the dust key is exported to the server, the TEAM and keeper keys in the same file stay unexported
-      . ../.env.team
+      . "${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"
       export DUST_PRIVATE_KEY
       export DRIP_ENABLED=true DRIP_TOTAL_CAP_QIE=0.30
     else

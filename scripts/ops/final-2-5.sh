@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 ledger team-b-supply-2qie n/a "$TEAM_B_ADDRESS" "qWQIE collateral" 0 0 "Task 2.5 internal TEAM-B spend, no deployer outflow"
 ledger pledge-qie 0x4a160d61e61186bbbe52810627d0f7d3ba5075d2a3589908488c8c081aaed434 "$TEAM_R2_ADDRESS" "$V" 0.35 0 "Task 2.5 swapped by vault to 0.05872 QUSDC pledge"
 bal

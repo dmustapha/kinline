@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.9 step 3: TEAM-B swaps 0.02 QIE for dust QUSDC, repays in full, TEAM-CALLER releases, remainder to TEAM-R2.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 B=$TEAM_B_ADDRESS; C=$TEAM_CALLER_ADDRESS; MAX=$(cast max-uint); P='pledges(address)(address,uint128,uint40,uint40,bool)'
 chk() { echo "$1 debt $(cast call $QQ 'borrowBalanceStored(address)(uint256)' $B --rpc-url $R) recs $(cast call $V 'records(address)(uint32,uint32,uint128)' $B --rpc-url $R | tr '\n' ' ') pledge $(cast call $V "$P" $B --rpc-url $R | tr '\n' ' ') Bqusdc $(cast call $QUSDC 'balanceOf(address)(uint256)' $B --rpc-url $R | awk '{print $1}') R2qusdc $(cast call $QUSDC 'balanceOf(address)(uint256)' $TEAM_R2_ADDRESS --rpc-url $R | awk '{print $1}')"; }
 send() { local lbl=$1; shift; local rc; rc=$(cast send "$@" --json); local t; t=$(echo "$rc" | jq -r .transactionHash); echo "$lbl tx $t status $(echo "$rc" | jq -r .status)"; rec $lbl $t; echo "$rc" > /tmp/.lastrc 2>/dev/null || true; LAST=$t; }
@@ -21,4 +21,4 @@ RC=$(cast send $V "release(address)" $B --private-key $TEAM_CALLER_PRIVATE_KEY -
 T=$(echo "$RC" | jq -r .transactionHash); echo "release-b tx $T status $(echo "$RC" | jq -r .status)"; rec release-b $T
 echo "release logs: $(echo "$RC" | jq -c '[.logs[]|select(.address|ascii_downcase=="'$(echo $V|tr A-Z a-z)'")|{t:.topics,d:.data}]')"
 chk AFTER-RELEASE
-bash ./scripts/ops/team-bal.sh
+bash "$(dirname "${BASH_SOURCE[0]}")/team-bal.sh"

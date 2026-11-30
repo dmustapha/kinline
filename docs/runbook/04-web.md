@@ -2,7 +2,7 @@
 
 ## Local
 ```bash
-cd .
+cd kinline   # the repository root
 pnpm typecheck && pnpm test:web
 pnpm build:web
 pnpm --filter @kinline/web exec next start -p 3917 &     # a free port; kill it when done (kill %1)

@@ -7,12 +7,12 @@
 #   failover   QIE_RPC_URLS lists a dead local port first, then the official nodes
 #   health     runs healthcheck.sh against the state the last run left (lock must be gone: one-shot exits)
 set -uo pipefail
-ROOT=.
-SCR=${TMPDIR:-/tmp}/wire/keeper
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SCR=${KIN_SCRATCH:-${TMPDIR:-/tmp}}/wire/keeper
 mkdir -p "$SCR"
 RPC=https://rpc5mainnet.qie.digital
 SCENARIO=${1:?scenario}
-. ../.env.team
+. "${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"
 KEEPER_ADDR=$KEEPER_ADDRESS
 export KEEPER_PRIVATE_KEY
 unset KEEPER_ARMED KEEPER_WATCH_ONLY QIE_RPC_URL QIE_RPC_URLS

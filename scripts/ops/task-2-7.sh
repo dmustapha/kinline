@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.7: REAL rescue of TEAM-A pressed by TEAM-CALLER. Aborts before sending unless dry run succeeds, age >= 3600s and guard agrees.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 A=$TEAM_A_ADDRESS; C=$TEAM_CALLER_ADDRESS
 ARMED=$(date -u -j -f '%Y-%m-%dT%H:%M:%SZ' 2026-11-29T16:04:58Z +%s); AGE=$(( $(date -u +%s) - ARMED ))
 echo "age since armed: ${AGE}s"; [ "$AGE" -ge 3660 ] || { echo "TOO EARLY"; exit 2; }

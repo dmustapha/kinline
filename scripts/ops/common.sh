@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared shell setup for Phase 2 ops scripts (PLAN.md Phase 2 header). Loads keys from gitignored env files, never echoes them.
-cd . || exit 1
-set -a; . ../.env; [ -f ../.env.team ] && . ../.env.team; set +a
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." && ROOT=$PWD || exit 1
+set -a; . "${KIN_SECRETS_DIR:-$ROOT/..}/.env"; [ -f "${KIN_SECRETS_DIR:-$ROOT/..}/.env.team" ] && . "${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"; set +a
 export R=https://rpc5mainnet.qie.digital V=$(jq -r .kinVault deployments/mainnet.json)
 export QUSDC=0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5 QQ=0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542 QW=0x25A9bD97C90161A622a75A4Fd87ea0e7507324CA
 export COMP=0x69a31E3D361C69B37463aa67Ef93067dC760fBD4 ROUTER=0x08cd2e72e156D8563B4351eb4065C262A9f553Ef WQIE=0x0087904D95BEe9E5F24dc8852804b547981A9139

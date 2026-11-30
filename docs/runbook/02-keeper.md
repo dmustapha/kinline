@@ -5,9 +5,9 @@ The keeper wakes every 60 seconds, reads KinVault, and presses only `activate`, 
 ## S4 Local, under tmux
 Long-running by design. Start, check, and kill:
 ```bash
-cd .
+cd kinline   # the repository root
 pnpm --filter @kinline/keeper dry                         # dry mode: reads and decides, never sends
-tmux new -d -s kinline-keeper 'cd . && pnpm keeper'
+tmux new -d -s kinline-keeper -c "$PWD" 'pnpm keeper'
 sleep 70; bash scripts/keeper/healthcheck.sh              # HEALTHY: keeper pid <n>, state fresh within 5 minutes
 tmux kill-session -t kinline-keeper                       # stop
 ```

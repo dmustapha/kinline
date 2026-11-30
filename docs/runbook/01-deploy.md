@@ -9,7 +9,7 @@ KinVault is live: `0xedf560be4cd840f4cf1b31f980567e9ee9d67873` on QIE mainnet (c
 
 ## Dry run, then broadcast
 ```bash
-cd .
+cd kinline   # the repository root
 bash scripts/deploy-mainnet.sh                                   # dry run, sends nothing
 rg -q 'Dami confirmed funds and spend limit' HONESTY-LEDGER.md && KIN_SPEND_CONFIRMED=yes bash scripts/deploy-mainnet.sh --broadcast 2>&1 | tail -14
 ```

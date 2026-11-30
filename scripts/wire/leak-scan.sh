@@ -2,15 +2,15 @@
 # Wire: prove none of the real keys (dust, keeper, TEAM, deployer) appears in the built client bundle, the build output,
 # the wire evidence files or the server log. Keys are loaded INSIDE this script and only COUNTS are printed.
 set -uo pipefail
-ROOT=.
-. ../.env.team
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"
 total=0
 check() { # name value
   local name=$1 val=$2
   [ -n "$val" ] || { echo "$name: (not set in env files)"; return; }
   local hex=${val#0x}
   local hits=0
-  for d in "$ROOT/web/.next" "$ROOT/wire-results" "$ROOT/scripts" "$ROOT/deployments" "$ROOT/evidence" "$ROOT/docs" "$ROOT/submission" "${TMPDIR:-/tmp}/wire/server.log"; do
+  for d in "$ROOT/web/.next" "$ROOT/wire-results" "$ROOT/scripts" "$ROOT/deployments" "$ROOT/evidence" "$ROOT/docs" "$ROOT/submission" "${KIN_SCRATCH:-${TMPDIR:-/tmp}}/wire/server.log"; do
     [ -e "$d" ] || continue
     n=$(grep -rIliF "$hex" "$d" 2>/dev/null | wc -l | tr -d ' ')
     hits=$((hits + n))

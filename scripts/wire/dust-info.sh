@@ -2,7 +2,8 @@
 # Wire helper: read-only facts about the dust wallet. Loads the team env file INSIDE this script; prints addresses and
 # balances only, never a key.
 set -euo pipefail
-ENVFILE=../.env.team
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ENVFILE="${KIN_SECRETS_DIR:-$ROOT/..}/.env.team"
 RPC=https://rpc5mainnet.qie.digital
 set -a; . "$ENVFILE"; set +a
 DERIVED=$(cast wallet address --private-key "$DUST_PRIVATE_KEY")

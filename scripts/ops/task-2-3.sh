@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.3: build TEAM-A near-line position. Steps 1-2 always; step 3 only with EXECUTE=yes.
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 echo "balance:"; bal
 echo "borrowGuardianPaused qQUSDC: $(cast call $COMP 'borrowGuardianPaused(address)(bool)' $QQ --rpc-url $R)"
 echo "mintGuardianPaused qWQIE:    $(cast call $COMP 'mintGuardianPaused(address)(bool)' $QW --rpc-url $R)"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Task 2.2: fund TEAM wallets from the deployer. Exact plan amounts; idempotent (skips wallets with a fundingTx).
 set -euo pipefail
-. ./scripts/ops/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 echo "before:"; bal
 fund() { # NAME ADDR AMOUNT
   local done tx

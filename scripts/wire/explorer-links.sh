@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wire 4.2c: every address and transaction hash cited in the judge-facing docs resolves on the explorer (page 200 and API v2 knows it).
 # Read-only. Prints counts and every failing item.
-ROOT=.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 B=https://mainnet.qie.digital
 FILES="$ROOT/PROOF.md $ROOT/JUDGE.md $ROOT/CLAIMS.md $ROOT/SUBMISSION_STATUS.md $ROOT/submission/proof.md $ROOT/deployments/mainnet.json $ROOT/team-wallets.json"
 TXS=$(cat $FILES 2>/dev/null | grep -o -E '0x[0-9a-fA-F]{64}' | tr 'A-F' 'a-f' | sort -u)
