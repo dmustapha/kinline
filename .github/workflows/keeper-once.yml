@@ -8,7 +8,7 @@ permissions:
   contents: read
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/5 * * * *"  # re-registered 2026-11-30 (no scheduled run had fired yet)
   workflow_dispatch: {}
 concurrency:
   group: keeper-once
