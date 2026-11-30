@@ -74,6 +74,13 @@ export interface FloatProps {
   showValue?: boolean;
   /** Play the one-time settle on mount (landing hero only). */
   settle?: boolean;
+  /** Stagger for the settle, in ms (the board orders it lowest float first). */
+  delay?: number;
+  /** Rule values for the zone (defaults 1.25 and 1.5). */
+  trigger?: number;
+  target?: number;
+  /** Draw the zone marks under the float: guide to the water, clearance tick, reflection, lamp spot. Default true. */
+  marks?: boolean;
 }
 
 export interface RopeProps {
@@ -85,6 +92,10 @@ export interface RopeProps {
   /** y of the float's top ring. */
   floatY: number;
   pledgeLeft?: string;
+  /** Draw the taut rope in once (pending to active, or on a settling harbour). Reduced motion shows it drawn. */
+  draw?: boolean;
+  /** Delay for the draw, in ms. */
+  delay?: number;
 }
 
 export interface HandHoldProps {

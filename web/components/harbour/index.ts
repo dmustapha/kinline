@@ -5,7 +5,7 @@ export { Float } from "./Float";
 export { Rope, Cleat } from "./Rope";
 export { HandHold } from "./HandHold";
 export { MoneyRope } from "./MoneyRope";
-export { Tape } from "./Tape";
+export { Tape, TAPE_KIND_WORD, explorerBlock } from "./Tape";
 export { ActionPlate } from "./ActionPlate";
 export { BackSeat } from "./BackSeat";
 export * from "./geometry";

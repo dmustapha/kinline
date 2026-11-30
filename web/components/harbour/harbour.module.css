@@ -1,0 +1,54 @@
+/* File: web/components/harbour/harbour.module.css
+   Harbour motion and interaction (DESIGN-V2/motion.json). Every drawing renders its SETTLED frame by default; motion is
+   layered on only inside prefers-reduced-motion: no-preference, plays once on mount (or once on first view for the money
+   rope), and never loops. Colours come from theme tokens only. */
+
+/* Board links: a quiet ring around the float, sodium on focus. No scale, no lift. */
+.link { outline: none; cursor: pointer; }
+.hit { fill: transparent; stroke: transparent; stroke-width: 1.5; transition: stroke 120ms ease; }
+.link:hover .hit { stroke: var(--color-line-strong); }
+.link:focus-visible .hit { stroke: var(--color-sodium); stroke-width: 2.4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One orchestrated settle per object: the float drops 14px onto its height, then its rope draws in, then the
+     hand-hold glows (global .hold-glow, three breaths). --d staggers floats lowest first. */
+  .settle {
+    animation: settle 900ms var(--ease-settle) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .draw {
+    stroke-dasharray: 1;
+    animation: draw var(--duration-reveal) var(--ease-settle) both;
+    animation-delay: calc(var(--d, 0ms) + 500ms);
+  }
+  .appear {
+    animation: appear var(--duration-state) var(--ease-settle) both;
+    animation-delay: calc(var(--d, 0ms) + 900ms);
+  }
+
+  /* The rescue haul (money rope), 2.2 s once on first view: body rope, then the float rises, then the strands split,
+     then the figures stamp. .armed hides the unplayed frame only once JS has confirmed it will play. */
+  .armed:not(.play) .h1,
+  .armed:not(.play) .h2,
+  .armed:not(.play) .h3 { stroke-dashoffset: 1; }
+  .armed:not(.play) .h4,
+  .armed:not(.play) .h5 { opacity: 0; }
+  .h1, .h2, .h3 { stroke-dasharray: 1; }
+  .play .h1 { animation: draw 880ms var(--ease-settle) both; }
+  .play .h4 { animation: rise 480ms var(--ease-settle) 880ms both; }
+  .play .h2 { animation: draw 530ms var(--ease-settle) 1360ms both; }
+  .play .h3 { animation: draw 530ms var(--ease-settle) 1440ms both; }
+  .play .h5 { animation: stamp 320ms var(--ease-stamp) 1890ms both; }
+}
+
+.h4, .h5 { transform-box: fill-box; transform-origin: center; }
+
+@keyframes settle {
+  0% { transform: translateY(-14px); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
