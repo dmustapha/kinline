@@ -63,6 +63,10 @@ scripts/wire/build-state.py
 *-REPORT.md
 *-RESULTS.md
 STRESS-TEST-PLAN.md
+TESTING-PLAN.md
+.headline-sla.json
+screenshots/
+livetest-results/
 ARCHITECTURE.md
 AUDIENCE-CONTRACT.md
 COMPLIANCE-AUDIT-*.md

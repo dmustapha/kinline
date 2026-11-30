@@ -250,7 +250,7 @@ With no environment set, the app reads the committed `deployments/mainnet.json`,
 |---|---|---|
 | Contract, mainnet fork (68) | `pnpm test:contracts` | The deployed bytecode at its real address: pledge, activate, rescue, release and refund paths; QIELend codes 12, 13 and 9 revert; the ABI has no destination-taking function; 21 adversarial classes (pool dump and pump around a rescue, stale-feed boundary, slot squatting, reentrancy through the real router, record gaming), each with a loss bound |
 | Keeper and drip core (60 pass, 1 skipped) | `pnpm test:ts` | The keeper presses only the three allowed actions, never sends unarmed, survives a corrupt or future state file, a reorg, a stuck nonce and a lost lock; the drip cap holds at exactly 0.30 QIE |
-| Web unit (320 pass, 11 skipped) | `pnpm test:web` | Health maths, the dry-run gate, the byte-for-byte builder check, the census tiers, the drip route under abuse, the status-truth decoder, copy rules (no em dashes in shipped text), design tokens |
+| Web unit (332 pass, 11 skipped) | `pnpm test:web` | Health maths, the dry-run gate, the byte-for-byte builder check, the census tiers, the drip route under abuse, the status-truth decoder, copy rules (no em dashes in shipped text), design tokens |
 | Live, read-only (12) | `pnpm test:web:live` | The same code against QIE mainnet; excluded from the default gate on purpose |
 | Browser, Playwright (26 pass, 1 skipped) | `pnpm e2e` | The journeys with an injected wallet that refuses writes, five viewports, slow network and RPC failover |
 
