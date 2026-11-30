@@ -34,8 +34,8 @@ export function StatusTruthPanel({ initialTx }: { initialTx: string }) {
     <div className="mx-auto max-w-read space-y-6">
       <PageHead title="What the wallet tool says, and what the chain says" lede="QIELend answers a failed action with a code, not an error, so a transaction can mine with status 1 and still do nothing. Pick a transaction and read both answers." />
       <Card>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Real failed borrows">
-          {FAILED_BORROWS.map((h, i) => <Button key={h} variant={tx === h ? "primary" : "ghost"} onClick={() => { setTx(h); void load(h); }}>Failed borrow {i + 1}</Button>)}
+        <div className="well inline-flex flex-wrap gap-1 p-1" role="group" aria-label="Real failed borrows">
+          {FAILED_BORROWS.map((h, i) => <button type="button" key={h} className="btn seg" aria-pressed={tx === h} onClick={() => { setTx(h); void load(h); }}>Failed borrow {i + 1}</button>)}
         </div>
         <p className="mt-3 break-all font-mono text-xs text-dim">{tx}</p>
       </Card>

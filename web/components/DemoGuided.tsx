@@ -91,18 +91,18 @@ export function DemoGuided() {
     <div className="mx-auto max-w-read space-y-6">
       <PageHead title="Demo" lede="The presenter's guided run, kept apart from the user path. Every step opens the real page; nothing here changes state without a transaction." />
       <div className="well inline-flex gap-1 p-1" role="group" aria-label="Demo mode">
-        <Button variant={mode === "presenter" ? "primary" : "ghost"} aria-pressed={mode === "presenter"} onClick={() => setMode("presenter")}>Presenter guided run</Button>
-        <Button variant={mode === "judge" ? "primary" : "ghost"} aria-pressed={mode === "judge"} onClick={() => setMode("judge")}>Judge try (optional)</Button>
+        <button type="button" className="btn seg" aria-pressed={mode === "presenter"} onClick={() => setMode("presenter")}>Presenter guided run</button>
+        <button type="button" className="btn seg" aria-pressed={mode === "judge"} onClick={() => setMode("judge")}>Judge try (optional)</button>
       </div>
       <Notice tone={banner.tone} title="State of the staged position">{banner.text}</Notice>
       <p className="text-xs text-faint">The staged wallets are TEAM wallets, labelled. The position was built by real borrowing earlier; no price was moved. Last read {state.readAt ? new Date(state.readAt).toISOString().slice(11, 19) + " UTC" : "n/a"}. <Button variant="ghost" onClick={() => void refresh()}>Re-check now</Button></p>
 
       {mode === "presenter" ? (
         <ol className="sheet divide-y divide-line">
-          <Step n={1} title="The honest census" say={say[1]}><LinkButton href="/census">Open the census</LinkButton></Step>
-          <Step n={2} title="A guided borrow" say={say[2]}><LinkButton href="/app/borrow">Open borrow</LinkButton></Step>
-          <Step n={3} title="A backer pledges" say={say[3]}><LinkButton href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
-          <Step n={4} title="The contradiction, a 10-second beat" say={say[4]}><LinkButton href={`/status-truth?tx=${FAILED_BORROWS[0]}`}>Open status-truth</LinkButton></Step>
+          <Step n={1} title="The honest census" say={say[1]}><LinkButton variant="ghost" href="/census">Open the census</LinkButton></Step>
+          <Step n={2} title="A guided borrow" say={say[2]}><LinkButton variant="ghost" href="/app/borrow">Open borrow</LinkButton></Step>
+          <Step n={3} title="A backer pledges" say={say[3]}><LinkButton variant="ghost" href={target ? `/app/pledge?borrower=${target}` : "/app/pledge"}>Open pledge</LinkButton></Step>
+          <Step n={4} title="The contradiction, a 10-second beat" say={say[4]}><LinkButton variant="ghost" href={`/status-truth?tx=${FAILED_BORROWS[0]}`}>Open status-truth</LinkButton></Step>
           <Step n={5} title="Press Rescue" say={say[5]}>
             {!preview ? <Skeleton lines={1} /> : <p className="w-full text-sm">{sentence ?? `Not available right now: ${state.dry?.reason?.body ?? "a rescue is not allowed for this position."}`}</p>}
             <Button disabled={!ready || !account || busy} onClick={() => void press()}>{account ? "Press Rescue" : "Connect the presenter wallet first"}</Button>
@@ -112,8 +112,8 @@ export function DemoGuided() {
           <Step n={6} title="The second press is refused" say={say[6]}>
             <p className="text-sm text-dim">Live dry run now: {state.dry ? (state.dry.ok ? "would go through" : state.dry.reason?.body) : "reading"}</p>
           </Step>
-          <Step n={7} title="Repay in full, the pledge goes home" say={say[7]}><LinkButton href="/app/borrow">Repay</LinkButton>{target ? <LinkButton variant="ghost" href={`/rescue/${target}`}>Release</LinkButton> : null}</Step>
-          <Step n={8} title="Recompute the census" say={say[8]}><LinkButton href="/census">Open the census</LinkButton></Step>
+          <Step n={7} title="Repay in full, the pledge goes home" say={say[7]}><LinkButton variant="ghost" href="/app/borrow">Repay</LinkButton>{target ? <LinkButton variant="ghost" href={`/rescue/${target}`}>Release</LinkButton> : null}</Step>
+          <Step n={8} title="Recompute the census" say={say[8]}><LinkButton variant="ghost" href="/census">Open the census</LinkButton></Step>
         </ol>
       ) : (
         <Card>

@@ -14,10 +14,10 @@ const SWATCHES = [
 ];
 
 const STATES = [
-  { hf: 0.92, title: "Under 1.0 on the guarded price", lift: false },
-  { hf: 1.13, title: "Under the rescue line, a rescue is allowed (dashed lift to the target)", lift: true },
-  { hf: 1.39, title: "Between the line and the target", lift: false },
-  { hf: 1.62, title: "Above the target, settled", lift: false },
+  { hf: 0.95, title: "Under 1.0 on the guarded price, no pledge: nothing can lift it", lift: false, pledge: null, receipt: null },
+  { hf: 1.13, title: "Under the rescue line with an active pledge: the cord is taut and a rescue is allowed (dashed lift)", lift: true, pledge: { left: 0.8, active: true }, receipt: null },
+  { hf: 1.39, title: "Between the line and the target, pledge waiting for activation (dashed cord)", lift: false, pledge: { left: 1, active: false }, receipt: null },
+  { hf: 1.51, title: "Rescued: on the double rule, the pledge drained by what it repaid, the receipt stamped", lift: false, pledge: { left: 0.55, active: true }, receipt: "repaid 0.0456" },
 ];
 
 export default function SkinPage() {
@@ -30,7 +30,7 @@ export default function SkinPage() {
           {STATES.map((s) => (
             <div key={s.hf}>
               <p className="mb-1 text-sm text-faint">{s.title}</p>
-              <HealthGauge hf={s.hf} lift={s.lift} />
+              <HealthGauge hf={s.hf} lift={s.lift} pledge={s.pledge} receipt={s.receipt} />
             </div>
           ))}
         </div>

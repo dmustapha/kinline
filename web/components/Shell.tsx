@@ -27,7 +27,7 @@ function NavLink({ href, label, quiet, active }: { href: string; label: string; 
   const tone = active ? "text-text" : quiet ? "text-faint hover:text-text" : "text-dim hover:text-text";
   return (
     <Link href={href} aria-current={active ? "page" : undefined}
-      className={`group relative inline-flex min-h-11 items-center px-2 text-sm no-underline transition-colors ${tone}`}>
+      className={`group relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm no-underline transition-colors ${tone}`}>
       {label}
       <span aria-hidden="true" className={`absolute inset-x-2 bottom-2 h-1 border-y border-amber transition-opacity ${active ? "opacity-100" : "opacity-0 group-hover:opacity-50"}`} />
     </Link>
@@ -46,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Kinline
         </Link>
         <div className="order-last flex w-full items-center gap-x-1 sm:order-none sm:w-auto">
-          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-1">
+          <nav aria-label="Main" className="-mx-2 flex items-center gap-x-1 overflow-x-auto sm:mx-0 sm:flex-wrap sm:overflow-visible">
             {TASKS.map((n) => <NavLink key={n.href} {...n} active={isActive(n.href)} />)}
             <span aria-hidden="true" className="mx-2 h-5 w-px bg-line" />
             {PROOF.map((n) => <NavLink key={n.href} {...n} quiet active={isActive(n.href)} />)}

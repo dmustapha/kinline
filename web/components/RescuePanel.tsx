@@ -17,7 +17,7 @@ import {
 import { teamLabel } from "@/lib/team";
 import { publicClient } from "@/lib/chain";
 import { Button, Card, Details, Notice, Pill, SheetTitle, Skeleton, TxLink } from "./ui";
-import { HealthGauge } from "./HealthGauge";
+import { HealthGauge, LedgerRules, type GaugePledge } from "./HealthGauge";
 import { DustButton } from "./DustButton";
 import { TxStatus } from "./TxStatus";
 import { Who } from "./Who";
@@ -28,12 +28,22 @@ import { useTx } from "./useTx";
 interface LedgerRow { caller: string; repaid: string; tip: string; tx: string; borrower: string }
 
 /** The gauge, or the plain reason it is not drawn (F-2, C-4): an unreadable health is never painted as 0. */
-export function HealthView({ preview, guard, params, lift = false }: { preview: Preview; guard: GuardView | null; params: VaultParams | null; lift?: boolean }) {
+export function HealthView({ preview, guard, params, lift = false, pledge = null, receipt = null }: {
+  preview: Preview; guard: GuardView | null; params: VaultParams | null; lift?: boolean; pledge?: GaugePledge | null; receipt?: string | null;
+}) {
   const reading = healthReading(preview.hf, preview.debt, params?.triggerHf);
-  if (reading.kind === "no-loan") return <div><div aria-hidden="true" className="relative h-16"><div className="absolute inset-x-0 top-1/2 h-px bg-line-strong" /></div><p className="text-lg text-dim">This address has no loan on QIELend right now.</p></div>;
+  if (reading.kind === "no-loan") {
+    return (
+      <div>
+        <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full"><LedgerRules /></svg>
+        <p className="mt-3 text-xl text-text">This address has no loan on QIELend right now.</p>
+        <p className="mt-1 text-sm text-dim">Nothing sits on the ledger. If it borrows again and a backer&apos;s pledge is active, its health is drawn here between the two rules.</p>
+      </div>
+    );
+  }
   if (reading.kind === "unreadable") return <Notice tone="warn" title="Health not shown">{UNREADABLE_COPY[unreadableCause(guard)]}</Notice>;
   const band = params ? { trigger: Number(params.triggerHf) / 1e18, target: Number(params.targetHf) / 1e18 } : {};
-  return <HealthGauge hf={reading.value} {...band} lift={lift} />;
+  return <HealthGauge hf={reading.value} {...band} lift={lift} pledge={pledge} receipt={receipt} />;
 }
 
 function Ledger({ ledger, pendingTx }: { ledger: LedgerRow[] | null; pendingTx: string | null }) {
@@ -47,6 +57,13 @@ function Ledger({ ledger, pendingTx }: { ledger: LedgerRow[] | null; pendingTx: 
       {indexing ? <p className="mt-2 text-xs text-dim">The explorer is still indexing this rescue; it appears here once it catches up. Press Check again in a moment.</p> : null}
     </Card>
   );
+}
+
+const PLEDGE_WORDS: Record<string, string> = { none: "No pledge yet", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" };
+
+function recordWords(rescued: number | bigint, released: number | bigint): string {
+  const times = (n: number | bigint) => (Number(n) === 0 ? "never" : Number(n) === 1 ? "once" : `${n} times`);
+  return `Rescued ${times(rescued)}, released ${times(released)}`;
 }
 
 function rulesLine(params: VaultParams | null): string {
@@ -85,6 +102,8 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
   const canPress = preview.allowed && dry?.ok === true;
   const needsGas = account !== null && gas !== null && gas < 3_000_000_000_000_000n;
   const feed = feedSentence(guard);
+  const lastRow = ledger?.at(-1);
+  const lastRepaid = lastRow ? formatUsdc(BigInt(lastRow.repaid)) : null;
 
   async function send(fn: "rescue" | "release" | "refund") {
     const hash = await run({ to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: fn, args: [borrower] }) });
@@ -94,18 +113,22 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
   }
 
   return (
-    <div className="mx-auto max-w-drive space-y-6">
+    <div className="space-y-6">
       <div>
-        <p className="text-sm text-faint">One loan on QIELend, read live from the chain</p>
-        <h1 className="mt-1 text-3xl font-medium">Loan of <span className="font-mono text-2xl">{shortAddress(borrower)}</span></h1>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <p className="text-sm text-faint">One loan on QIELend, read live from the chain. Amounts are in QUSDC, QIE&apos;s dollar coin.</p>
+        <h1 className="mt-1 text-3xl font-medium">This loan&apos;s line</h1>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="stamp font-mono text-dim" title={borrower}>{shortAddress(borrower)}</span>
           {label ? <Pill tone="warn">{label}, our own wallet</Pill> : null}
-          <Pill tone={pstate === "active" ? "good" : "neutral"}>pledge: {pstate}</Pill>
-          <Pill>record: {record.rescued} rescued, {record.released} released</Pill>
+          <Pill tone={pstate === "active" ? "good" : "neutral"}>{PLEDGE_WORDS[pstate] ?? `Pledge ${pstate}`}</Pill>
+          <Pill>{recordWords(record.rescued, record.released)}</Pill>
         </div>
       </div>
-      <Card plane="plate">
-        <HealthView preview={preview} guard={guard} params={params} lift={preview.allowed} />
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <Card plane="plate" className="lg:col-span-7">
+        <HealthView preview={preview} guard={guard} params={params} lift={preview.allowed}
+          pledge={pledge.amount > 0n ? { left: preview.debt > 0n ? Number(pledge.amount) / Number(preview.debt) : 1, active: pstate === "active" } : null}
+          receipt={lastRepaid ? `repaid ${lastRepaid}` : null} />
         <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 text-sm sm:grid-cols-4">
           <div><dt className="text-xs text-faint">Loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(preview.debt)}</span> QUSDC</dd></div>
           <div><dt className="text-xs text-faint">Pledge</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(pledge.amount)}</span> QUSDC</dd></div>
@@ -113,7 +136,7 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
           <div><dt className="text-xs text-faint">Backer</dt><dd>{pledge.amount === 0n ? "none" : <Who address={pledge.backer} />}</dd></div>
         </dl>
       </Card>
-      <Card>
+      <Card className="lg:col-span-5">
         {preview.allowed ? (
           <p className="text-xl leading-snug">Repay about {formatUsdc(preview.repaid)} QUSDC to move health from {formatHealth(preview.hf)} to about {params ? describeParams(params).target : "the target"}. Your tip: {formatUsdc(preview.tip)} QUSDC. QIELend must answer yes or everything is undone.</p>
         ) : (
@@ -126,12 +149,13 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
           <Button variant="ghost" onClick={() => void refresh()}>Check again</Button>
         </div>
         {end === "wait" ? <p className="mt-3 text-sm text-dim">This pledge is waiting. It activates once the borrower has a loan, the borrower can decline it, and it returns to the backer if it expires.</p> : null}
-        <p className="mt-3 text-xs text-faint">Checked by a dry run of the real call {state.readAt ? `at ${new Date(state.readAt).toISOString().slice(11, 19)} UTC` : ""}. The button stays grey unless that dry run passes.</p>
+        <p className="mt-3 text-sm text-dim">Checked by rehearsing this exact press on the chain {state.readAt ? `at ${new Date(state.readAt).toISOString().slice(11, 19)} UTC` : ""}. The button stays grey unless that rehearsal passes.</p>
         {needsGas ? <div className="mt-4"><Notice tone="warn" title="You need a few cents of QIE for gas"><DustButton /></Notice></div> : null}
         <div className="mt-4"><TxStatus state={tx} /></div>
         {tx.phase === "done" && tx.hash ? <p className="mt-2 text-sm"><Link href={`/status-truth?tx=${tx.hash}`}>See what the chain and the wallet tool each say about this transaction</Link></p> : null}
         <Details summary="Technical details">Health: {preview.priceOk ? formatHealth(preview.hf) : "not shown"}, Kinline's own reading on the lower of feed and pool, not QIELend's own liquidity check. {rulesLine(params)} Contract <a href={`https://mainnet.qie.digital/address/${KIN_VAULT}`}>{shortAddress(KIN_VAULT)}</a>.</Details>
       </Card>
+      </div>
       <Ledger ledger={ledger} pendingTx={rescueTx} />
     </div>
   );

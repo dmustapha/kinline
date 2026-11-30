@@ -16,11 +16,24 @@ const COMPONENTS = [
   { name: "Official wallet tool (presentation only)", role: "Shown beside the chain's own reading on /status-truth. Not on the core path.", smoke: "The contradiction panel disappears; the loop is unaffected." },
 ];
 
+const INDEX: [string, string][] = [
+  ["contract", "Contract"], ["rescue", "The real rescue"], ["transactions", "Every transaction"], ["team", "Our own wallets"],
+  ["add-chain", "Add QIE Mainnet"], ["claims", "Numbers and recompute"], ["status-truth", "Borrows that did nothing"],
+  ["components", "QIE components"], ["limitations", "Limitations"],
+];
+
 export default function ProofPage() {
   return (
-    <div className="mx-auto max-w-read space-y-8">
+    <div>
       <PageHead title="Proof" lede="Everything a judge needs to check us without trusting us: the contract, every transaction in order, our own wallets labelled, each number with the command that recomputes it, and the limits stated plainly." />
-      <Card>
+      <div className="gap-12 lg:grid lg:grid-cols-12">
+      <nav aria-label="On this page" className="hidden lg:col-span-3 lg:block">
+        <ol className="sticky top-8 space-y-0.5 border-l border-line text-sm">
+          {INDEX.map(([id, label]) => <li key={id}><a href={`#${id}`} className="-ml-px flex min-h-11 items-center border-l border-transparent pl-4 text-dim no-underline hover:border-amber hover:text-text">{label}</a></li>)}
+        </ol>
+      </nav>
+      <div className="min-w-0 space-y-8 lg:col-span-9">
+      <Card id="contract">
         <SheetTitle>Contract</SheetTitle>
         {KIN_VAULT ? (
           <p className="mt-2 text-sm">KinVault <AddressLink address={KIN_VAULT} label={KIN_VAULT} /> {DEPLOY_TX ? <>deployed in <TxLink hash={DEPLOY_TX} /></> : null}. The explorer page shows whether the source is verified; this page does not claim it.</p>
@@ -34,7 +47,7 @@ export default function ProofPage() {
         <p className="mt-1 text-sm text-dim">A TEAM wallet in the stranger role pressed Rescue on a TEAM borrower with a TEAM-funded pledge. The vault repaid 0.04564 QUSDC of the loan through QIELend and paid the caller 0.002282 QUSDC. These are our own test wallets, not users.</p>
         {RESCUE_TX ? <p className="mt-2 text-sm">Rescue transaction <TxLink hash={RESCUE_TX} /></p> : null}
       </Card>
-      <Card id="transactions">
+      <Card id="transactions" plane="well">
         <SheetTitle>Every transaction, in order</SheetTitle>
         <p className="mt-1 text-xs text-dim">{PROOF_TXS.length} mainnet transactions from evidence/proof-txs.json. Each opens on the explorer. Recompute a status with <code>cast receipt &lt;hash&gt; status --rpc-url https://rpc5mainnet.qie.digital</code>.</p>
         <ol className="divide-y divide-line text-sm">{PROOF_TXS.map((r) => <li key={r.tx} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2"><TxLink hash={r.tx} /> <span>{r.what}</span>{r.block ? <span className="ml-auto font-mono text-xs text-faint">block {r.block}</span> : null}</li>)}</ol>
@@ -49,7 +62,7 @@ export default function ProofPage() {
       </Card>
       <AddChainCard />
       <p className="text-sm text-faint">The design kit this site is built from is on the <a href="/skin">style sheet</a>.</p>
-      <Card>
+      <Card id="claims">
         <SheetTitle>Numbers, with the command that recomputes each one</SheetTitle>
         <p className="mt-1 text-xs text-dim">Snapshot at block {CLAIMS.block} from evidence/claims.json. Live recompute: <code>pnpm verify-claims</code> or <a href="/api/claims">/api/claims</a>.</p>
         <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
@@ -62,11 +75,11 @@ export default function ProofPage() {
         <p className="mt-1 text-sm text-dim">Each has receipt status 1 and a QIELend failure event. Open one in <a href="/status-truth">status-truth</a> to see the wallet tool and the chain side by side.</p>
         <ul className="mt-2 space-y-1 text-sm">{FAILED_BORROWS.map((h) => <li key={h}><TxLink hash={h} /> <a href={`/status-truth?tx=${h}`}>compare</a></li>)}</ul>
       </Card>
-      <Card>
+      <Card id="components">
         <SheetTitle>QIE components and what happens without each</SheetTitle>
         <ul className="divide-y divide-line text-sm">{COMPONENTS.map((c) => <li key={c.name} className="py-3"><p className="font-medium text-text">{c.name}</p><p className="text-dim">{c.role}</p><p className="text-dim">Without it: {c.smoke}</p></li>)}</ul>
       </Card>
-      <Card>
+      <Card id="limitations">
         <SheetTitle>Limitations, stated plainly</SheetTitle>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-dim">
           <li>No liquidation has ever fired on QIELend. Kinline has not prevented one and never claims to.</li>
@@ -78,6 +91,8 @@ export default function ProofPage() {
           <li>Not audited, not insured. There is no QIE ID integration.</li>
         </ul>
       </Card>
+      </div>
+      </div>
     </div>
   );
 }

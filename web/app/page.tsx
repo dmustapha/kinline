@@ -7,7 +7,7 @@ import { LedgerStrip } from "@/components/LedgerLine";
 import { LinkButton, Notice } from "@/components/ui";
 import { getCensus } from "@/lib/census";
 import { explorerTx } from "@/lib/chain";
-import { ARMED_BORROWER, TARGET_HF, TRIGGER_HF } from "@/lib/config";
+import { TARGET_HF, TRIGGER_HF } from "@/lib/config";
 import { claimValue, CLAIMS } from "@/lib/claims";
 import { formatAge } from "@/lib/format";
 import { RESCUE_TX } from "@/lib/proof";
@@ -68,27 +68,28 @@ function FamiliesLetter() {
 
 export default async function Landing() {
   const result = await loadCensus();
-  const cta = ARMED_BORROWER ? `/rescue/${ARMED_BORROWER}` : "/app/rescue";
+  // The primary action opens the list of loans with a pledge (it always has something to show), not one staged position
+  // that may be idle between demos (persona critic r1: a stranger hit a dead end).
+  const cta = "/app/rescue";
   return (
     <div className="space-y-24 sm:space-y-32">
       <section aria-labelledby="hero-title">
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 id="hero-title" className="text-display font-normal text-text">
-            <span className="text-text">A bound backer&apos;s pledge can repay your QIELend loan, and only that,</span>{" "}
-            <span className="text-dim">when the loan nears the line and anyone presses Rescue.</span>
+        <div className="mx-auto max-w-5xl text-center">
+          <h1 id="hero-title" className="text-hero font-normal text-text">
+            A bound backer&apos;s pledge can repay your QIELend loan, and only that, when the loan nears the line and anyone presses Rescue.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-dim">
+          <p className="mx-auto mt-5 max-w-2xl text-base text-dim">
             No liquidation has fired on QIELend yet. Once a loan crosses the line, any stranger can trigger one. The price behind every loan is about {formatAge(Number(claimValue("feed-age")))} old
             (read at block {CLAIMS.block}).
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <LinkButton href={cta}>Press Rescue on a live position</LinkButton>
             <LinkButton href="/app/borrow" variant="ghost">Borrow against QIE</LinkButton>
-            <LinkButton href="/app/pledge" variant="ghost">Back someone</LinkButton>
+            <Link href="/app/pledge" className="inline-flex min-h-11 items-center text-sm">Back someone&apos;s loan</Link>
           </div>
-          <p className="mt-4 text-xs text-faint">New to QIE? <Link href="/proof#add-chain">Add QIE Mainnet to your wallet</Link> first.</p>
+          <p className="mt-3 text-xs text-faint">New to QIE? <Link href="/proof#add-chain">Add QIE Mainnet to your wallet</Link> first.</p>
         </div>
-        <div className="mt-10 sm:mt-14">
+        <div className="mt-6 sm:mt-8">
           <LedgerStrip rescueTxHref={RESCUE_TX ? explorerTx(RESCUE_TX) : null} />
         </div>
       </section>
@@ -97,7 +98,7 @@ export default async function Landing() {
         <h2 id="count-title" className="text-2xl font-medium text-text">Who has used it, counted from the chain</h2>
         <p className="mt-2 text-dim">Health {TRIGGER_HF} is the rescue line and {TARGET_HF} is the target. These counts are what has actually happened so far.</p>
         <div className="mt-6">
-          {result ? <CensusStrip census={result.census} stale={result.stale} /> : <Notice tone="warn" title="Census unavailable">The explorer did not answer. The numbers on the <a href="/proof">proof page</a> are a stamped snapshot you can recompute.</Notice>}
+          {result ? <CensusStrip census={result.census} stale={result.stale} variant="landing" /> : <Notice tone="warn" title="Census unavailable">The explorer did not answer. The numbers on the <a href="/proof">proof page</a> are a stamped snapshot you can recompute.</Notice>}
         </div>
       </section>
       <FamiliesLetter />

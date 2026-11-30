@@ -101,11 +101,11 @@ export function Details({ summary, children }: { summary: string; children: Reac
 }
 
 export function TxLink({ hash }: { hash: string }) {
-  return <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="break-all font-mono text-xs">{shortHash(hash)}</a>;
+  return <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center break-all font-mono text-xs">{shortHash(hash)}</a>;
 }
 
 export function AddressLink({ address, label }: { address: string; label?: string }) {
-  return <a href={explorerAddress(address)} target="_blank" rel="noreferrer" className="break-all font-mono text-xs">{label ?? shortAddress(address)}</a>;
+  return <a href={explorerAddress(address)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center break-all font-mono text-xs">{label ?? shortAddress(address)}</a>;
 }
 
 /** Loading: lines being inked across the slip. */

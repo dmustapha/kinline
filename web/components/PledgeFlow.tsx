@@ -19,6 +19,7 @@ import {
 import { labelFor, teamLabel } from "@/lib/team";
 import { Button, Card, Details, Field, Notice, PageHead, Pill, SheetTitle, Skeleton, inputClass } from "./ui";
 import { TxStatus } from "./TxStatus";
+import { HealthView } from "./RescuePanel";
 import { Who } from "./Who";
 import { createLatestGate } from "./async-guards";
 import { useTx, type RunOne } from "./useTx";
@@ -48,7 +49,7 @@ function SummaryTable({ summary, label, pstate }: { summary: Summary; label: str
       <div><dt className="text-xs text-faint">Pledge limit</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.cap)}</span> QUSDC</dd></div>
       <div><dt className="text-xs text-faint">Track record</dt><dd>{summary.record.rescued} rescued, {summary.record.released} released</dd></div>
       <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-4">{label ? <Pill tone="warn">{label}</Pill> : <Pill>{labelFor(summary.borrower)}</Pill>}{" "}
-        <Pill tone={pstate === "active" ? "good" : pstate === "pending" ? "info" : "neutral"}>pledge: {pstate}</Pill></div>
+        <Pill tone={pstate === "active" ? "good" : pstate === "pending" ? "info" : "neutral"}>{({ none: "No pledge yet", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" } as Record<string, string>)[pstate] ?? pstate}</Pill></div>
     </dl>
   );
 }
@@ -58,6 +59,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
   const { state, run, runExclusive, busy } = useTx();
   const [borrowerText, setBorrowerText] = useState(initialBorrower);
   const [asset, setAsset] = useState<"QUSDC" | "QIE">("QUSDC");
+  const [editing, setEditing] = useState(!isAddress(initialBorrower));
   const [amountText, setAmountText] = useState("0.10");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -120,23 +122,33 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-drive space-y-6">
-      <PageHead title="Back one person's loan" lede="Your pledge is a gift that can only repay this one person's QIELend loan. If it is not needed, it comes back to you." />
-      <Card plane="plate">
-        <Field label="Borrower's address" hint="from their share link">
-          <input className={inputClass} value={borrowerText} onChange={(e) => setBorrowerText(e.target.value.trim())} />
-        </Field>
+    <div className="space-y-6">
+      <PageHead title="Back one person's loan" lede="Your pledge is a gift that can only repay this one person's QIELend loan. If it is not needed, it comes back to you. Amounts are in QUSDC, QIE's dollar coin." />
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <Card plane="plate" className="lg:col-span-7">
+        {editing || !borrower ? (
+          <Field label="Borrower's address" hint="from their share link">
+            <input className={inputClass} value={borrowerText} onChange={(e) => setBorrowerText(e.target.value.trim())} />
+          </Field>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-base text-dim">You are backing <span className="text-text"><Who address={borrower} /></span></p>
+            <Button variant="ghost" className="text-xs" onClick={() => setEditing(true)}>Change</Button>
+          </div>
+        )}
+        {current?.preview ? <div className="mt-5"><HealthView preview={current.preview} guard={current.guard} params={null} pledge={current.pledge.amount > 0n ? { left: current.debt > 0n ? Number(current.pledge.amount) / Number(current.debt) : 1, active: pstate === "active" } : null} /></div> : null}
         {borrowerText && !borrower ? <p className="mt-2 text-sm text-garnet">That is not a valid address.</p> : null}
         {borrower && !current && !loadError ? <div className="mt-4"><Skeleton lines={3} /></div> : null}
         {loadError ? <div className="mt-4"><Notice tone="bad" title="Could not read this borrower">{loadError}</Notice></div> : null}
         {current ? <SummaryTable summary={current} label={label} pstate={pstate} /> : null}
       </Card>
+      <div className="space-y-6 lg:col-span-5">
 
       {current && current.pledge.amount === 0n ? (
         <Card>
           <SheetTitle>Your pledge</SheetTitle>
           <div className="well inline-flex gap-1 p-1" role="group" aria-label="Pledge asset">
-            {(["QUSDC", "QIE"] as const).map((a) => <Button key={a} variant={asset === a ? "primary" : "ghost"} onClick={() => setAsset(a)} aria-pressed={asset === a}>{a === "QUSDC" ? "Pledge dollars (QUSDC)" : "Pledge QIE"}</Button>)}
+            {(["QUSDC", "QIE"] as const).map((a) => <button type="button" key={a} className="btn seg" onClick={() => setAsset(a)} aria-pressed={asset === a}>{a === "QUSDC" ? "Pledge dollars (QUSDC)" : "Pledge QIE"}</button>)}
           </div>
           <div className="mt-5"><Field label={`Amount in ${asset}`} hint={asset === "QUSDC" ? `smallest ${minText}` : "swapped to dollars behind a price floor"}>
             <input className={inputClass} inputMode="decimal" value={amountText} aria-invalid={!amount.ok} aria-describedby="amount-msg" onChange={(e) => { setAmountText(e.target.value); setRefusal(null); }} />
@@ -170,6 +182,8 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
         </Card>
       ) : null}
       <TxStatus state={state} />
+      </div>
+      </div>
     </div>
   );
 }

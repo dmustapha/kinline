@@ -33,56 +33,59 @@ function RuleLabels() {
     <>
       <div aria-hidden="true" className="rule-double ll-bleed ll-at-target" />
       <div aria-hidden="true" className="rule-single ll-bleed ll-at-line" />
-      <p className="ll-at-target absolute left-0 -translate-y-full pb-1.5 text-xs text-emerald">{TARGET_HF} target: settled</p>
-      <p className="ll-at-line absolute left-0 -translate-y-full pb-1.5 text-xs text-garnet">{TRIGGER_HF} rescue line</p>
+      <p className="ll-at-target absolute left-0 pt-2.5 text-base text-emerald">{TARGET_HF} target: settled</p>
+      <p className="ll-at-line absolute left-0 pt-2 text-base text-garnet">{TRIGGER_HF} rescue line</p>
     </>
   );
 }
 
+const GHOST = "M640 226.5 C690 236 740 248 800 262";
+
 function StripDrawing() {
   return (
     <svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full overflow-visible" role="img"
-      aria-label={`Illustration: a loan's health line dips under the ${TRIGGER_HF} rescue line; the backer's pledge repays part of the loan and the line is lifted back to the ${TARGET_HF} target, with a receipt.`}>
-      <rect className="ll-reserve" x="636" y="10" width="32" height="60" rx="2" />
-      <rect className="ll-reserve-fill" x="636" y="10" width="32" height="60" rx="2" />
-      <text x="680" y="34" className="fill-faint text-xs">the backer&apos;s pledge</text>
-      <line className="ll-thread" x1="652" y1="70" x2="652" y2="226.5" />
+      aria-label={`Illustration: a loan's health line dips under the ${TRIGGER_HF} rescue line; the backer's pledge repays part of the loan and hauls the line back to the ${TARGET_HF} target, with a receipt. Without a pledge it would keep sinking.`}>
+      <path className="ll-ghost" d={GHOST} />
+      <text x="700" y="250" className="ll-ghost-label">without a pledge, it keeps sinking</text>
+      <rect className="ll-reserve" x="624" y="6" width="56" height="96" rx="3" />
+      <rect className="ll-reserve-fill" x="624" y="6" width="56" height="96" rx="3" />
+      <text x="694" y="30" className="ll-reserve-label">the backer&apos;s pledge</text>
       <path className="ll-trace ll-a" pathLength={1} d={TRACE_BEFORE} />
       <path className="ll-trace ll-trace-lift ll-b" pathLength={1} d={TRACE_LIFT} />
       <path className="ll-trace ll-c" pathLength={1} d={TRACE_AFTER} />
-      <circle className="ll-cross" cx="600" cy="212.5" r="4" />
+      <line className="ll-cord" x1="652" y1="102" x2="652" y2="226.5" />
+      <circle className="ll-cross" cx="600" cy="212.5" r="5" />
       <g className="ll-nib-g">
-        <circle className="ll-nib-ring" cx="652" cy="226.5" r="10" />
-        <circle className="ll-nib" cx="652" cy="226.5" r="4.5" />
+        <circle className="ll-nib-ring" cx="652" cy="226.5" r="11" />
+        <circle className="ll-nib" cx="652" cy="226.5" r="5" />
       </g>
       <g className="ll-stub">
-        <rect x="668" y="142" width="120" height="30" rx="2" />
-        <text x="679" y="162">repaid 0.0456</text>
+        <rect x="668" y="140" width="128" height="32" rx="2" />
+        <text x="679" y="161">repaid 0.0456</text>
       </g>
     </svg>
   );
 }
 
-/** Landing hero strip: full bleed, the two rules run off both edges of the page (figure fused with field). */
+/** Landing hero strip: full bleed, the two rules run off both edges of the page (figure fused with field). It performs one
+ * rescue on arrival (2.2s) and then holds; Replay remounts it to perform again. */
 export function LedgerStrip({ rescueTxHref }: { rescueTxHref: string | null }) {
-  const [paused, setPaused] = useState(false);
+  const [run, setRun] = useState(0);
   return (
-    <figure className="ll-strip relative" data-paused={paused ? "true" : "false"}>
-      <div className="ground-lamp bleed-x px-4 py-10 sm:px-6 sm:py-14">
+    <figure key={run} className="ll-strip relative">
+      <div className="ground-lamp bleed-x px-4 py-6 sm:px-6 sm:py-8">
         <div className="ll-frame relative mx-auto max-w-6xl">
           <RuleLabels />
           <StripDrawing />
         </div>
       </div>
-      <figcaption className="ll-caption mt-6">
+      <figcaption className="ll-caption mt-5">
         <p className="ll-step ll-step-1 border-l-2 border-line pl-3 text-sm text-faint">The loan dips under the {TRIGGER_HF} line.</p>
         <p className="ll-step ll-step-2 border-l-2 border-line pl-3 text-sm text-faint">Anyone presses Rescue. The pledge repays part of the loan.</p>
-        <p className="ll-step ll-step-3 border-l-2 border-line pl-3 text-sm text-text">The loan is back at {TARGET_HF}, with a receipt on chain.</p>
-        <button type="button" onClick={() => setPaused((p) => !p)} className="btn btn-ghost justify-self-start text-xs" aria-pressed={paused}>
-          {paused ? "Play" : "Pause"}
-        </button>
+        <p className="ll-step ll-step-3 border-l-2 border-emerald pl-3 text-sm text-text">The loan is back at {TARGET_HF}, with a receipt on chain.</p>
+        <button type="button" onClick={() => setRun((n) => n + 1)} className="btn btn-ghost justify-self-start text-xs">Replay</button>
       </figcaption>
-      <p className="mt-4 text-xs text-faint">
+      <p className="mt-4 text-sm text-dim">
         An illustration of the rule, not a live loan. The one real rescue so far, between our own TEAM wallets, repaid 0.04564 QUSDC
         {rescueTxHref ? <> (<a href={rescueTxHref} target="_blank" rel="noreferrer">see the transaction</a>)</> : null}.
       </p>

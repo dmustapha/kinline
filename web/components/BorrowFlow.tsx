@@ -166,7 +166,7 @@ export function BorrowFlow() {
               You can safely borrow up to <span className="font-mono text-amber-bright">{advice.safeBorrowUsd.toFixed(4)}</span> <span className="text-amber-bright">QUSDC</span>. Your loan is in danger if QIE falls below <span className="font-mono text-garnet">${advice.dangerPriceUsd.toFixed(4)}</span>.
             </p>
           ) : <p className="text-dim">Type an amount of QIE above zero.{!qieCheck.ok && qieText.trim() !== "" ? ` ${qieCheck.message}` : ""}</p>}
-          {advice && advice.safeBorrowUsd > 0 ? <p className="mt-2 text-xs text-faint">This is advice, not a promise. QIELend decides the real limit, and every step below is checked against what QIELend actually did.</p> : null}
+          {advice && advice.safeBorrowUsd > 0 ? <p className="mt-2 text-sm text-dim">This is advice, not a promise. QIELend decides the real limit, and every step is checked against what QIELend actually did.</p> : null}
         </div>
         {prices ? (
           <Details summary="How this was worked out">
