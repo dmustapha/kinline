@@ -32,6 +32,12 @@ describe("live surface fixes (livetest)", () => {
     expect(src).not.toMatch(/<div className="min-w-0"><dt/);
     expect(src).toMatch(/<div key=\{r.label\} className="well relative py-2 pl-3 pr-20">\n\s+<dt /);
   });
+  it("L-5b the pledge summary <dl> holds only dt/dd groups, and an empty slot reads 'No pledge now'", () => {
+    const src = read("components/PledgeFlow.tsx");
+    const dl = src.slice(src.indexOf("<dl className=\"mt-6"), src.indexOf("</dl>", src.indexOf("<dl className=\"mt-6")));
+    expect(dl).not.toMatch(/<Pill/);
+    expect(src + read("components/RescuePanel.tsx")).not.toMatch(/No pledge yet/);
+  });
   it("L-6 no x-powered-by and a Permissions-Policy on every route", async () => {
     expect(config.poweredByHeader).toBe(false);
     const rules = await config.headers!();

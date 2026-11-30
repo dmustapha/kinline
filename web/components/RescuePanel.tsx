@@ -60,7 +60,7 @@ function Ledger({ ledger, pendingTx }: { ledger: LedgerRow[] | null; pendingTx: 
   );
 }
 
-const PLEDGE_WORDS: Record<string, string> = { none: "No pledge yet", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" };
+const PLEDGE_WORDS: Record<string, string> = { none: "No pledge now", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" };
 
 function recordWords(rescued: number | bigint, released: number | bigint): string {
   const times = (n: number | bigint) => (Number(n) === 0 ? "never" : Number(n) === 1 ? "once" : `${n} times`);

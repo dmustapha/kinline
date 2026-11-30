@@ -43,14 +43,16 @@ async function approveThenPledge(one: RunOne, account: Address | null, borrower:
 
 function SummaryTable({ summary, label, pstate }: { summary: Summary; label: string | null; pstate: string }) {
   return (
+    <>
     <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 text-sm sm:grid-cols-4">
       <div><dt className="text-xs text-faint">Their loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.debt)}</span> QUSDC</dd></div>
       <div><dt className="text-xs text-faint">Health</dt><dd className="mt-0.5 text-text">{healthCell(summary.preview, summary.guard)}</dd></div>
       <div><dt className="text-xs text-faint">Pledge limit</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.cap)}</span> QUSDC</dd></div>
       <div><dt className="text-xs text-faint">Track record</dt><dd>{summary.record.rescued} rescued, {summary.record.released} released</dd></div>
-      <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-4">
-        <Pill tone={pstate === "active" ? "good" : pstate === "pending" ? "info" : "neutral"}>{({ none: "No pledge yet", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" } as Record<string, string>)[pstate] ?? pstate}</Pill></div>
     </dl>
+    <div className="mt-4 flex flex-wrap gap-2">
+        <Pill tone={pstate === "active" ? "good" : pstate === "pending" ? "info" : "neutral"}>{({ none: "No pledge now", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" } as Record<string, string>)[pstate] ?? pstate}</Pill></div>
+    </>
   );
 }
 
