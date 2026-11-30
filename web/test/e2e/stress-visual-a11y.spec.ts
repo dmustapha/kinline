@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/census", "/proof", "/demo", "/keeper", "/app/borrow", "/app/pledge", "/app/rescue", "/status-truth", "/rescue/0x85dc8944ED69055938B61a5b6478045Dffca47dF", "/skin"];
+const ROUTES = ["/", "/loans", "/borrow", "/evidence", "/tour", "/loan/0x8cda928514d6f03a2f3b6d0c592bd45c92218300", "/census", "/proof", "/demo", "/keeper", "/app/borrow", "/app/pledge", "/app/rescue", "/status-truth", "/rescue/0x85dc8944ED69055938B61a5b6478045Dffca47dF", "/skin"];
 const WIDTHS = [320, 768, 1024, 1440, 1920];
 const SHOTS = process.env.STRESS_SHOTS ?? join(process.cwd(), "test-results", "stress-shots");
 

@@ -7,6 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const ACC = "0x00000000000000000000000000000000000c0ffe"; // holds nothing on QIE mainnet
 const NEAR_LINE = "0x85dc8944ED69055938B61a5b6478045Dffca47dF"; // TEAM borrower, idle (no active pledge)
+const UNBACKED = "0x8cda928514d6f03a2f3b6d0c592bd45c92218300"; // a public QIELend loan with debt and no pledge (read only)
 
 async function injectWallet(page: Page, opts: { rejectDelayMs?: number } = {}) {
   await page.addInitScript(({ acc, delay }) => {
@@ -65,14 +66,14 @@ test("J1 pledge: connect, wallet prompt, cancel shows a recoverable error, retry
   await injectWallet(page);
   await openPledge(page);
   await page.getByRole("checkbox").check();
-  const pledge = page.getByRole("button", { name: /^(Pledge|Connect wallet to pledge)$/ });
+  const pledge = page.getByRole("button", { name: /^(Pledge( [\d.]+)? dollars|Connect wallet to pledge)$/ });
   await pledge.click(); // first press connects
-  await expect(page.getByRole("button", { name: "Pledge", exact: true })).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Pledge", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ }).click();
   await expect(page.getByText("You cancelled")).toBeVisible({ timeout: 30_000 });
   expect((await wallet(page)).sends).toBe(1);
-  await expect(page.getByRole("button", { name: "Pledge", exact: true })).toBeEnabled();
-  await page.getByRole("button", { name: "Pledge", exact: true }).click(); // retry after the cause clears
+  await expect(page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ })).toBeEnabled();
+  await page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ }).click(); // retry after the cause clears
   await expect.poll(async () => (await wallet(page)).sends, { timeout: 30_000 }).toBe(2);
   expect(errors).toEqual([]);
 });
@@ -82,8 +83,8 @@ test("J2 double submit: five fast taps while the wallet is open reach the wallet
   await injectWallet(page, { rejectDelayMs: 3_000 });
   await openPledge(page);
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: /^(Pledge|Connect wallet to pledge)$/ }).click();
-  const pledge = page.getByRole("button", { name: "Pledge", exact: true });
+  await page.getByRole("button", { name: /^(Pledge( [\d.]+)? dollars|Connect wallet to pledge)$/ }).click();
+  const pledge = page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ });
   await expect(pledge).toBeVisible({ timeout: 15_000 });
   await pledge.click();
   for (let i = 0; i < 4; i++) await pledge.click({ force: true, timeout: 1_000 }).catch(() => undefined);
@@ -98,7 +99,7 @@ test("J3 amount and borrower fields: negatives, exponents, 78 digits, too many d
   await openPledge(page);
   await page.getByRole("checkbox").check();
   const amount = page.locator("input[inputmode=decimal]");
-  const pledge = page.getByRole("button", { name: /^(Pledge|Connect wallet to pledge)$/ });
+  const pledge = page.getByRole("button", { name: /^(Pledge( [\d.]+)? dollars|Connect wallet to pledge)$/ });
   const cases: [string, RegExp][] = [["-1", /not a number/], ["1e3", /not a number/], ["9".repeat(78), /too large/], ["0.0000001", /at most 6 digits/], ["0", /above zero/], ["<img src=x onerror=alert(1)>", /not a number/], ["", /Type an amount/]];
   for (const [text, msg] of cases) {
     await amount.fill(text);
@@ -107,8 +108,9 @@ test("J3 amount and borrower fields: negatives, exponents, 78 digits, too many d
   }
   await amount.fill("0.10");
   await expect(pledge).toBeEnabled();
-  await page.getByRole("button", { name: "Change" }).click();
-  await page.locator("input:not([inputmode]):not([type=checkbox])").first().fill("<script>alert(1)</script>");
+  // The borrower is the loan page's own address now (the old pledge page's "Change" field is gone): markup in the
+  // address is refused in plain words, and no wallet prompt opens.
+  await page.goto(`/loan/${encodeURIComponent("<script>alert(1)</script>")}`);
   await expect(page.getByText("That is not a valid address.")).toBeVisible();
   expect((await wallet(page)).sends).toBe(0);
   expect(errors).toEqual([]);
@@ -119,12 +121,12 @@ test("J4 wallet events: chainChanged mid-flow shows the wrong-network notice and
   await injectWallet(page);
   await openPledge(page);
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: /^(Pledge|Connect wallet to pledge)$/ }).click();
-  await expect(page.getByRole("button", { name: "Pledge", exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: /^(Pledge( [\d.]+)? dollars|Connect wallet to pledge)$/ }).click();
+  await expect(page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ })).toBeVisible({ timeout: 15_000 });
   await page.evaluate(() => { (window as unknown as { __wallet: { state: { chain: string } } }).__wallet.state.chain = "0x1"; });
   await emit(page, "chainChanged", "0x1");
   await expect(page.getByText("Your wallet is on another network")).toBeVisible();
-  await page.getByRole("button", { name: "Pledge", exact: true }).click();
+  await page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ }).click();
   await expect(page.getByText("You cancelled")).toBeVisible({ timeout: 30_000 });
   const w = await wallet(page);
   expect(w.switches).toBeGreaterThanOrEqual(1);
@@ -133,11 +135,11 @@ test("J4 wallet events: chainChanged mid-flow shows the wrong-network notice and
   await emit(page, "accountsChanged", ["not-an-address"]);
   await expect(page.getByRole("button", { name: /Connect wallet/ }).first()).toBeVisible();
   await emit(page, "accountsChanged", [ACC]);
-  await expect(page.getByRole("button", { name: "Pledge", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pledge [\d.]+ dollars$/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("J5 rescue on an idle position: the press stays shut with the reason, and the gas drip handles every refusal", async ({ page }) => {
+test("J5 rescue on an unbacked loan: the press stays shut with the reason, and the gas drip handles every refusal", async ({ page }) => {
   const errors = guardPage(page);
   await injectWallet(page);
   const replies = [
@@ -151,7 +153,9 @@ test("J5 rescue on an idle position: the press stays shut with the reason, and t
     const r = replies[Math.min(n++, replies.length - 1)]!;
     await route.fulfill({ status: r.status, contentType: r.body ? "application/json" : "text/html", body: r.body ? JSON.stringify(r.body) : "<html>upstream</html>" });
   });
-  await page.goto(`/rescue/${NEAR_LINE}`);
+  // The loan page shows the press only where a rescue could ever apply (a live loan); an idle TEAM address with no loan
+  // shows none, so this journey uses a public loan that has debt and no backer: the press is shut with its reason.
+  await page.goto(`/rescue/${UNBACKED}`);
   const press = page.getByRole("button", { name: /Press Rescue|Connect wallet to press Rescue/ });
   await expect(press).toBeVisible({ timeout: 30_000 });
   await expect(press).toBeDisabled();
@@ -190,7 +194,7 @@ test("J7 slow network: a 3G-class link with 2 s latency shows the loading state,
   await cdp.send("Network.enable");
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 2_000, downloadThroughput: 50_000, uploadThroughput: 20_000 });
   await page.goto(`/rescue/${NEAR_LINE}`, { timeout: 90_000 });
-  await expect(page.getByText("This loan's line")).toBeVisible({ timeout: 80_000 });
+  await expect(page.getByText("This loan, today")).toBeVisible({ timeout: 80_000 });
   expect(errors).toEqual([]);
 });
 
@@ -206,8 +210,8 @@ test("J8 intermittent RPC 503s: the browser fails over to another official node 
     await route.fulfill({ status: 503, body: "busy" });
   });
   await page.goto(`/rescue/${NEAR_LINE}`);
-  await expect(page.getByText("This loan's line")).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("Could not read this position")).toHaveCount(0);
+  await expect(page.getByText("This loan, today")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("Could not read this loan")).toHaveCount(0);
   expect(failed).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

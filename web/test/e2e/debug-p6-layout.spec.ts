@@ -33,11 +33,12 @@ test("every nav link is at least 44 px tall at 390 px (F-22)", async ({ page }) 
 
 test("a demo step link navigates without a full page reload (F-17)", async ({ page }) => {
   await page.goto("/demo");
-  const borrow = page.getByRole("link", { name: "Open borrow" });
+  await page.waitForURL("**/tour");
+  const borrow = page.getByRole("link", { name: "Open the census" });
   await expect(borrow).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => { (window as unknown as { __kinlineMarker?: number }).__kinlineMarker = 42; });
   await borrow.click();
-  await page.waitForURL("**/app/borrow");
+  await page.waitForURL("**/evidence#census");
   const marker = await page.evaluate(() => (window as unknown as { __kinlineMarker?: number }).__kinlineMarker);
   expect(marker).toBe(42);
 });
@@ -53,25 +54,24 @@ const GAUGE_CANDIDATES = [
   "0x2d0aecc715e105bc223110387f73c35b04d3d2e6",
 ];
 
-test("the health gauge labels do not overlap at 360 px (F-21)", async ({ page }) => {
+test("the loan drawing and the position sentence do not overlap at 360 px (F-21)", async ({ page }) => {
+  // The v1 health gauge (role=meter) is replaced by the Two Ends drawing, which carries the health in its label and on the
+  // cord. At 360 px the drawing, the one h1 sentence and the page must not collide or scroll sideways.
   await page.setViewportSize({ width: 360, height: 740 });
-  const meter = page.getByRole("meter");
+  const sentence = page.getByRole("heading", { level: 1 });
   let drawn = false;
   for (const borrower of GAUGE_CANDIDATES) {
-    await page.goto(`/rescue/${borrower}`);
+    await page.goto(`/loan/${borrower}`);
     await expect(page.locator("main")).toBeVisible();
-    drawn = await meter.waitFor({ timeout: 20_000 }).then(() => true).catch(() => false);
+    drawn = await page.locator("figure[role=img][aria-label*='floats']").waitFor({ timeout: 20_000 }).then(() => true).catch(() => false);
     if (drawn) break;
   }
-  test.skip(!drawn, "no candidate position has a readable live health right now");
-  // Below md the labels are a legend list right after the bar.
-  const legend = meter.locator("xpath=following-sibling::ul[1]/li");
-  await expect(legend).toHaveCount(2);
-  const a = await legend.nth(0).boundingBox();
-  const b = await legend.nth(1).boundingBox();
-  expect(a && b).toBeTruthy();
-  if (!a || !b) return;
-  const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  test.skip(!drawn, "no candidate position could be read right now");
+  const fig = await page.locator("figure[role=img][aria-label*='floats']").boundingBox();
+  const h1 = await sentence.boundingBox();
+  expect(fig && h1).toBeTruthy();
+  if (!fig || !h1) return;
+  const overlap = fig.x < h1.x + h1.width && h1.x < fig.x + fig.width && fig.y < h1.y + h1.height && h1.y < fig.y + fig.height;
   expect(overlap).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
