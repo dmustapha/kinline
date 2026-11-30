@@ -29,6 +29,12 @@ const config: NextConfig = {
       // W5: /borrow and /loans replaced these pages.
       { source: "/app/borrow", destination: "/borrow", permanent: false },
       { source: "/app/rescue", destination: "/loans", permanent: false },
+      // W4: the loan page is the product; the old rescue page and the pledge page (with its ?borrower= invite link) land
+      // on it, the pledge links at the backer seat.
+      { source: "/rescue/:addr", destination: "/loan/:addr", permanent: false },
+      { source: "/back/:addr", destination: "/loan/:addr#back", permanent: false },
+      { source: "/app/pledge", has: [{ type: "query", key: "borrower", value: "(?<borrower>.+)" }], destination: "/loan/:borrower#back", permanent: false },
+      { source: "/app/pledge", destination: "/loans?filter=backable", permanent: false },
     ];
   },
   async headers() {

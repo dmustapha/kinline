@@ -65,7 +65,7 @@ describe("amount validator (F-11, F-15)", () => {
     expect(validateAmount("2", 18)).toEqual({ ok: true, raw: 2_000_000_000_000_000_000n });
   });
   it("the pledge and borrow screens use it and disable the button on a bad amount", () => {
-    const pledge = readFileSync(resolve(__dirname, "../components/PledgeFlow.tsx"), "utf8");
+    const pledge = readFileSync(resolve(__dirname, "../components/loan/BackSeatForm.tsx"), "utf8");
     const borrow = readFileSync(resolve(__dirname, "../components/BorrowFlow.tsx"), "utf8");
     expect(pledge).toContain("validateAmount(");
     expect(pledge).toMatch(/disabled=\{!giftAck \|\| !amount\.ok \|\| busy\}/);

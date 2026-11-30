@@ -57,7 +57,7 @@ describe("stale feed line where Rescue is pressed (F-19)", () => {
     expect(feedSentence({ kind: "ok", feedAge: 106909, disagree: false })).toBe("The QIE/USD feed is 1.2 days old; the pool agrees, so the vault accepts it.");
     expect(feedSentence({ kind: "ok", feedAge: 106909, disagree: true })).toContain("the pool disagrees");
     expect(feedSentence(null)).toBeNull();
-    expect(read("components/RescuePanel.tsx")).toContain("feedSentence(guard)");
+    expect(read("components/loan/LoanPage.tsx")).toContain("feedSentence(state.guard)");
     expect(read("components/DemoGuided.tsx")).toContain("SLOW_TEXT");
   });
 });

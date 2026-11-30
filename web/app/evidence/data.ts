@@ -79,3 +79,8 @@ export async function rescueTape(borrower: string): Promise<RescueTape> {
   const entries = [...(live ?? proofTape()), ...recordedRefusals()].sort((a, b) => a.block - b.block);
   return { entries, closed: true, source: live ? "chain" : "proof-file" };
 }
+
+/** The rescue from the committed census snapshot (the same immutable logs), for pages that must not wait on the explorer. */
+export function committedRescueMoney(): RescueMoney | null {
+  return rescueMoney(committed as unknown as Census);
+}

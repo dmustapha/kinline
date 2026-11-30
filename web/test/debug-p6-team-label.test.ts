@@ -52,7 +52,7 @@ describe("TEAM labels (F-6)", () => {
   });
 
   it("the TEAM label is never printed twice ('TEAM ... (TEAM)')", () => {
-    const src = readFileSync(join(WEB, "components/PledgeFlow.tsx"), "utf8") + readFileSync(join(WEB, "components/RescuePanel.tsx"), "utf8");
+    const src = ["BackSeatForm", "LoanPage", "LoanFacts"].map((f) => readFileSync(join(WEB, `components/loan/${f}.tsx`), "utf8")).join("\n");
     expect(src).not.toMatch(/\{label\} \(TEAM\)|TEAM-owned/);
   });
 });

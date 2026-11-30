@@ -23,20 +23,20 @@ describe("live surface fixes (livetest)", () => {
   });
   it("L-4 page-level loading placeholders reserve height", () => {
     expect(read("app/loading.tsx")).toMatch(/reserve-page/);
-    expect(read("components/RescuePanel.tsx")).toMatch(/reserve-page mx-auto max-w-drive/);
+    expect(read("components/loan/LoanPage.tsx")).toMatch(/reserve-page py-16/);
     expect(read("app/globals.css")).toMatch(/@utility reserve-page \{\n  min-height: 70vh;/);
-    expect(read("components/PledgeFlow.tsx")).toMatch(/reserve-page mt-4"><Skeleton/);
+    expect(read("components/loan/BackSeatForm.tsx")).toMatch(/reserve-page mt-4"><Skeleton/);
   });
   it("L-5 every <dt>/<dd> in the add-chain list is a direct child of the row", () => {
     const src = read("components/AddChainCard.tsx");
     expect(src).not.toMatch(/<div className="min-w-0"><dt/);
     expect(src).toMatch(/<div key=\{r.label\} className="well relative py-2 pl-3 pr-20">\n\s+<dt /);
   });
-  it("L-5b the pledge summary <dl> holds only dt/dd groups, and an empty slot reads 'No pledge now'", () => {
-    const src = read("components/PledgeFlow.tsx");
-    const dl = src.slice(src.indexOf("<dl className=\"mt-6"), src.indexOf("</dl>", src.indexOf("<dl className=\"mt-6")));
-    expect(dl).not.toMatch(/<Pill/);
-    expect(src + read("components/RescuePanel.tsx")).not.toMatch(/No pledge yet/);
+  it("L-5b the loan facts are one dt/dd list (ui Facts), and an empty slot never reads 'No pledge yet'", () => {
+    const src = read("components/loan/LoanFacts.tsx");
+    expect(src).toMatch(/<Facts items=/);
+    expect(src).not.toMatch(/<dl/);
+    expect(src + read("components/loan/LoanPage.tsx") + read("components/loan/BackSeatForm.tsx")).not.toMatch(/No pledge yet/);
   });
   it("L-6 no x-powered-by and a Permissions-Policy on every route", async () => {
     expect(config.poweredByHeader).toBe(false);
@@ -45,10 +45,10 @@ describe("live surface fixes (livetest)", () => {
     expect(keys).toContain("Permissions-Policy");
   });
   it("L-7 a pledge under the minimum says the vault would refuse it", () => {
-    expect(read("components/PledgeFlow.tsx")).toMatch(/below the smallest pledge of \$\{minText\} QUSDC; the vault would refuse it/);
+    expect(read("components/loan/BackSeatForm.tsx")).toMatch(/below the smallest pledge of \$\{minText\} QUSDC; the vault would refuse it/);
   });
   it("shipped copy in the touched files has no em dash", () => {
-    for (const f of ["app/page.tsx", "components/Shell.tsx", "components/PledgeFlow.tsx", "components/AddChainCard.tsx", "app/loading.tsx"]) {
+    for (const f of ["app/page.tsx", "components/Shell.tsx", "components/loan/BackSeatForm.tsx", "components/AddChainCard.tsx", "app/loading.tsx"]) {
       expect(read(f)).not.toMatch(/\u2014/);
     }
   });

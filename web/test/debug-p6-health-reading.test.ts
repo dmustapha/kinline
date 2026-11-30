@@ -9,7 +9,8 @@ import { publicClient } from "../lib/chain";
 import { UNREADABLE_COPY, guardFailure, healthCell, healthReading, readGuard, readPreview, unreadableCause, type Preview } from "../lib/vault";
 import { explainError } from "../lib/errors";
 import { GAUGE_NOTE, HealthGauge, gaugeWords } from "../components/HealthGauge";
-import { HealthView } from "../components/RescuePanel";
+import { Harbour } from "../components/harbour";
+import { copyFor, healthValue, loanStateFor } from "../components/loan/loanState";
 
 const BORROWER = "0x85dc8944ED69055938B61a5b6478045Dffca47dF";
 const sentinel: Preview = { hf: 0n, debt: 45_640n, repaid: 0n, tip: 0n, allowed: false, priceOk: false };
@@ -51,10 +52,14 @@ describe("previewRescue sentinel (F-2, C-4)", () => {
     expect((await readGuard()).kind).toBe("refused");
   });
 
-  it("RescuePanel draws no meter for the sentinel and shows the plain reason", () => {
-    const html = renderToStaticMarkup(createElement(HealthView, { preview: sentinel, guard: { kind: "refused", reason: explainError(new Error("BadPool")) }, params: null }));
+  it("the loan page draws no number for the sentinel and shows the plain reason", () => {
+    const pledge = { backer: "0x0000000000000000000000000000000000000000" as const, amount: 0n, expiry: 0, lastRescue: 0, active: false };
+    const reading = { preview: sentinel, pledge, record: { rescued: 0, released: 0, repaid: 0n }, params: null, guard: { kind: "refused" as const, reason: explainError(new Error("BadPool")) }, dry: null, nowSeconds: 1 };
+    expect(loanStateFor(reading)).toBe("unreadable");
+    expect(healthValue(sentinel, null)).toBeNull();
+    expect(copyFor("unreadable", reading).detail).toContain("The price check is refusing right now");
+    const html = renderToStaticMarkup(createElement(Harbour, { mode: "loan", label: "The loan with no health shown.", loans: [{ address: BORROWER, hf: healthValue(sentinel, null), rope: "none" }] }));
     expect(html).not.toContain('role="meter"');
-    expect(html).toContain("The price check is refusing right now");
     expect(html).not.toMatch(/0\.00|unhealthy/);
   });
 
