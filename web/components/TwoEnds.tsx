@@ -17,6 +17,8 @@ export interface TwoEndsProps {
   afterLabel?: string;
   caption?: string;
   label: string;
+  /** No loan hangs on the cord today (the address has no QIELend debt). */
+  empty?: boolean;
 }
 
 const X0 = 110;
@@ -42,7 +44,7 @@ function Weight({ hf, under }: { hf: number | null; under: boolean }) {
   );
 }
 
-export function TwoEnds({ hf, borrower, backer, pledge, after, afterLabel, caption, label }: TwoEndsProps) {
+export function TwoEnds({ hf, borrower, backer, pledge, after, afterLabel, caption, label, empty = false }: TwoEndsProps) {
   const gid = useId().replace(/:/g, "");
   const hang = (hf === null ? 286 : yFor(hf) + 16) - 34;
   const under = hf !== null && hf < 1.25;
@@ -102,7 +104,12 @@ export function TwoEnds({ hf, borrower, backer, pledge, after, afterLabel, capti
           </g>
         )}
 
-        <Weight hf={hf} under={under} />
+        {empty ? (
+          <g>
+            <circle cx="720" cy={hang} r="8" fill="none" className="stroke-line-strong" strokeDasharray="2 3" />
+            <text x="740" y={hang + 30} className="te-sans fill-dim" fontSize="15">no loan hangs here today</text>
+          </g>
+        ) : <Weight hf={hf} under={under} />}
 
         <g className="te-sans">
           <text x={BX + 26} y="62" className="fill-sodium" fontSize="15" fontWeight="600">The borrower&apos;s end</text>

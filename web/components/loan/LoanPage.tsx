@@ -107,7 +107,7 @@ export function LoanPage({ borrower, tape }: { borrower: Address; tape: ReactNod
           <StampRow borrower={borrower} pstate={pstate} block={side.block} />
         </Wrap>
         <div className="mt-2">
-          <TwoEnds hf={float.hf} borrower={{ short: labelFor(borrower) }} backer={backerEnd}
+          <TwoEnds empty={preview.debt === 0n} hf={float.hf} borrower={{ short: labelFor(borrower) }} backer={backerEnd}
             pledge={backerEnd ? formatUsdc(pledge.amount) : null} after={key === "armed" ? targetOf(state.params) : null}
             afterLabel={key === "armed" ? `about ${targetOf(state.params).toFixed(2)} after one press` : undefined} label={drawingLabel(borrower, float, key)} />
         </div>
@@ -155,7 +155,7 @@ function PlateFooter({ tx, borrower, invite, needsGas, hasAccount, onCheck, acti
       {needsGas ? <Notice tone="warn" title="You need a few cents of QIE for gas"><DustButton /></Notice> : null}
       <TxStatus state={tx} />
       {tx.phase === "done" && tx.hash ? <p className="text-sm"><Link href={`/evidence?tx=${tx.hash}#status-truth`}>See what the chain and the wallet tool each say about this transaction</Link></p> : null}
-      <div className="flex flex-wrap items-center gap-x-6">
+      <div className="flex flex-wrap items-center gap-x-6 lg:justify-end">
         {invite ? <WhatsAppLink borrower={borrower} /> : null}
         <button type="button" className="inline-flex min-h-11 items-center text-sm text-dim underline decoration-line-strong underline-offset-4 hover:text-text" onClick={onCheck}>Check again</button>
       </div>
