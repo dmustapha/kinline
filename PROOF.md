@@ -24,8 +24,26 @@ Every headline claim below names the surface it lives on, the tier a tester actu
 
 - demand: Kinline has real external users. - not asserted
 
-## Live surface universe (0 real-user routes)
+## Live surface universe (17 real-user routes)
 
-_No route universe on disk (no .route-manifest.json derived[])._
+| Surface | Measured tier | Mode |
+|---|---|---|
+| / | T3 | local-prod |
+| /api/census | T2 | localhost |
+| /api/claims | T2 | localhost |
+| /api/dust | T4 | localhost |
+| /api/health | T2 | localhost |
+| /api/status-truth | T2 | localhost |
+| /app | T2 | local-prod |
+| /app/borrow | T3 | local-prod |
+| /app/pledge | T3 | local-prod |
+| /app/rescue | T3 | localhost |
+| /census | T3 | local-prod |
+| /demo | T3 | local-prod |
+| /keeper | T3 | localhost |
+| /proof | T3 | local-prod |
+| /rescue/[borrower] | T3 | local-prod |
+| /skin | T3 | localhost |
+| /status-truth | T3 | local-prod |
 
 _Tier ladder: T0 untouched · T1 liveness · T2 asserted · T3 exact-value/re-derivable · T4 adversarial. A headline needs its surface at T3-live or better._

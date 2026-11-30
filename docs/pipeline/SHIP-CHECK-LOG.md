@@ -1,0 +1,2 @@
+| ship-check | SHIP-FAIL | 2026-11-30T03:59:41Z | fails: links: DEAD: https://kinline-eta.vercel.app.**(000)|mutation: POST https://kinline-eta.vercel.app/api/dust returned 503 (hero mutation path dead on prod) | warns: funds-key: .gitignore does not hard-ignore .env*.bak* (add a '.env*.bak*' line)|links: 29 link(s) beyond 20-cap unchecked|env: required_env declared but platform CLI/link unavailable to verify |
+| ship-check | SHIP-OK | 2026-11-30T04:01:09Z | fails: none | warns: git: only pipeline state files dirty (1)|links: 28 link(s) beyond 20-cap unchecked |
