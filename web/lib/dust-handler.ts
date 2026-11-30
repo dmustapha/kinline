@@ -20,8 +20,9 @@ export interface DripDeps {
   isContract(address: string): Promise<boolean>;
   loadState(): Promise<DripState>;
   dustBalance(): Promise<bigint>;
-  /** Signs and broadcasts. Throw `DripSendError(false)` only when nothing can have reached the chain. */
-  send(to: string, amountWei: bigint): Promise<string>;
+  /** Signs and broadcasts. Throw `DripSendError(false)` only when nothing can have reached the chain. `nonce`, when given,
+   * is the exact nonce the caps were checked against and MUST be the one signed (stress ST-DUST-1b). */
+  send(to: string, amountWei: bigint, nonce?: number): Promise<string>;
   /** The dust wallet's nonce at "latest" and "pending". pending > latest means a drip is still in flight. */
   nonces?(): Promise<{ latest: number; pending: number }>;
   team: readonly string[];
@@ -128,9 +129,9 @@ export function nonceCapReached(sentSoFar: number, config: DripConfig): boolean 
   return BigInt(sentSoFar + 1) * config.perAddressWei > config.totalCapWei;
 }
 
-async function sendDrip(deps: DripDeps, address: string, amountWei: bigint): Promise<DripResponse> {
+async function sendDrip(deps: DripDeps, address: string, amountWei: bigint, nonce: number | undefined): Promise<DripResponse> {
   try {
-    const txHash = await deps.send(address, amountWei);
+    const txHash = await deps.send(address, amountWei, nonce);
     return { status: 200, body: { ok: true, txHash, amountWei: amountWei.toString(), label: DRIP_LABEL } };
   } catch (err) {
     // Only a send that provably never left this server may say "Nothing was spent".
@@ -152,7 +153,9 @@ export async function handleDrip(deps: DripDeps, address: unknown): Promise<Drip
     const dust = await deps.dustBalance().catch(() => null);
     if (dust === null) return fail("RPC_UNAVAILABLE");
     if (dust < decision.amountWei) return fail("DUST_EMPTY");
-    return sendDrip(deps, address, decision.amountWei);
+    // Sign with the nonce the cap was checked against: an instance whose read went stale signs a nonce that is already
+    // used and the chain refuses it, so no drip can ever be mined with a nonce the cap did not allow.
+    return sendDrip(deps, address, decision.amountWei, deps.nonces ? inputs.sent : undefined);
   });
 }
 

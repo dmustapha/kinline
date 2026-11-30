@@ -24,6 +24,7 @@ interface Chain {
   explorerBody: unknown | null; // when set, the explorer answers this instead of the list
   gasPrice: bigint;
   rejectedNonce: number;
+  staleCountReads: number; // the next N nonce reads come from a node one block behind (a lagging RPC)
 }
 let chain: Chain;
 
@@ -37,7 +38,9 @@ function rpc(method: string, params: unknown[]): unknown {
       return toHex(chain.balances.get(a) ?? 0n);
     }
     case "eth_getCode": return "0x";
-    case "eth_getTransactionCount": return toHex(chain.nonce);
+    case "eth_getTransactionCount":
+      if (chain.staleCountReads > 0) { chain.staleCountReads--; return toHex(chain.nonce - 1); }
+      return toHex(chain.nonce);
     case "eth_gasPrice": return toHex(chain.gasPrice);
     case "eth_chainId": return "0x7c6";
     case "eth_getBlockByNumber": return BLOCK;
@@ -102,7 +105,7 @@ function history(n: number) {
 }
 
 beforeEach(() => {
-  chain = { nonce: 0, balances: new Map(), sent: [], explorerItems: [], explorerBody: null, gasPrice: 1_100_000_000n, rejectedNonce: 0 };
+  chain = { nonce: 0, balances: new Map(), sent: [], explorerItems: [], explorerBody: null, gasPrice: 1_100_000_000n, rejectedNonce: 0, staleCountReads: 0 };
   vi.stubGlobal("fetch", fakeFetch);
   vi.stubEnv("DUST_PRIVATE_KEY", TEST_KEY);
   vi.stubEnv("DRIP_ENABLED", "true");
@@ -121,6 +124,17 @@ describe("ST-DUST-1 total cap across instances inside the explorer indexing lag 
     expect([second.status, second.body.reason]).toEqual([503, "TOTAL_CAP_REACHED"]);
     expect(totalSent()).toBeLessThanOrEqual(CAP);
     expect(chain.sent).toHaveLength(10);
+  });
+
+  it("ST-DUST-1b: an instance whose nonce read is one block stale cannot sign a fresher nonce past the cap", async () => {
+    history(10); // ten drips mined (0.30 QIE, the cap), but the explorer shows only nine of them (the lag)
+    chain.explorerItems.pop();
+    chain.staleCountReads = 2; // this request's latest and pending reads come from a node that has not seen the tenth
+    const post = await instance();
+    const r = await drip(post, addr(3));
+    expect(chain.sent).toHaveLength(10); // nothing new was mined
+    expect(totalSent()).toBeLessThanOrEqual(CAP);
+    expect(r.status).not.toBe(200);
   });
 
   it("a burst of 40 fresh addresses spread over 4 instances, all during the lag, never sends past the cap", async () => {

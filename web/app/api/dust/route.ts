@@ -41,10 +41,10 @@ async function readBody(req: Request): Promise<{ address?: unknown } | null> {
  */
 function makeSend(account: PrivateKeyAccount): DripDeps["send"] {
   const wallet = createWalletClient({ account, chain: qieMainnet, transport: http(RPC_URL) });
-  return async (to, amountWei) => {
+  return async (to, amountWei, nonce) => {
     let serialized: `0x${string}`;
     try {
-      const request = await wallet.prepareTransactionRequest({ to: to as `0x${string}`, value: amountWei, gas: 21_000n });
+      const request = await wallet.prepareTransactionRequest({ to: to as `0x${string}`, value: amountWei, gas: 21_000n, ...(nonce === undefined ? {} : { nonce }) });
       assertFeeCeiling(request);
       serialized = await wallet.signTransaction(request);
     } catch (err) {
