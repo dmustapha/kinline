@@ -19,7 +19,14 @@ const config: NextConfig = {
   // /app used to redirect inside the page, which the browser followed after hydration and logged "Failed to fetch RSC
   // payload" console errors on about 2 loads in 5 (verify milestone). A server redirect leaves no client work to fail.
   async redirects() {
-    return [{ source: "/app", destination: "/app/borrow", permanent: false }];
+    return [
+      { source: "/app", destination: "/app/borrow", permanent: false },
+      // W6: the evidence room and the tour replaced these pages; shared links land on the matching section.
+      { source: "/census", destination: "/evidence#census", permanent: false },
+      { source: "/proof", destination: "/evidence#proof", permanent: false },
+      { source: "/status-truth", destination: "/evidence#status-truth", permanent: false },
+      { source: "/demo", destination: "/tour", permanent: false },
+    ];
   },
   async headers() {
     return [
