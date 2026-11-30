@@ -78,3 +78,12 @@ export function rescueMoney(census: Census | null): RescueMoney | null {
   const six = (v: bigint) => formatUsdc(v, 6);
   return { pledge: six(repaid + tip + home), repaid: six(repaid), tip: six(tip), home: six(home), block: rescue.block, tx: rescue.tx, caller: rescue.caller, hfBefore: 1.18, hfAfter: 1.5 };
 }
+
+/** The two ends of the one real rescue: the borrower and the backer whose pledge it spent (from the same logs). */
+export function rescueEnds(census: Census | null): { borrower: string; backer: string | null } | null {
+  const source = census?.rescues?.length ? census : (committed as unknown as Census);
+  const rescue: RescueRow | undefined = source.rescues[0];
+  if (!rescue) return null;
+  const release: ReleaseRow | undefined = source.releases.find((r) => r.borrower.toLowerCase() === rescue.borrower.toLowerCase());
+  return { borrower: rescue.borrower, backer: release?.backer ?? null };
+}
