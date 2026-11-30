@@ -90,6 +90,6 @@ The two third-party repays are our Phase-0 probe ([0x80a5c887...](https://mainne
 ## Limitations
 
 - Refusals are reverted calls, so they have no transaction and are recorded with block and revert data; the Healthy refusal depends on the position as it stood then.
-- The keeper is run by the team through Dec 5.
+- The keeper is unarmed and presses nothing; anyone can press Rescue.
 - Not audited, not insured. The price guard reads spot prices, not a time-weighted average.
 - A pledge is a gift once a rescue fires; it earns nothing.

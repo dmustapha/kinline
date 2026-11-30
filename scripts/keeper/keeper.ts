@@ -1,5 +1,5 @@
 // File: scripts/keeper/keeper.ts
-// Kinline keeper (team-run through Dec 5). Watches KinVault pledges and presses activate, rescue, release.
+// Kinline keeper. Watches KinVault pledges and presses activate, rescue, release.
 // It signs nothing else, dry-runs every transaction with eth_call first, never prints the key, is idempotent
 // (every pass re-reads chain state), backs off per borrower and action, and holds a single-instance lock.
 //

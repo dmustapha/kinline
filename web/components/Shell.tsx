@@ -64,7 +64,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto grid max-w-6xl gap-6 px-4 text-sm text-dim sm:grid-cols-3 sm:px-6">
           <div className="sm:col-span-2">
             <p className="text-lg font-medium text-text">What this is not</p>
-            <p className="mt-2 max-w-prose">No liquidation has ever fired on QIELend, and Kinline has not prevented one. Demand today is zero. The keeper is run by the team through Dec 5. A pledge is a gift once a rescue fires. This is a hackathon build on QIE mainnet, fork-tested, not audited, not insured. There is no QIE ID integration.</p>
+            <p className="mt-2 max-w-prose">No liquidation has ever fired on QIELend, and Kinline has not prevented one. Demand today is zero. The keeper is unarmed and presses nothing; anyone can press Rescue. A pledge is a gift once a rescue fires. This is a hackathon build on QIE mainnet, fork-tested, not audited, not insured. There is no QIE ID integration.</p>
           </div>
           <div className="flex flex-col items-start gap-1 sm:items-end sm:justify-end">
             <Link href="/proof" className="inline-flex min-h-11 items-center">Proof and limitations</Link>

@@ -7,7 +7,7 @@ export const metadata = { title: "Run the keeper - Kinline" };
 export default function KeeperPage() {
   return (
     <div className="mx-auto max-w-read space-y-6">
-      <PageHead title="Run the keeper" lede={<>The keeper is a small script that watches pledges and presses three permissionless buttons: activate, rescue and release. It is run by the team through Dec 5. After that, anyone can run it or press Rescue by hand. At a 5 percent tip on cents-scale pledges the tip is dust, so no outside operator is expected and none is claimed.</>} />
+      <PageHead title="Run the keeper" lede={<>The keeper is a small script that watches pledges and presses three permissionless buttons: activate, rescue and release. It runs unarmed for now: a free scheduled job makes one read-only pass every 5 minutes and presses nothing. Anyone can press Rescue by hand, and anyone can run the same script. At a 5 percent tip on cents-scale pledges the tip is dust, so no outside operator is expected and none is claimed.</>} />
       <Card plane="well">
         <pre className="overflow-x-auto text-text">{`git clone ${REPO_URL || "<repo>"} && cd kinline && pnpm install
 cp .env.example .env     # set QIE_RPC_URL, KIN_VAULT_ADDRESS, DEPLOY_BLOCK, KEEPER_PRIVATE_KEY

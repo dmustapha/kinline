@@ -13,7 +13,7 @@ export async function GET(): Promise<Response> {
   return NextResponse.json(
     {
       ok: reachable,
-      build: process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
+      build: process.env.VERCEL_GIT_COMMIT_SHA || "local",
       vault: KIN_VAULT,
       rpc: { reachable, block, ms: Date.now() - started },
       dustConfigured: Boolean(process.env.DUST_PRIVATE_KEY),

@@ -20,7 +20,7 @@ One ADR per load-bearing choice, transcribed from INVARIANTS.md RESOLVED DECISIO
 - Context: Someone must have a reason to press Rescue; the amounts are cents.
 - Decision: tipBps 500, constructor reverts TipTooHigh above 1000.
 - Rejected: 0.5 percent (superseded by Dami's ruling) and zero (removes any incentive).
-- Consequence: The tip is dust, so no outside keeper market is expected or claimed; the team runs the keeper through Dec 5.
+- Consequence: The tip is dust, so no outside keeper market is expected or claimed. At submission the keeper runs unarmed (read-only) on a scheduled job and presses nothing; it is armed by hand only after the demo is recorded.
 - Where: KinVault constructor, D-2
 
 ## ADR-004: Ship the full five layers; the QUSDC-only vault plus census is a fallback, not the claim

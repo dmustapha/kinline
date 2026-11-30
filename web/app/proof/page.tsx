@@ -85,7 +85,7 @@ export default function ProofPage() {
           <li>No liquidation has ever fired on QIELend. Kinline has not prevented one and never claims to.</li>
           <li>The QIE/USD feed is stale (over a day old at the snapshot block, see feed age above). The guard accepts it only because the pool price corroborates it, so the price-disagreement refusal has never fired.</li>
           <li>Demand today is zero. The census counts addresses, with our own wallets labelled.</li>
-          <li>The keeper is run by the team through Dec 5. After that anyone can press Rescue by hand.</li>
+          <li>The keeper is unarmed: a scheduled read-only job watches pledges and presses nothing. Anyone can press Rescue by hand.</li>
           <li>A pledge is a gift once a rescue fires. It earns nothing.</li>
           <li>The price guard reads spot prices, not a time-weighted average. It bounds the loss; it does not remove manipulation risk.</li>
           <li>Not audited, not insured. There is no QIE ID integration.</li>
