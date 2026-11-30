@@ -39,10 +39,17 @@ function withCooldownTime(reason: FriendlyError, lastRescue: number, params: Vau
   return { ...reason, body: cooldownSentence(lastRescue + Number(params.cooldown) - Math.floor(Date.now() / 1000)) };
 }
 
+/** Stand-in caller for the rehearsal when no wallet is connected. Leaving the caller unset makes the node
+ * default to the zero address, and `rescue` pays its tip to the caller, so the transfer to address zero fails
+ * with TransferFailed and the page reports a refusal that would not happen to any real user. Rescue is
+ * permissionless and the plan does not depend on who presses, so any non-zero address returns the true answer
+ * (checked on mainnet: 0x..dEaD and 0x1111..1111 both return the same repaid and tip as a funded caller). */
+const REHEARSAL_CALLER = "0x000000000000000000000000000000000000dEaD" as Address;
+
 /** eth_call of the exact calldata: the same gate the button has. */
 async function dryCall(fn: "rescue" | "release" | "refund", borrower: Address, from?: Address | null): Promise<unknown> {
   try {
-    await publicClient.call({ account: from ?? undefined, to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: fn, args: [borrower] }) });
+    await publicClient.call({ account: from ?? REHEARSAL_CALLER, to: requireVault(), data: encodeFunctionData({ abi: kinVaultAbi, functionName: fn, args: [borrower] }) });
     return null;
   } catch (err) {
     return err ?? new Error("refused");

@@ -1,4 +1,5 @@
 // File: web/test/errors.test.ts
+import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { encodeErrorResult } from "viem";
 import { kinVaultAbi } from "@shared/kinvault-abi";
@@ -57,5 +58,18 @@ describe("error copy", () => {
   it("falls back to a safe sentence for unknown failures", () => {
     const e = explainError(new Error("boom"));
     expect(e.body).toContain("Nothing was spent");
+  });
+});
+
+describe("rescue rehearsal caller", () => {
+  it("never rehearses as the zero address", async () => {
+    // rescue() pays its tip to msg.sender, so an eth_call with no caller reverts TransferFailed (0x90b8ec18)
+    // and the loan page told every visitor without a wallet "the chain refuses a rescue right now", while a
+    // real press would have succeeded. Verified on mainnet at block 12288442: from 0x..dEaD and from
+    // 0x1111..1111 both return repaid 37936, tip 1896; only the zero address reverts.
+    const src = await readFile(new URL("../components/useRescueState.ts", import.meta.url), "utf8");
+    expect(src).toMatch(/REHEARSAL_CALLER/);
+    expect(src).not.toMatch(/account:\s*from\s*\?\?\s*undefined/);
+    expect(src).toMatch(/account:\s*from\s*\?\?\s*REHEARSAL_CALLER/);
   });
 });
