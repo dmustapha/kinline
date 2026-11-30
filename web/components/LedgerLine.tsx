@@ -49,7 +49,7 @@ function StripDrawing() {
     <svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" role="img"
       aria-label={`Illustration: a loan's health line dips under the ${TRIGGER_HF} rescue line; the backer's pledge repays part of the loan and hauls the line back to the ${TARGET_HF} target, with a receipt. Without a pledge it would keep sinking.`}>
       <path className="ll-ghost" d={GHOST} />
-      <text x="560" y="254" className="ll-ghost-label">without a pledge, it sinks</text>
+      <text x="628" y="252" textAnchor="end" className="ll-ghost-label">without a pledge, it sinks</text>
       <defs><clipPath id="ll-tag-clip"><path d={TAG} /></clipPath></defs>
       <path className="ll-reserve" d={TAG} />
       <g clipPath="url(#ll-tag-clip)"><rect className="ll-reserve-fill" x="620" y="10" width="64" height="96" /></g>
@@ -67,9 +67,9 @@ function StripDrawing() {
       </g>
       <circle className="ll-settle" cx="736" cy="125" r="5.5" />
       <g className="ll-stub">
-        <rect x="488" y="134" width="134" height="32" rx="2" />
-        <path className="ll-perf" d="M499 137 V163" />
-        <text x="507" y="155">repaid 0.0456</text>
+        <rect x="476" y="134" width="134" height="32" rx="2" />
+        <path className="ll-perf" d="M487 137 V163" />
+        <text x="495" y="155">repaid 0.0456</text>
       </g>
     </svg>
   );
@@ -81,7 +81,7 @@ export function LedgerStrip({ rescueTxHref }: { rescueTxHref: string | null }) {
   const [run, setRun] = useState(0);
   return (
     <figure key={run} className="ll-strip relative">
-      <div className="ground-lamp bleed-x overflow-hidden px-4 py-6 sm:px-6 sm:py-8">
+      <div className="ground-lamp bleed-x overflow-hidden px-4 py-3 sm:px-6 sm:py-4">
         <div className="ll-frame relative mx-auto max-w-6xl">
           <RuleLabels />
           <StripDrawing />
@@ -99,9 +99,10 @@ export function LedgerStrip({ rescueTxHref }: { rescueTxHref: string | null }) {
         <button type="button" onClick={() => setRun((n) => n + 1)} className="btn btn-ghost justify-self-start text-xs">Replay</button>
       </figcaption>
       <p className="mt-4 text-sm text-dim">
-        An illustration of the rule, not a live loan. The one real rescue so far, between our own TEAM wallets, repaid 0.04564 QUSDC
+        An illustration of the rule, not a live loan. The one real rescue so far, between our own TEAM wallets, repaid 0.04564 dollars (QUSDC)
         {rescueTxHref ? <> (<a href={rescueTxHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">see the transaction</a>)</> : null}.
       </p>
+      <p className="text-sm text-dim">New to QIE? <a href="/proof#add-chain" className="inline-flex min-h-11 items-center">Add QIE Mainnet to your wallet</a> first.</p>
     </figure>
   );
 }

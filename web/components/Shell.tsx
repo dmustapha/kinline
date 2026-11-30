@@ -54,7 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <ConnectButton />
       </header>
-      <div role="note" className="mt-4 flex items-start gap-3 rounded-md border border-line bg-well px-4 py-2 text-xs text-dim sm:text-sm">
+      <div role="note" className="mt-4 flex items-start gap-3 rounded-md border border-line bg-well px-4 py-2 text-sm text-dim">
         <span className="stamp mt-0.5 shrink-0 text-garnet">TEAM</span>
         <span>{TEAM_BANNER}</span>
       </div>

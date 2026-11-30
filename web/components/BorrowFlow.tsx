@@ -160,7 +160,7 @@ export function BorrowFlow() {
         <Field label="How much QIE will you put in?" hint="QIE">
           <input className={inputClass} inputMode="decimal" value={qieText} onChange={(e) => setQieText(e.target.value)} aria-describedby="advice" aria-invalid={!qieCheck.ok} />
         </Field>
-        <div id="advice" className="mt-5 min-h-16 border-l-2 border-amber pl-4" aria-live="polite">
+        <div id="advice" className="well mt-5 min-h-16 border-l-2 border-l-amber px-4 py-4" aria-live="polite">
           {!prices || !market ? <Skeleton lines={2} /> : advice && advice.safeBorrowUsd > 0 ? (
             <p className="text-xl leading-snug">
               You can safely borrow up to <span className="figure text-amber-bright">{advice.safeBorrowUsd.toFixed(4)}</span> <span className="text-amber-bright">QUSDC</span>. Your loan is in danger if QIE falls below <span className="figure text-garnet">${advice.dangerPriceUsd.toFixed(4)}</span>.
@@ -179,6 +179,17 @@ export function BorrowFlow() {
           {debt && debt > 0n ? <Button variant="ghost" disabled={busy} onClick={() => void onRepayAll()}>Repay all ({formatUsdc(debt)} QUSDC)</Button> : null}
         </div>
       </Card>
+      {!plan ? (
+        <Card>
+          <SheetTitle>What happens when you press Borrow</SheetTitle>
+          <ol className="space-y-2 text-sm text-dim">
+            <li><span className="mr-2 font-mono text-xs text-amber">1</span>Your QIE is wrapped so QIELend can hold it.</li>
+            <li><span className="mr-2 font-mono text-xs text-amber">2</span>You approve QIELend to take it, then supply it.</li>
+            <li><span className="mr-2 font-mono text-xs text-amber">3</span>It is turned on as collateral, then the dollars are borrowed.</li>
+          </ol>
+          <p className="mt-3 text-sm text-dim">Each step waits for the chain and checks that QIELend really did it before the next one starts. Nothing here can move your QIE anywhere else.</p>
+        </Card>
+      ) : null}
       {plan ? (
         <Card>
           <SheetTitle>Your steps</SheetTitle>

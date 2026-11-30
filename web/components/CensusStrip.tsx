@@ -56,7 +56,7 @@ export function CensusStrip({ census, stale, variant = "full" }: { census: Censu
       <div className="mt-6 border-t border-line pt-4 text-sm text-dim">
         {lastRescue ? (
           <p>
-            Latest rescue: <Who address={lastRescue.caller} /> repaid <span className="font-mono text-text">{formatUsdc(BigInt(lastRescue.repaid))}</span> QUSDC for <Who address={lastRescue.borrower} />, both our own wallets{" "}
+            Latest rescue: <Who address={lastRescue.caller} /> repaid <span className="figure text-text">{formatUsdc(BigInt(lastRescue.repaid))}</span> QUSDC for <Who address={lastRescue.borrower} />, both our own wallets{" "}
             (<a href={explorerTx(lastRescue.tx)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">transaction</a>).
           </p>
         ) : (

@@ -11,7 +11,7 @@ import { TARGET_HF, TRIGGER_HF } from "@/lib/config";
 
 const MIN = 0.9;
 const MAX = 2.0;
-const NIB_X = 430;
+const NIB_X = 582;
 /** The backer's pledge: the same hanging weighted tag as the landing strip. */
 const TAG = "M574 12 H590 L604 26 V80 Q604 84 600 84 H564 Q560 84 560 80 V26 Z";
 
@@ -52,6 +52,29 @@ export function LedgerRules({ trigger = TRIGGER_HF, target = TARGET_HF }: { trig
   );
 }
 
+/** The instrument at rest when there is no loan: the rules, the pledge tag (empty unless a pledge is held), a slack cord
+ * that ties to nothing, and the last receipt if this address has one. */
+export function LedgerAtRest({ pledged = false, receipt = null }: { pledged?: boolean; receipt?: string | null }) {
+  return (
+    <div className="gauge-frame">
+      <svg aria-hidden="true" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 size-full">
+        <LedgerRules />
+        <path d={TAG} className={pledged ? "fill-amber/10 stroke-amber" : "fill-none stroke-line-strong"} strokeWidth="1.5" strokeDasharray={pledged ? undefined : "4 5"} />
+        <circle cx="582" cy="23" r="3.5" className="fill-ink stroke-line-strong" strokeWidth="1.25" />
+        <text x="550" y="30" textAnchor="end" className="gauge-label fill-faint">{pledged ? "pledge held, no loan to tie to" : "no pledge, no loan"}</text>
+        <path d="M582 84 C600 104 566 118 584 136" className="fill-none stroke-line-strong" strokeWidth="1.5" strokeDasharray="3 5" />
+        {receipt ? (
+          <g>
+            <rect x="300" y="118" width="150" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
+            <path d="M309 121 V141" className="stroke-emerald" strokeWidth="1" strokeDasharray="2 3" />
+            <text x="316" y="135" className="gauge-mono fill-emerald">last {receipt}</text>
+          </g>
+        ) : null}
+      </svg>
+    </div>
+  );
+}
+
 export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift = false, pledge, receipt }: {
   hf: number; trigger?: number; target?: number; lift?: boolean; pledge?: GaugePledge | null; receipt?: string | null;
 }) {
@@ -62,7 +85,7 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
   const left = pledge ? Math.min(1, Math.max(0.06, pledge.left)) : 0;
   const nibVars = { "--ny": `${y}px` } as CSSProperties;
   const reserveVars = { "--left": String(left) } as CSSProperties;
-  const stubY = Math.min(176, gy + 14);
+  const stubY = Math.min(176, gy + 12);
   return (
     <div>
       <div role="meter" aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={Number(hf.toFixed(2))} aria-label={`Loan health ${hf.toFixed(2)}`} className="relative w-full">
@@ -74,9 +97,9 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
           <circle cx="582" cy="23" r="3.5" className={pledge ? "fill-ink stroke-amber" : "fill-ink stroke-line-strong"} strokeWidth="1.25" />
           <text x="550" y="30" textAnchor="end" className={`gauge-label ${pledge ? "fill-dim" : "fill-faint"}`}>{pledge ? "the backer\u2019s pledge" : "no pledge yet"}</text>
           {pledge?.active ? (
-            <line x1="582" y1="84" x2={NIB_X} y2={y - 12} className="stroke-amber-bright" strokeWidth="2" strokeLinecap="round" />
+            <line x1="582" y1="84" x2={NIB_X} y2={y - 12} className="stroke-amber-bright" strokeWidth="2.25" strokeLinecap="round" />
           ) : (
-            <path d={`M582 84 C600 ${(84 + y) / 2 + 40} ${NIB_X + 50} ${y + 14} ${NIB_X + 2} ${y - 12}`} className={pledge ? "fill-none stroke-amber" : "fill-none stroke-line-strong"} strokeWidth="1.5" strokeDasharray="3 5" />
+            <path d={`M582 84 C626 ${(84 + y) / 2 - 10} 538 ${(84 + y) / 2 + 20} ${NIB_X} ${y - 12}`} className={pledge ? "fill-none stroke-amber" : "fill-none stroke-line-strong"} strokeWidth="1.5" strokeDasharray="3 5" />
           )}
           {!pledge && hf < trigger ? (
             <g>
@@ -84,8 +107,10 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
               <text x={NIB_X - 190} y={Math.min(214, y + 30)} textAnchor="end" className="gauge-label fill-garnet">without a pledge, it sinks</text>
             </g>
           ) : null}
-          <line x1="330" x2="356" y1={y} y2={y} className={hf < 1 ? "stroke-garnet-rule" : "stroke-amber"} strokeWidth="2.75" strokeLinecap="round" opacity="0.3" />
-          <line x1="366" x2={NIB_X - 14} y1={y} y2={y} className={hf < 1 ? "stroke-garnet-rule" : "stroke-amber"} strokeWidth="2.75" strokeLinecap="round" />
+          {/* Today's reading, inked from the left (no history is invented: the line is flat at the current reading). */}
+          <line x1="40" x2="240" y1={y} y2={y} className={hf < 1 ? "stroke-garnet-rule" : "stroke-amber"} strokeWidth="2.75" opacity="0.22" />
+          <line x1="240" x2="420" y1={y} y2={y} className={hf < 1 ? "stroke-garnet-rule" : "stroke-amber"} strokeWidth="2.75" opacity="0.55" />
+          <line x1="420" x2={NIB_X - 14} y1={y} y2={y} className={hf < 1 ? "stroke-garnet-rule" : "stroke-amber"} strokeWidth="2.75" />
           {showLift ? (
             <g>
               <line x1={NIB_X} x2={NIB_X} y1={y - 14} y2={gy} className="stroke-amber" strokeWidth="1.5" strokeDasharray="4 5" />
@@ -97,12 +122,12 @@ export function HealthGauge({ hf, trigger = TRIGGER_HF, target = TARGET_HF, lift
             <path d={`M${NIB_X - 15} -12 H${NIB_X + 15}`} className={SHACKLE[zone]} strokeWidth="3.5" strokeLinecap="round" />
             <circle cx={NIB_X} cy="0" r="3.5" className={NIB[zone]} />
           </g>
-          {hf > MAX ? <text x={NIB_X + 22} y={y + 6} className="gauge-label fill-emerald">above {MAX.toFixed(1)}</text> : null}
+          {hf > MAX ? <text x={NIB_X - 24} y={y + 22} textAnchor="end" className="gauge-label fill-emerald">above {MAX.toFixed(1)}</text> : null}
           {receipt ? (
             <g className="max-md:hidden">
-              <rect x="470" y={stubY} width="128" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
-              <path d={`M479 ${stubY + 3} V${stubY + 23}`} className="stroke-emerald" strokeWidth="1" strokeDasharray="2 3" />
-              <text x="486" y={stubY + 17} className="gauge-mono fill-emerald">{receipt}</text>
+              <rect x="300" y={stubY} width="128" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" />
+              <path d={`M309 ${stubY + 3} V${stubY + 23}`} className="stroke-emerald" strokeWidth="1" strokeDasharray="2 3" />
+              <text x="316" y={stubY + 17} className="gauge-mono fill-emerald">{receipt}</text>
             </g>
           ) : null}
         </svg>

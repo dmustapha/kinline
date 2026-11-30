@@ -310,7 +310,7 @@ details > summary:hover { color: var(--color-text); }
 }
 /* Letter to family: a torn-off slip with a perforated top edge, lit from its top corner. */
 @utility ground-letter {
-  background-color: var(--color-raised);
+  background-color: var(--color-panel);
   background-image:
     radial-gradient(70% 90% at 0% 0%, oklch(0.8 0.135 72 / 0.12), transparent 60%),
     linear-gradient(180deg, var(--color-raised), var(--color-panel));
