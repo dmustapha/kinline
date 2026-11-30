@@ -4,7 +4,7 @@
 // the pledge hold one in-flight slot, so a double tap cannot pledge twice (F-4).
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { encodeFunctionData, isAddress, type Address } from "viem";
 import { kinVaultAbi } from "@shared/kinvault-abi";
 import { OFFICIAL, publicClient } from "@/lib/chain";
@@ -45,12 +45,28 @@ function SummaryTable({ summary, label, pstate }: { summary: Summary; label: str
   return (
     <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 text-sm sm:grid-cols-4">
       <div><dt className="text-xs text-faint">Their loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.debt)}</span> QUSDC</dd></div>
-      <div><dt className="text-xs text-faint">Health</dt><dd className="mt-0.5 font-mono text-text">{healthCell(summary.preview, summary.guard)}</dd></div>
+      <div><dt className="text-xs text-faint">Health</dt><dd className="mt-0.5 text-text">{healthCell(summary.preview, summary.guard)}</dd></div>
       <div><dt className="text-xs text-faint">Pledge limit</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(summary.cap)}</span> QUSDC</dd></div>
       <div><dt className="text-xs text-faint">Track record</dt><dd>{summary.record.rescued} rescued, {summary.record.released} released</dd></div>
-      <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-4">{label ? <Pill tone="warn">{label}</Pill> : <Pill>{labelFor(summary.borrower)}</Pill>}{" "}
+      <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-4">
         <Pill tone={pstate === "active" ? "good" : pstate === "pending" ? "info" : "neutral"}>{({ none: "No pledge yet", pending: "Pledge waiting for a loan", active: "Pledge active", expired: "Pledge expired" } as Record<string, string>)[pstate] ?? pstate}</Pill></div>
     </dl>
+  );
+}
+
+/** The pledge tag the backer is about to hang, filled to the amount typed against this borrower's pledge limit. It shows
+ * the visitor's own input, never chain data. */
+function GiftWeight({ fill }: { fill: number }) {
+  const level = Math.min(1, Math.max(0.04, fill));
+  return (
+    <div className="mb-4 flex items-center gap-4">
+      <svg aria-hidden="true" viewBox="0 0 84 108" className="h-20 w-auto shrink-0">
+        <path d="M34 8 H50 L64 22 V96 Q64 100 60 100 H24 Q20 100 20 96 V22 Z" className="fill-amber/10 stroke-amber" strokeWidth="1.5" />
+        <path d="M34 8 H50 L64 22 V96 Q64 100 60 100 H24 Q20 100 20 96 V22 Z" className="gauge-reserve fill-amber" style={{ "--left": String(level) } as CSSProperties} />
+        <circle cx="42" cy="20" r="3.5" className="fill-ink stroke-amber" strokeWidth="1.25" />
+      </svg>
+      <p className="text-sm text-dim">Your gift fills <span className="text-text">{Math.round(Math.min(1, fill) * 100)} percent</span> of this borrower&apos;s pledge limit.{fill > 1 ? " That is over the limit; the vault would refuse it." : ""}</p>
+    </div>
   );
 }
 
@@ -123,7 +139,7 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
 
   return (
     <div className="space-y-6">
-      <PageHead title="Back one person's loan" lede="Your pledge is a gift that can only repay this one person's QIELend loan. If it is not needed, it comes back to you. Amounts are in QUSDC, QIE's dollar coin." />
+      <PageHead compact title="Back one person's loan" lede="Your pledge is a gift that can only repay this one person's QIELend loan. If it is not needed, it comes back to you. Amounts are in QUSDC, QIE's dollar coin." />
       <div className="space-y-6">
       <Card plane="plate">
         {editing || !borrower ? (
@@ -150,10 +166,11 @@ export function PledgeFlow({ initialBorrower }: { initialBorrower: string }) {
           <div className="well inline-flex gap-1 p-1" role="group" aria-label="Pledge asset">
             {(["QUSDC", "QIE"] as const).map((a) => <button type="button" key={a} className="btn seg" onClick={() => setAsset(a)} aria-pressed={asset === a}>{a === "QUSDC" ? "Dollars" : "QIE"}</button>)}
           </div>
-          <div className="mt-5"><Field label={`Amount in ${asset}`} hint={asset === "QUSDC" ? `smallest ${minText}` : "swapped to dollars behind a price floor"}>
+          <div className="mt-5"><Field label={asset === "QUSDC" ? "Amount in dollars (QUSDC)" : "Amount in QIE"} hint={asset === "QUSDC" ? `smallest ${minText}` : "swapped to dollars behind a price floor"}>
             <input className={inputClass} inputMode="decimal" value={amountText} aria-invalid={!amount.ok} aria-describedby="amount-msg" onChange={(e) => { setAmountText(e.target.value); setRefusal(null); }} />
           </Field></div>
           <p id="amount-msg" className="mt-2 min-h-5 text-sm text-garnet" aria-live="polite">{amount.ok ? "" : amount.message}</p>
+          {asset === "QUSDC" && amount.ok && current.cap > 0n ? <GiftWeight fill={Number(amount.raw) / Number(current.cap)} /> : null}
           <Notice tone="warn" title="Read this first">If a rescue fires, your pledge is spent paying down their loan and does not come back. What is not spent returns to you after the loan is repaid or the pledge expires. It earns nothing.</Notice>
           <div className="mt-5">
             <label className="mb-4 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-amber/50 bg-amber/5 px-4 py-3 text-base text-text transition-colors hover:border-amber">

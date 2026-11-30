@@ -48,11 +48,11 @@ export function RescueList() {
 
   return (
     <div className="mx-auto max-w-drive space-y-6">
-      <PageHead title="Press Rescue on a live position" lede="Open one loan to see how close it is to the rescue line. The Rescue button only works when the chain says it will." />
+      <PageHead title="Press Rescue on a loan near the line" lede="Open one loan to see how close it is to the rescue line. The Rescue button only works when the chain says it will." />
       <Card plane="plate">
         <SheetTitle>Loans that have had a pledge</SheetTitle>
         {list === null ? <Skeleton lines={2} /> : failed ? <Notice tone="warn">The list could not load. Paste an address below.</Notice> : list.length === 0 ? <p className="text-sm text-dim">No loan has had a pledge yet.</p> : (
-          <ul className="divide-y divide-line">{list.map((a) => <li key={a}><Link href={`/rescue/${a}`} className="group flex min-h-14 flex-wrap items-center justify-between gap-3 py-2 no-underline"><span className="flex flex-col"><Who address={a} /><span className="text-xs text-faint transition-colors group-hover:text-amber">Open its line</span></span>{isAddress(a) ? <RowState address={a as Address} /> : null}</Link></li>)}</ul>
+          <ul className="divide-y divide-line">{list.map((a) => <li key={a}><Link href={`/rescue/${a}`} className="group flex min-h-14 flex-wrap items-center justify-between gap-3 py-2 no-underline"><span className="flex flex-col"><Who address={a} /><span className="text-sm text-faint transition-colors group-hover:text-amber">See this loan</span></span>{isAddress(a) ? <RowState address={a as Address} /> : null}</Link></li>)}</ul>
         )}
         <p className="mt-3 text-sm text-dim">These are our own TEAM loans, idle between demos unless a stamp says otherwise. {RESCUE_TX ? <>The last real rescue is <a href={explorerTx(RESCUE_TX)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">on the explorer</a>. </> : null}Read live from the vault. A loan can be rescued only when it is under the line and its pledge is active; each page rehearses the press before the button lights.</p>
       </Card>

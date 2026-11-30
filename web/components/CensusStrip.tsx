@@ -28,7 +28,7 @@ export function CensusStrip({ census, stale, variant = "full" }: { census: Censu
   const k = census.kinline;
   const lastRescue = census.rescues.at(-1);
   return (
-    <section className={variant === "full" ? "ground-seal rounded-xl border border-line p-5 sm:p-8" : "sheet p-5 sm:p-7"}>
+    <section className={variant === "full" ? "ground-seal rounded-xl border border-line p-5 sm:p-8" : "plate p-5 sm:p-7"}>
       <p className="max-w-2xl text-lg leading-snug text-text sm:text-xl">{census.headline}</p>
       <div className="mt-6 grid gap-x-10 sm:grid-cols-12">
         <div className="min-w-0 sm:col-span-12">

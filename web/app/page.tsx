@@ -73,7 +73,7 @@ export default async function Landing() {
   // that may be idle between demos (persona critic r1: a stranger hit a dead end).
   const cta = "/app/rescue";
   return (
-    <div className="space-y-20 sm:space-y-28">
+    <div className="space-y-16 sm:space-y-24">
       <section aria-labelledby="hero-title">
         <div className="mx-auto max-w-6xl text-center">
           <h1 id="hero-title" className="text-display font-normal text-text">
@@ -96,15 +96,13 @@ export default async function Landing() {
       </section>
       <ThreeHands />
       <section aria-labelledby="count-title" className="ground-lamp bleed-x px-4 py-16 sm:px-6">
-        <div className="mx-auto grid max-w-page gap-10 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-5">
-            <h2 id="count-title" className="text-3xl font-medium text-text">Who has used it, counted from the chain</h2>
-            <p className="mt-3 text-dim">Health {TRIGGER_HF} is the rescue line and {TARGET_HF} is the target. These counts are what has actually happened so far, with our own wallets labelled and never counted as users.</p>
-            <p className="mt-4"><Link href="/census" className="inline-flex min-h-11 items-center">Open the full census and recompute it</Link></p>
-          </div>
-          <div className="min-w-0 lg:col-span-7">
+        <div className="mx-auto max-w-read">
+          <h2 id="count-title" className="text-3xl font-medium text-text">Who has used it, counted from the chain</h2>
+          <p className="mt-3 text-dim">Health {TRIGGER_HF} is the rescue line and {TARGET_HF} is the target. These counts are what has actually happened so far, with our own wallets labelled and never counted as users.</p>
+          <div className="mt-6">
             {result ? <CensusStrip census={result.census} stale={result.stale} variant="landing" /> : <Notice tone="warn" title="Census unavailable">The explorer did not answer. The numbers on the <a href="/proof">proof page</a> are a stamped snapshot you can recompute.</Notice>}
           </div>
+          <p className="mt-3 text-right"><Link href="/census" className="inline-flex min-h-11 items-center">Open the full census and recompute it</Link></p>
         </div>
       </section>
       <FamiliesLetter />

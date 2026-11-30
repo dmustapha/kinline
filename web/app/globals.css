@@ -172,7 +172,8 @@ details > summary:hover { color: var(--color-text); }
   position: relative;
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-line);
-  background: linear-gradient(180deg, var(--color-raised) -40%, var(--color-panel) 55%);
+  background-color: var(--color-panel);
+  background-image: linear-gradient(180deg, var(--color-raised) -40%, var(--color-panel) 55%);
   box-shadow: var(--shadow-sheet);
 }
 @utility well {
@@ -185,7 +186,8 @@ details > summary:hover { color: var(--color-text); }
   position: relative;
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-line-strong);
-  background:
+  background-color: var(--color-raised);
+  background-image:
     radial-gradient(120% 90% at 50% 0%, oklch(0.8 0.135 72 / 0.07), transparent 60%),
     linear-gradient(180deg, var(--color-raised), var(--color-panel));
   box-shadow: var(--shadow-plate);
@@ -308,7 +310,8 @@ details > summary:hover { color: var(--color-text); }
 }
 /* Letter to family: a torn-off slip with a perforated top edge, lit from its top corner. */
 @utility ground-letter {
-  background:
+  background-color: var(--color-raised);
+  background-image:
     radial-gradient(70% 90% at 0% 0%, oklch(0.8 0.135 72 / 0.12), transparent 60%),
     linear-gradient(180deg, var(--color-raised), var(--color-panel));
   mask: radial-gradient(circle 5px at 9px 0, transparent 98%, black) -9px 0 / 18px 100% repeat-x;
@@ -349,6 +352,7 @@ details > summary:hover { color: var(--color-text); }
 .ll-cross { fill: var(--color-garnet-rule); opacity: 0.6; }
 .ll-ghost { fill: none; stroke: var(--color-garnet-rule); stroke-width: 1.75; stroke-dasharray: 3 6; opacity: 0.75; }
 .ll-ghost-label { fill: var(--color-garnet); font-size: 15px; font-family: var(--font-prose); opacity: 0.85; }
+@media (max-width: 39.99rem) { .ll-ghost-label, .ll-reserve-label { display: none; } }
 .ll-step { transition: color var(--duration-state) ease, border-color var(--duration-state) ease; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -433,6 +437,11 @@ details > summary:hover { color: var(--color-text); }
 }
 
 /* A disabled primary reads as deliberately off (an outline waiting for its condition), never as a muddy fill. */
-.btn-primary:disabled { background: transparent; color: var(--color-faint); box-shadow: none; border: 1px dashed var(--color-line-strong); opacity: 1; }
+.btn-primary:disabled { background: transparent; color: var(--color-dim); box-shadow: none; border: 1px solid var(--color-line-strong); opacity: 0.6; }
 
 
+
+/* Instrument frame: full drawing on wide screens; on phones a 4:3 crop anchored to the right keeps the clasp, the cord and
+   the pledge tag large instead of shrinking the whole plot to a thumbnail. */
+.gauge-frame { position: relative; width: 100%; aspect-ratio: 640 / 220; }
+@media (max-width: 47.99rem) { .gauge-frame { aspect-ratio: 4 / 3; } }

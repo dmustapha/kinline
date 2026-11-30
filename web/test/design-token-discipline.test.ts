@@ -28,7 +28,7 @@ const RULES: [string, RegExp][] = [
   ["raw hex colour", /(["'`\s(])#[0-9a-fA-F]{3,8}\b(?![-\w])/],
   ["raw colour function", /\b(rgba?|hsla?|oklch|oklab|lab|lch)\(/],
   ["Tailwind arbitrary value", /[\w:-]-\[[^\]]+\]/],
-  ["inline style that is not a custom property", /style=\{\{\s*(?!["']--)/],
+  ["inline style that is not a custom property", /style=\{\{(?!\s*["']--)/],
 ];
 
 describe("token discipline: components reference the theme, never raw values", () => {

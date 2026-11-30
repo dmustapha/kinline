@@ -35,11 +35,12 @@ export function HealthView({ preview, guard, params, lift = false, pledge = null
   if (reading.kind === "no-loan") {
     return (
       <div>
-        {receipt ? <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full">
+        {receipt ? <svg aria-hidden="true" viewBox="0 70 640 150" className="block h-auto w-full max-md:hidden">
           <LedgerRules />
-          {receipt ? <g><rect x="440" y="124" width="150" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" /><text x="450" y="141" className="gauge-mono fill-emerald">last {receipt}</text></g> : null}
+          {receipt ? <g><rect x="440" y="160" width="176" height="26" rx="2" className="fill-panel stroke-emerald" strokeWidth="1.25" /><text x="452" y="177" className="gauge-mono fill-emerald">last {receipt}</text></g> : null}
         </svg> : null}
-        <p className={receipt ? "mt-3 text-2xl text-text" : "text-2xl text-text"}>This address has no loan on QIELend right now.</p>
+        <p className={receipt ? "mt-3 text-3xl text-text" : "text-3xl text-text"}>This address has no loan on QIELend right now.</p>
+        {receipt ? <p className="mt-2 text-base text-emerald md:hidden">Last rescue: {receipt} QUSDC. The receipt is in the ledger below.</p> : null}
         <p className="mt-1 text-sm text-dim">Nothing sits on the ledger. If it borrows again and a backer&apos;s pledge is active, its health is drawn here between the two rules.</p>
       </div>
     );
@@ -152,7 +153,7 @@ export function RescuePanel({ borrower }: { borrower: Address }) {
         </div>
       </Card>
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      <Card plane="well" className="lg:col-span-5">
+      <Card className="lg:col-span-5">
         <SheetTitle>This loan, in numbers</SheetTitle>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
           <div><dt className="text-xs text-faint">Loan</dt><dd className="mt-0.5"><span className="font-mono text-text">{formatUsdc(preview.debt)}</span> QUSDC</dd></div>

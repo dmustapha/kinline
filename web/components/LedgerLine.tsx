@@ -33,8 +33,8 @@ function RuleLabels() {
     <>
       <div aria-hidden="true" className="rule-double ll-bleed ll-at-target" />
       <div aria-hidden="true" className="rule-single ll-bleed ll-at-line" />
-      <p className="ll-at-target absolute right-0 pt-2.5 text-right text-base text-emerald">{TARGET_HF} target, settled</p>
-      <p className="ll-at-line absolute right-0 pt-2 text-right text-base text-garnet">{TRIGGER_HF} rescue line</p>
+      <p className="ll-at-target absolute right-0 hidden pt-2.5 text-right text-base text-emerald sm:block">{TARGET_HF} target, settled</p>
+      <p className="ll-at-line absolute right-0 hidden pt-2 text-right text-base text-garnet sm:block">{TRIGGER_HF} rescue line</p>
     </>
   );
 }
@@ -87,6 +87,11 @@ export function LedgerStrip({ rescueTxHref }: { rescueTxHref: string | null }) {
           <StripDrawing />
         </div>
       </div>
+      <ul className="mt-3 flex flex-wrap justify-center gap-x-5 text-xs text-dim sm:hidden">
+        <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-0 w-4 border-t border-garnet" />{TRIGGER_HF} rescue line</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-1 w-4 border-y border-emerald" />{TARGET_HF} target, settled</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-0 w-4 border-t border-dashed border-garnet" />without a pledge, it sinks</li>
+      </ul>
       <figcaption className="ll-caption mt-5">
         <p className="ll-step ll-step-1 border-l-2 border-line pl-3 text-sm text-faint">The loan dips under the {TRIGGER_HF} line.</p>
         <p className="ll-step ll-step-2 border-l-2 border-line pl-3 text-sm text-faint">Anyone presses Rescue. The pledge repays part of the loan.</p>

@@ -45,10 +45,10 @@ export function SheetTitle({ children, aside }: { children: ReactNode; aside?: R
 }
 
 /** Page head for every inner route: title, one plain lede, the ledger divider. */
-export function PageHead({ title, lede, children }: { title: ReactNode; lede?: ReactNode; children?: ReactNode }) {
+export function PageHead({ title, lede, children, compact = false }: { title: ReactNode; lede?: ReactNode; children?: ReactNode; compact?: boolean }) {
   return (
     <header className="mb-8">
-      <h1 className="text-3xl font-medium text-text">{title}</h1>
+      <h1 className={`${compact ? "text-2xl" : "text-3xl"} font-medium text-text`}>{title}</h1>
       {lede ? <p className="mt-3 max-w-prose text-base text-dim">{lede}</p> : null}
       {children}
       <div aria-hidden="true" className="ledger-divider mt-6" />

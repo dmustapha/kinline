@@ -46,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Kinline
         </Link>
         <div className="order-last flex w-full items-center gap-x-1 sm:order-none sm:w-auto">
-          <nav aria-label="Main" className="-mx-2 flex flex-wrap items-center gap-x-1 sm:mx-0">
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-1">
             {TASKS.map((n) => <NavLink key={n.href} {...n} active={isActive(n.href)} />)}
             <span aria-hidden="true" className="mx-2 h-5 w-px bg-line" />
             {PROOF.map((n) => <NavLink key={n.href} {...n} quiet active={isActive(n.href)} />)}
