@@ -11,7 +11,7 @@ A process that wakes on a schedule, reads KinVault, and presses only `activate`,
 | Host | State |
 |---|---|
 | Free Always-Free ARM VM (systemd unit in `deploy/keeper/`) | Not running. The launch attempts failed with "Out of host capacity" and the retry was paused. The isolated subnet and security list made for it allow SSH only from one address and are unused. |
-| GitHub Actions `keeper-once.yml` | Running. One pass every 5 minutes (GitHub's scheduler is best effort, so a pass can be late). `KEEPER_ARMED` is unset, so the pass is read-only: it reads the vault, dry-runs any action with `eth_call`, logs `WOULD PRESS` at most, and never sends. The `KEEPER_PRIVATE_KEY` secret is a throwaway key with no funds, so even an armed pass could not pay gas. |
+| GitHub Actions `keeper-once.yml` | Scheduled; at submission only a manual dispatch run is on record. One pass every 5 minutes when GitHub runs the schedule (GitHub's scheduler is best effort, so a pass can be late). `KEEPER_ARMED` is unset, so the pass is read-only: it reads the vault, dry-runs any action with `eth_call`, logs `WOULD PRESS` at most, and never sends. The `KEEPER_PRIVATE_KEY` secret is a throwaway key with no funds, so even an armed pass could not pay gas. |
 
 Anyone can press Rescue on any eligible loan from the web app or with `cast send`; that never depends on the keeper.
 

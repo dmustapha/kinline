@@ -3,6 +3,11 @@
 Say on screen and in the voiceover: these are our own TEAM wallets, labelled, not users. No liquidation has ever fired on QIELend. The QIE/USD feed is stale and the guard accepts it only because the pool price corroborates it.
 
 ## Before the take
+0. Run the read-only preflight. It prints READY only when the staged position can be rescued now, the caller has gas and no stuck nonce, the live app answers, and it prints the feed age to say on camera:
+   ```bash
+   bash scripts/demo-preflight.sh            # TEAM BORROWER-NEAR-LINE by default; pass another borrower to check it
+   ```
+   It never signs. Do not push to main during a take: every push redeploys the live app.
 1. Pause every keeper so it cannot rescue the staged position first:
    ```bash
    tmux kill-session -t kinline-keeper 2>/dev/null; gh workflow disable keeper-once.yml 2>/dev/null; pgrep -fl 'tsx.*keeper' | wc -l

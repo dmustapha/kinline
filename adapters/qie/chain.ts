@@ -1,4 +1,5 @@
 // File: adapters/qie/chain.ts
+// Proof of what this reads on mainnet: PROOF.md and https://kinline-eta.vercel.app/proof (every transaction, recompute commands).
 // The single QIE adapter module for chain constants: the viem chain definition and the OFFICIAL address map.
 // Addresses are hard-coded and checksummed; nothing in the project looks a token up by symbol (lookalikes exist).
 import { defineChain, type Address } from "viem";

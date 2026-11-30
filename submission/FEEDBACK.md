@@ -8,7 +8,7 @@ Questions raised by reviewers of Kinline (our own adversarial review rounds and 
 
 **Answer.** It was not. No always-on keeper host exists: the free VM could not be launched for lack of capacity, and the keeper had only ever run unarmed from a developer machine.
 
-**Change.** The sentence was rewritten on the footer, `/keeper`, `/proof` and every doc to the true state: the keeper is unarmed, a scheduled GitHub Actions job makes one read-only pass every 5 minutes with an unfunded key and presses nothing, and anyone can press Rescue by hand. `web/test/deploy-keeper-honesty.test.ts` fails if a page claims a team-run keeper again.
+**Change.** The sentence was rewritten on the footer, `/keeper`, `/proof` and every doc to the true state: the keeper is unarmed, a GitHub Actions job with an unfunded key is scheduled for one read-only pass every 5 minutes and presses nothing (GitHub runs schedules best effort, and at submission the only pass on record was started by hand), and anyone can press Rescue by hand. `web/test/deploy-keeper-honesty.test.ts` fails if a page claims a team-run keeper again.
 
 ---
 

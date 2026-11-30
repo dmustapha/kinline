@@ -2,7 +2,7 @@
 
 Source of truth: `evidence/claims.json`, written by `pnpm verify-claims` from live QIE mainnet (chain 1990) state, read only. The verifier never reads `evidence/claims.json` back. Every surface that quotes a number imports it from that file or from a fresh run; no number is typed by hand.
 
-Values below were recomputed at block 12263517 (`evidence/claims.json`; earlier reads at blocks 12256128 and 12258287 gave 14 / 47 / 1, before our own TEAM activity). Feed age and prices move with the chain. Re-run `pnpm verify-claims` to refresh; the figures in the video and the README are re-read at recording time (PRD survivor PRD-3).
+Values below were recomputed at block 12263517 (the latest snapshot, `evidence/claims.json`, is block 12273044 with the same counts; feed age and prices there are newer) (`evidence/claims.json`; earlier reads at blocks 12256128 and 12258287 gave 14 / 47 / 1, before our own TEAM activity). Feed age and prices move with the chain. Re-run `pnpm verify-claims` to refresh; the figures in the video and the README are re-read at recording time (PRD survivor PRD-3).
 
 | claim id | claim | value at block 12263517 | recompute command | status |
 |---|---|---|---|---|
@@ -18,12 +18,12 @@ Values below were recomputed at block 12263517 (`evidence/claims.json`; earlier 
 | `repays-total` | `RepayBorrow` events ever on qQUSDC | 50 | Blockscout `getLogs` on qQUSDC, `RepayBorrow` topic0 | VERIFIED as of block 12263517. 47 before our activity; the other 3 are TEAM-B repay, TEAM-A repay and the vault's rescue repay. Replaces the retracted "60". |
 | `repays-third-party` | `RepayBorrow` events where payer differs from borrower | 2 | same logs, payer not equal to borrower | VERIFIED as of block 12263517. Both are ours: our Phase 0 probe (tx 0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49, block 12254917) and the vault's own rescue repay for TEAM-A (tx 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a, block 12262350). No outsider has repaid for another borrower. |
 
-## Wording rules (ARCHITECTURE 20.2)
+## Wording rules
 
 - Say "16 borrowers ever, 5 holding live debt, 50 repayments ever and 2 third-party repays, as of block 12263517; 14 borrowers, 47 repays and 1 third-party repay before our own TEAM activity; both third-party repays are ours (the probe and the vault's rescue)". Never "13", never "60", never "0 of 60". Never present 16 / 50 / 2 as market growth or as users.
 - Never say "nobody has ever repaid someone else's loan": two exist and both are ours.
 - QIELend's other borrowers are market context, never Kinline users. TEAM wallets are never counted as users.
-- Vault checks (`vault-code`, `vault-params`) are skipped until `KIN_VAULT_ADDRESS` is set after the Phase 1 deploy.
+- Vault checks (`vault-code`, `vault-params`) run by default: `pnpm verify-claims` reads the vault address from `deployments/mainnet.json` (or `KIN_VAULT_ADDRESS` when set).
 
 ## Machine copy
 

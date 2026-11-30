@@ -8,7 +8,7 @@ Every headline claim below names the surface it lives on, the tier a tester actu
 
 | ID | Claim | Surface | Measured tier | Proof kind | Proof | Status |
 |---|---|---|---|---|---|---|
-| vault-deployed | KinVault is deployed and source-verified on QIE mainnet (1990). | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 (re-derive: cast receipt 0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
+| vault-deployed | KinVault is deployed on QIE mainnet (1990); the explorer lists its source as verified with a partial match, and scripts/wire/bytecode-match.sh re-derives the match outside the immutables. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 (re-derive: cast receipt 0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
 | rescue-fired | A caller with no relationship to the loan pressed Rescue and the vault repaid part of a QIELend loan (RepayBorrowBehalf code 0). Caller, borrower and backer are all TEAM wallets, so this is one test rescue, not a user. | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a (re-derive: cast receipt 0xb78138a7ac3e76f5aab992fd51ef1b9bed77a57b4aa1f9c0b6e0e3054563e86a status --rpc-url https://rpc5mainnet.qie.digital) | proven |
 | full-repay | The borrower repaid the loan in full after the rescue (TEAM wallet). | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a (re-derive: cast receipt 0xdcb5160db3d8c1e5b5388c8028cd781030e7208ea5d9f182416020218d04a85a status --rpc-url https://rpc5mainnet.qie.digital) | proven |
 | pledge-released | The unused pledge was released back to the backer after repay (TEAM wallets). | chain:qie-mainnet | n/a (non-route) | onchain_tx | https://mainnet.qie.digital/tx/0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4 (re-derive: cast receipt 0x250c4af53af8e4d9c75f06630f0bf01a3359f2843f62e83cfedd77e3ef697ad4 status --rpc-url https://rpc5mainnet.qie.digital) | proven |
@@ -18,7 +18,7 @@ Every headline claim below names the surface it lives on, the tier a tester actu
 
 ## Supporting claims (not headline)
 
-- feed-stale [T3]: The QIE/USD feed is stale at the snapshot block; the guard accepts it only because the pool corroborates it, so PriceDisagree has never fired.
+- feed-stale [VERIFIED]: The QIE/USD feed is stale at the snapshot block; the guard accepts it only because the pool corroborates it, so PriceDisagree has never fired.
 
 ## Explicitly NOT claimed
 

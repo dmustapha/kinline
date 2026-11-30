@@ -2,6 +2,8 @@
 
 One ADR per load-bearing choice, transcribed from INVARIANTS.md RESOLVED DECISIONS and from the part B design. Every ADR names the rejected alternative and why.
 
+Note for readers of the public repository: references to ARCHITECTURE and INVARIANTS sections point to the internal planning documents, which are not published. The public account of the same design is the README (How Kinline works, Core invariants), LIMITATIONS.md and SECURITY.md.
+
 ## ADR-001: One contract, no owner, no admin, no destination parameter
 - Context: The product's whole claim is that pledged money can only repay one loan, return to its backer, pay a bounded tip, or swap a QIE pledge.
 - Decision: KinVault is one deployed contract. Every parameter is an immutable set in the constructor; no setter, pause, upgrade path or function with an address-to-send-funds-to argument exists.

@@ -4,7 +4,7 @@ Everything below is on QIE mainnet (chain 1990) and can be re-read with a public
 
 ## Contract
 
-- KinVault: [0xedf560be4cd840f4cf1b31f980567e9ee9d67873](https://mainnet.qie.digital/address/0xedf560be4cd840f4cf1b31f980567e9ee9d67873), source verified on the explorer (`is_verified` true), deployed at block 12261151 in [0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4](https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4).
+- KinVault: [0xedf560be4cd840f4cf1b31f980567e9ee9d67873](https://mainnet.qie.digital/address/0xedf560be4cd840f4cf1b31f980567e9ee9d67873), source verified on the explorer as a partial match (`is_verified` true, `is_fully_verified` false; `bash scripts/wire/bytecode-match.sh` re-derives the match outside the immutables), deployed at block 12261151 in [0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4](https://mainnet.qie.digital/tx/0xc1b73418e090c5c3b64d3d38af1fcaf0ecf2504c6e42470840aa5e808ad269b4).
 - Deployer: 0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D (TEAM deployer).
 
 ## The real rescue
