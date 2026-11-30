@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#120f0c"/><g transform="translate(3 3)"><path d="M3 5h20" stroke="#f0a43b" stroke-width="2" stroke-linecap="round"/><path d="M13 5v9" stroke="#f0a43b" stroke-width="1.6"/><rect x="9" y="13" width="8" height="10" rx="4" fill="#f0a43b"/><path d="M2 21c3-2 5 2 8 0s5 2 8 0 5 2 6 0" stroke="#b8ab95" stroke-width="1.2" fill="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><title>Kinline</title><rect width="64" height="64" rx="14" fill="#120f0c"/><g transform="translate(7.7 7.7) scale(0.76)"><defs><path id="t" d="M0 -6.5 H19 a3 3 0 0 1 3 3 V3.5 a3 3 0 0 1 -3 3 H0 a6.5 6.5 0 0 1 0 -13 Z" transform="translate(29.5 37) rotate(45)"/>
+<mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><use href="#t" fill="#000" stroke="#000" stroke-width="3.6"/></mask>
+<mask id="eye" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><circle cx="29.5" cy="37" r="2.3" fill="#000"/></mask></defs>
+<g mask="url(#gap)"><path d="M29.5 37 L45.5 12" stroke="#f0a43b" stroke-width="4.4" stroke-linecap="round"/><rect x="15" y="11" width="8" height="42" rx="1.5" fill="#f2e9d9"/></g>
+<use href="#t" fill="#f0a43b" mask="url(#eye)"/>
+<circle cx="29.5" cy="37" r="3.4" fill="none" stroke="#f2e9d9" stroke-width="1.6" mask="url(#eye)"/></g></svg>

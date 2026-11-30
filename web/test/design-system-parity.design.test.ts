@@ -95,7 +95,7 @@ describe("the other mirrors", () => {
   it("the favicon is the logo, and both use exact token colours only", () => {
     const icon = read("web/app/icon.svg");
     expect(read("web/public/logo.svg")).toBe(icon);
-    const allowed = ["ground", "sodium", "dim"].map(hexOf);
+    const allowed = ["ground", "sodium", "dim", "text"].map(hexOf);
     const used = [...icon.matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0].toLowerCase());
     expect(used.length).toBeGreaterThan(0);
     for (const hex of used) expect(allowed).toContain(hex);
