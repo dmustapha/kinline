@@ -1,6 +1,7 @@
 // File: web/components/loan/LoanPage.tsx
-// /loan/[addr], the product: this loan on the harbour at its real height, the ActionPlate with the one true next action
-// for its chain state (loanState.ts), the backer seat in place at #back, the recorded frames and the Tape.
+// /loan/[addr], the product, in the Two Ends layout (concept-3-flow.html): the loan hanging on its cord at its real health,
+// the borrower's side with the one true next action for its chain state (loanState.ts), the Rescue press in the gutter,
+// the backer seat in place at #back on the right, then the facts, the recorded frames and the Tape.
 // Tx logic is the existing hooks (useTx, useRescueState); whether a press is possible comes only from the dry run.
 "use client";
 
@@ -12,8 +13,9 @@ import { KIN_VAULT } from "@/lib/config";
 import { publicClient } from "@/lib/chain";
 import { formatHealth, formatUsdc, shortAddress } from "@/lib/format";
 import { feedSentence, pledgeState, readCap, requireVault } from "@/lib/vault";
-import { teamLabel } from "@/lib/team";
-import { ActionPlate, BackSeat, Harbour, holdFor, ropeFor, type ActionPlateProps, type LoanFloat } from "@/components/harbour";
+import { labelFor, teamLabel } from "@/lib/team";
+import { holdFor, ropeFor, type ActionPlateProps, type LoanFloat } from "@/components/harbour";
+import { TwoEnds } from "@/components/TwoEnds";
 import { Wrap } from "@/components/Shell";
 import { Button, Notice, Skeleton } from "@/components/ui";
 import { TxStatus } from "@/components/TxStatus";
@@ -25,6 +27,7 @@ import { useWallet } from "@/components/WalletProvider";
 import { BackSeatForm } from "./BackSeatForm";
 import { LoanFacts, StampRow } from "./LoanFacts";
 import { RecordedFrames } from "./RecordedFrames";
+import { BackerHeld, BackerSeat, BorrowerSide, RescueGutter } from "./Sides";
 import { WhatsAppLink, useShareLink } from "./ShareAction";
 import { copyFor, cooldownLeft, healthValue, loanStateFor, rescueOffReason, targetOf, triggerOf, type LoanReading, type LoanStateKey } from "./loanState";
 
@@ -96,21 +99,33 @@ export function LoanPage({ borrower, tape }: { borrower: Address; tape: ReactNod
   const needsGas = account !== null && side.gas !== null && side.gas < GAS_FLOOR && key !== "no-loan";
   const feed = feedSentence(state.guard);
 
+  const pstate = pledgeState(pledge, reading.nowSeconds);
+  const backerEnd = pledge.amount > 0n ? { short: labelFor(pledge.backer) } : null;
   return (
     <>
-      <div className="ground-drive pb-6 pt-8">
+      <div className="ground-dip pb-16 pt-6">
         <Wrap>
-          <StampRow borrower={borrower} pstate={pledgeState(pledge, reading.nowSeconds)} block={side.block} />
-          <div className="mt-6 grid gap-7 lg:grid-cols-12 lg:items-stretch">
-            <div className="ground-harbour flex flex-col justify-center px-2 py-4 lg:col-span-7">
-              <Harbour mode="loan" loans={[float]} label={drawingLabel(borrower, float, key)} trigger={triggerOf(state.params)} target={targetOf(state.params)} />
-            </div>
-            <div className="flex lg:col-span-5">
-              <ActionPlate {...plate} checked={plate.rescue.state === "hidden" ? undefined : checked}>
-                <PlateFooter tx={tx} borrower={borrower} invite={plate.secondary?.label === share.label} needsGas={needsGas} wrongChain={wrongChain} hasAccount={account !== null} onCheck={() => void refresh()} actionable={Boolean(plate.primary?.onClick || plate.rescue.state === "lit")} />
-              </ActionPlate>
-            </div>
+          <StampRow borrower={borrower} pstate={pstate} block={side.block} />
+        </Wrap>
+        <div className="mt-2">
+          <TwoEnds hf={float.hf} borrower={{ short: labelFor(borrower) }} backer={backerEnd}
+            pledge={backerEnd ? formatUsdc(pledge.amount) : null} after={key === "armed" ? targetOf(state.params) : null}
+            afterLabel={key === "armed" ? `about ${targetOf(state.params).toFixed(2)} after one press` : undefined} label={drawingLabel(borrower, float, key)} />
+        </div>
+        <Wrap className="ends-three relative mt-2 gap-y-12">
+          <BorrowerSide plate={plate}>
+            <PlateFooter tx={tx} borrower={borrower} invite={plate.secondary?.label === share.label} needsGas={needsGas} wrongChain={wrongChain} hasAccount={account !== null} onCheck={() => void refresh()} actionable={Boolean(plate.primary?.onClick || plate.rescue.state === "lit")} />
+          </BorrowerSide>
+          <RescueGutter rescue={plate.rescue} checked={plate.rescue.state === "hidden" ? undefined : checked} />
+          <div className="lg:px-2">
+            {SEAT_STATES.includes(key) ? (
+              <BackerSeat>
+                <BackSeatForm borrower={borrower} pledge={pledge} cap={side.cap} minPledge={state.params?.minPledge ?? null} onConfirmed={(b) => void refresh(b)} />
+              </BackerSeat>
+            ) : <BackerHeld pledge={pledge} pstate={pstate} />}
           </div>
+        </Wrap>
+        <Wrap>
           <LoanFacts preview={preview} pledge={pledge} record={record} cap={side.cap} guard={state.guard} params={state.params} />
           <details className="mt-4 text-sm">
             <summary>How the health number is read</summary>
@@ -118,11 +133,6 @@ export function LoanPage({ borrower, tape }: { borrower: Address; tape: ReactNod
           </details>
         </Wrap>
       </div>
-      {SEAT_STATES.includes(key) ? (
-        <BackSeat>
-          <BackSeatForm borrower={borrower} pledge={pledge} cap={side.cap} minPledge={state.params?.minPledge ?? null} onConfirmed={(b) => void refresh(b)} />
-        </BackSeat>
-      ) : null}
       <Wrap>
         <RecordedFrames />
         <section aria-labelledby="record-title" className="mb-8 mt-24 grid gap-10 lg:grid-cols-12 lg:items-start">

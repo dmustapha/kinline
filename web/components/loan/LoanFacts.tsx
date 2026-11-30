@@ -13,7 +13,7 @@ import { PLEDGE_WORDS, recordWords } from "./loanState";
 export function StampRow({ borrower, pstate, block }: { borrower: string; pstate: PledgeState; block: number | null }) {
   const team = teamLabel(borrower);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
       <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm text-dim">
         <Link href="/loans" className="inline-flex min-h-11 items-center text-dim no-underline hover:text-text">Loans near the line</Link>
         <span aria-hidden="true" className="text-faint">/</span>
