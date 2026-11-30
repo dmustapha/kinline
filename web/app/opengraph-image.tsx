@@ -1,5 +1,5 @@
 // File: web/app/opengraph-image.tsx
-// The share image: the Tag K mark and the product sentence over the waterline rules and three floats at their real heights. Rendered at build time by next/og; no runtime request.
+// The share image: the Held Float mark and the product sentence over the waterline rules and three floats at their real heights. Rendered at build time by next/og; no runtime request.
 import { ImageResponse } from "next/og";
 import { SHARE_COLORS as C } from "@/lib/brand";
 
@@ -13,13 +13,10 @@ export default function OpengraphImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: C.ink, color: C.text }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 38, color: C.text }}>
           <svg width="64" height="64" viewBox="0 0 64 64">
-            <path d="M29.5 37 L45.5 12" stroke={C.amber} strokeWidth="4.4" strokeLinecap="round" fill="none" />
-            <rect x="15" y="11" width="8" height="42" rx="1.5" fill={C.text} />
-            <g transform="translate(29.5 37) rotate(45)">
-              <path d="M0 -6.5 H19 a3 3 0 0 1 3 3 V3.5 a3 3 0 0 1 -3 3 H0 a6.5 6.5 0 0 1 0 -13 Z" fill={C.amber} stroke={C.ink} strokeWidth="3.6" />
-              <path d="M0 -6.5 H19 a3 3 0 0 1 3 3 V3.5 a3 3 0 0 1 -3 3 H0 a6.5 6.5 0 0 1 0 -13 Z" fill={C.amber} />
-            </g>
-            <circle cx="29.5" cy="37" r="3.4" fill="none" stroke={C.text} strokeWidth="1.6" />
+            <path d="M32 5V20" stroke={C.amber} strokeWidth="3.4" strokeLinecap="round" />
+            <rect x="21" y="19" width="22" height="27" rx="11" fill={C.text} />
+            <rect x="20" y="30.6" width="24" height="3.8" fill={C.ink} />
+            <path d="M12 54H52" stroke={C.garnet} strokeWidth="3.8" strokeLinecap="round" />
           </svg>
           Kinline
         </div>
