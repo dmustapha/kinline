@@ -101,7 +101,7 @@ function serial<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
-interface DripInputs { balance: bigint; contract: boolean; state: DripState }
+interface DripInputs { balance: bigint; contract: boolean; state: DripState; sent: number }
 
 /** The chain reads and the ledger read, each failing closed with its own reason. */
 async function readInputs(deps: DripDeps, address: string): Promise<DripInputs | DripResponse> {
@@ -114,7 +114,18 @@ async function readInputs(deps: DripDeps, address: string): Promise<DripInputs |
   if (state.status === "rejected") return fail("LEDGER_UNAVAILABLE");
   if (balance.status === "rejected" || contract.status === "rejected" || nonces.status === "rejected") return fail("RPC_UNAVAILABLE");
   if (nonces.value.pending > nonces.value.latest) return fail("BUSY_TRY_AGAIN");
-  return { balance: balance.value, contract: contract.value, state: state.value };
+  return { balance: balance.value, contract: contract.value, state: state.value, sent: nonces.value.pending };
+}
+
+/**
+ * Chain-authoritative total cap (stress ST-DUST-1). The explorer ledger can lag behind the chain, and each server
+ * instance only remembers its own sends, so two instances inside the indexing lag could each see room under the
+ * total cap. Every transaction the dust wallet ever sent is counted by its nonce and each one is at most
+ * perAddressWei, so refusing once (nonce + 1) drips would pass the cap keeps the total under it whatever the ledger
+ * says; two instances that read the same nonce sign the same nonce, and only one of those can be mined.
+ */
+export function nonceCapReached(sentSoFar: number, config: DripConfig): boolean {
+  return BigInt(sentSoFar + 1) * config.perAddressWei > config.totalCapWei;
 }
 
 async function sendDrip(deps: DripDeps, address: string, amountWei: bigint): Promise<DripResponse> {
@@ -135,6 +146,7 @@ export async function handleDrip(deps: DripDeps, address: unknown): Promise<Drip
   return serial(async () => {
     const inputs = await readInputs(deps, address);
     if ("status" in inputs) return inputs;
+    if (nonceCapReached(inputs.sent, deps.config)) return fail("TOTAL_CAP_REACHED");
     const decision = decideDrip({ address, recipientBalanceWei: inputs.balance, recipientIsContract: inputs.contract, teamAddresses: deps.team, state: inputs.state, config: deps.config });
     if (!decision.ok) return fail(decision.reason);
     const dust = await deps.dustBalance().catch(() => null);

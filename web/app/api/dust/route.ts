@@ -20,6 +20,20 @@ const limiter = new RateLimiter(5, 60_000);
 /** Callers with no address header share one bucket, so it is kept stricter than the per-caller one. */
 const unknownLimiter = new RateLimiter(2, 60_000);
 const KEY_FORMAT = /^0x[0-9a-fA-F]{64}$/;
+/** A drip body is about 60 bytes. Anything far larger is refused before it is parsed (stress ST-DUST-2). */
+const MAX_BODY_BYTES = 2_048;
+
+async function readBody(req: Request): Promise<{ address?: unknown } | null> {
+  if (Number(req.headers.get("content-length") ?? "0") > MAX_BODY_BYTES) return null;
+  const text = await req.text().catch(() => "");
+  if (text.length > MAX_BODY_BYTES) return null;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return typeof parsed === "object" && parsed !== null ? (parsed as { address?: unknown }) : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Prepares and signs locally, remembers the send in the in-instance ledger under its hash, and only then broadcasts.
@@ -72,7 +86,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!bucket.allow(caller, Date.now())) {
     return NextResponse.json({ ok: false, reason: "RATE_LIMITED", message: "Too many requests. Wait a minute and try again." }, { status: 429 });
   }
-  const body = (await req.json().catch(() => null)) as { address?: unknown } | null;
+  const body = await readBody(req);
   const result = await handleDrip(buildDeps(key as `0x${string}`), body?.address);
   return NextResponse.json(result.body, { status: result.status });
 }
