@@ -1,13 +1,13 @@
 {
   "schema": "kinline.claims.v1",
   "chainId": 1990,
-  "block": "12266169",
-  "blockTimestamp": "1795986008",
+  "block": "12273044",
+  "blockTimestamp": "1796010869",
   "claims": [
     {
       "id": "feed-age",
       "label": "QIE/USD feed age",
-      "value": "120768",
+      "value": "145629",
       "unit": "seconds",
       "source": "rpc",
       "recompute": "cast call 0x3Bc617cF3A4Bb77003e4c556B87b13D556903D17 \"latestRoundData()(uint80,int256,uint256,uint256,uint80)\" --rpc-url https://rpc5mainnet.qie.digital"

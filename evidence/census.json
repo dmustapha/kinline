@@ -1,6 +1,6 @@
 {
   "schema": "kinline.census.v1",
-  "block": 12266301,
+  "block": 12273046,
   "deployed": true,
   "headline": "4 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 0 are external. On QIELend as a whole, 5 addresses hold a loan right now and 16 have ever borrowed (these are the market, not Kinline users).",
   "market": {
