@@ -48,6 +48,13 @@
       "role": "DUST-DRIP",
       "label": "TEAM DUST-DRIP",
       "fundingTx": null
+    },
+    {
+      "address": "0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726",
+      "role": "CALLER-COLD",
+      "label": "TEAM CALLER-COLD (cold-stranger drill)",
+      "fundingTx": "0xee61366307f1a5633906cb0cfebc407598a0ba17e92fb20a14c6a03bb6b67477",
+      "note": "Keypair generated 2026-11-30 with no history, funded with 0.02 QIE of gas by the deployer to prove a cold wallet can press Rescue on the live URL (livetest coldStranger). It holds no role in the vault, the loan or the pledge, and it is OURS: never count it as an external user."
     }
   ]
 }

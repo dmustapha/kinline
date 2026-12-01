@@ -134,3 +134,9 @@ DESIGN-V2/
 logo-v2/
 GAP-AUDIT.md
 RECORDING-BRIEF.md
+
+# demo recording workspace: large media, kept locally
+demo/
+
+# cold-stranger drill keypair: never committed
+.stranger.json

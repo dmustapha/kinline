@@ -188,5 +188,175 @@
     "qieOut": "0",
     "qusdcOut": "-0.17783",
     "note": "Re-arm step 4 of 4: borrow 0.17783 QUSDC. Borrow event 0x13ed6866, no Failure topic: the first QIELend borrow in this project that QIELend actually accepted. Guarded health 1.180, under the 1.25 rescue line. TEAM wallet, disclosed as a staged position."
+  },
+  {
+    "ts": "2026-11-30T20:40:00Z",
+    "label": "stranger-gas",
+    "tx": "0xee61366307f1a5633906cb0cfebc407598a0ba17e92fb20a14c6a03bb6b67477",
+    "from": "0xc4Bd90e6b3F7ba72579C708a5c2AA08b28ed034D",
+    "to": "0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726",
+    "qieOut": "0.02",
+    "qusdcOut": "0",
+    "note": "Funds a keypair made minutes earlier with no history, so the cold-stranger hero drill could run on the live URL. Gas only. The wallet is OURS and is listed in team-wallets.json as CALLER-COLD; it must never be counted as an external user."
+  },
+  {
+    "ts": "2026-11-30T20:49:00Z",
+    "label": "a-pledge-approve",
+    "tx": "0x19040344c13a2df95cc23728ac9eef04c768ebe2eaf98b9d4cfe36dc9342fad9",
+    "from": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+    "to": "0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "TEAM RELATIVE-QIE approves the vault for 0.05 QUSDC."
+  },
+  {
+    "ts": "2026-11-30T20:50:00Z",
+    "label": "a-pledge",
+    "tx": "0xc055a2c1d9d00313f8e3c8c59498ba0c657b9270e7b7148bfd363814fba0b9a8",
+    "from": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0.05",
+    "note": "TEAM RELATIVE-QIE pledges 0.05 QUSDC bound to TEAM BORROWER-NEAR-LINE."
+  },
+  {
+    "ts": "2026-11-30T20:51:00Z",
+    "label": "a-activate",
+    "tx": "0xe72f952705a0f2c0820f89e0014a5d2be2518a413e8fc522d1b00ad806d978e8",
+    "from": "0x6e0956A15994e964B558505820E433F3bda89363",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Activation reads QIELend borrowBalanceStored 0.17783 and arms the pledge."
+  },
+  {
+    "ts": "2026-11-30T20:53:02Z",
+    "label": "a-rescue-cold",
+    "tx": "0x74b6df651a01fdd100a133f2bed94a32e1b4625c42d3cd7bd4ac2cc8a209cbe9",
+    "from": "0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "-0.037936",
+    "note": "THE HEADLINE. The cold wallet pressed Rescue on the live site. RepayBorrow + Rescued, health 1.18 to 1.4999, tip 0.001897 QUSDC to the presser. Borrower and backer are TEAM; the presser is ours too and disclosed as such."
+  },
+  {
+    "ts": "2026-11-30T23:06:00Z",
+    "label": "mkt-approve",
+    "tx": "0xd3d473bea394c54d838df2bb7fc333ab837f9c0583a3c2f50f292e3fd3293af1",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "TEAM-A approves the vault for 0.05 QUSDC, this time to back a borrower who is not us."
+  },
+  {
+    "ts": "2026-11-30T23:07:00Z",
+    "label": "mkt-pledge",
+    "tx": "0x28a1b2906a1eeb9faf190eaab9c98686ba44e611854f2cc471f4d5d4139759fb",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0.05",
+    "note": "TEAM-A pledges 0.05 QUSDC bound to 0x8cda928514d6f03a2f3b6d0c592bd45c92218300, a REAL QIELend market borrower with no relationship to us. First time our money backs a third party."
+  },
+  {
+    "ts": "2026-11-30T23:08:00Z",
+    "label": "mkt-activate",
+    "tx": "0x4d7e12b0429b4db0b0ce9b897b6fde4eeff924c0f45ae0e6c27ea710b2c027bc",
+    "from": "0x6e0956A15994e964B558505820E433F3bda89363",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Activation reads the market borrower's debt 0.0597 QUSDC and arms the pledge."
+  },
+  {
+    "ts": "2026-11-30T23:09:00Z",
+    "label": "mkt-rescue",
+    "tx": "0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5",
+    "from": "0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "-0.014924",
+    "note": "A REAL third party's QIELend loan was repaid by our pledge. Health 1.125 to 1.50, debt 0.0597 to 0.044776, tip 0.000746 to the presser. The borrower is not a TEAM wallet and never asked for this; it is a real repayment of someone else's debt, not a user acquisition."
+  },
+  {
+    "ts": "2026-11-30T23:52:00Z",
+    "label": "rearm-approve",
+    "tx": "0x16a1367c726eac1c0378226ac4e464349e4b368321c02a170ee8d52de26b1c6e",
+    "from": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+    "to": "0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "TEAM RELATIVE-QIE approves the vault so the pledge can be topped up for a filmable full lift."
+  },
+  {
+    "ts": "2026-11-30T23:53:00Z",
+    "label": "rearm-pledge-topup",
+    "tx": "0x5ba18eaab1a5b4fef15677ec19b66d5a65557983abba4332c157a494c7e17a4b",
+    "from": "0x61bB0A6C8818362d9Fe52d5A4bf54e8aC1C20F09",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0.056",
+    "note": "Tops the TEAM-A pledge to 0.0662 QUSDC. The vault enforces its 0.05 minimum on a top-up too, so a smaller add reverted BelowMin first."
+  },
+  {
+    "ts": "2026-11-30T23:54:00Z",
+    "label": "rearm-borrow",
+    "tx": "0xaedb5b0972bd9e328f2196a84cd53ed26f8f32a803971a083a1902821908bc21",
+    "from": "0x85dc8944ED69055938B61a5b6478045Dffca47dF",
+    "to": "0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542",
+    "qieOut": "0",
+    "qusdcOut": "-0.0379",
+    "note": "TEAM-A borrows 0.0379 more QUSDC to put its own loan back under the 1.25 line so the live press could be filmed cleanly."
+  },
+  {
+    "ts": "2026-12-01T00:00:00Z",
+    "label": "film-rescue",
+    "tx": "0xeef4ec81684f366de102916c18f88f4e0dbd9a8a697c2d583eed5680a64e666d",
+    "from": "0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "-0.037913",
+    "note": "THE FILMED PRESS. The cold wallet pressed Rescue on the live site while the camera rolled. Receipt status 1, health 1.18 to 1.50, tip 0.001895 QUSDC to the presser. This is the press shown in video/out/demo.mp4."
+  },
+  {
+    "ts": "2026-12-01T07:40:46Z",
+    "label": "rearm2-topup-backer",
+    "tx": "0x4020e9b83d7d3568916b50f89c295d75fa05ff2f22b5962f59dad798c1a7ec70",
+    "from": "0x85dc8944ed69055938b61a5b6478045dffca47df",
+    "to": "0x3f43da82ec9a4f5285f10faf1f26eca7319e5da5",
+    "qieOut": "0",
+    "qusdcOut": "0.056",
+    "note": "TEAM-A sends 0.056 QUSDC to the TEAM backer so the pledge top-up clears the 0.05 minimum."
+  },
+  {
+    "ts": "2026-12-01T07:40:54Z",
+    "label": "rearm2-approve",
+    "tx": "0xddab7921b4a33566920afae95612227b6f3049c6734237a32fcbf074e714ea79",
+    "from": "0x61bb0a6c8818362d9fe52d5a4bf54e8ac1c20f09",
+    "to": "0x3f43da82ec9a4f5285f10faf1f26eca7319e5da5",
+    "qieOut": "0",
+    "qusdcOut": "0",
+    "note": "Backer approves KinVault for the top-up."
+  },
+  {
+    "ts": "2026-12-01T07:41:01Z",
+    "label": "rearm2-pledge",
+    "tx": "0x73f59a98d24e6c7fe9b17d7cdca7e535790b133b2990baa2f7d209a199486b2c",
+    "from": "0x61bb0a6c8818362d9fe52d5a4bf54e8ac1c20f09",
+    "to": "0xedf560be4cd840f4cf1b31f980567e9ee9d67873",
+    "qieOut": "0",
+    "qusdcOut": "0.056",
+    "note": "Backer tops up the TEAM-A pledge so a full lift is funded."
+  },
+  {
+    "ts": "2026-12-01T07:41:08Z",
+    "label": "rearm2-borrow",
+    "tx": "0x1e715adb35854107da2d2270aecaaf2f20d4c83fcd81421b828057565fdad181",
+    "from": "0x85dc8944ed69055938b61a5b6478045dffca47df",
+    "to": "0x3ecd3b3fa22cc251301ba78f4ba014f78b6fe542",
+    "qieOut": "0",
+    "qusdcOut": "-0.0379",
+    "note": "TEAM-A borrows 0.0379 QUSDC more: health 1.499 to 1.179, previewRescue allowed=true. Armed for a live press in demo week (Dami ruled: re-arm now). TEAM wallets only."
   }
 ]
