@@ -5,14 +5,14 @@ import type { ReactNode } from "react";
 import { Recompute } from "@/components/Recompute";
 import { Wrap } from "@/components/Shell";
 import { AddressLink, Notice } from "@/components/ui";
-import type { Census, Participant, Tier } from "@/lib/census-core";
+import { outsideUserLine, type Census, type Participant, type Tier } from "@/lib/census-core";
 import { labelFor } from "@/lib/team";
 import type { CensusRead } from "./data";
 
 const TIERS: { tier: Tier; title: string; note: string }[] = [
   { tier: "A", title: "Ours, labelled TEAM", note: "Tier A. Our own wallets, listed by name." },
   { tier: "B", title: "Funded by us", note: "Tier B. Not ours on paper, but our money started them within two hops. Never counted as outside users." },
-  { tier: "C", title: "Everyone else", note: "Tier C. The only tier that counts as outside users." },
+  { tier: "C", title: "Everyone else", note: "Tier C. Outside addresses. Only the ones that sent their own transaction count as outside users." },
 ];
 
 function Row({ label, value, hint, tone = "text-text" }: { label: string; value: ReactNode; hint?: ReactNode; tone?: string }) {
@@ -36,16 +36,16 @@ function Register({ census }: { census: Census }) {
     <div>
       <div role="note" className="sheet flex items-start gap-3 px-5 py-4 text-sm text-dim">
         <span className="tag-team mt-0.5 shrink-0">TEAM</span>
-        <span>{used === k.tierA && used > 0 ? `All ${used} addresses that have used Kinline are ours.` : `${k.tierA} of the ${used} addresses that have used Kinline are ours.`} The market counts below are all of QIELend, not Kinline users.</span>
+        <span>{used === k.tierA && used > 0 ? `All ${used} addresses in Kinline's records are ours.` : `${k.tierA} of the ${used} addresses in Kinline's records are ours.`} The market counts below are all of QIELend, not Kinline users.</span>
       </div>
       <div className="plate mt-4 px-7 py-6 sm:px-9">
         <p className="text-sm text-faint">Kinline</p>
-        <Row label="Addresses that used Kinline" value={used} />
+        <Row label="Addresses in Kinline's records" value={used} />
         <Row label="Ours, labelled TEAM" value={k.tierA} />
         <Row label="Funded by us" value={k.tierB} />
         <Row label="Everyone else" value={k.externalCount} tone="text-emerald"
-          hint={<><span>outside users, exactly as computed</span><span className="stamp mt-2 flex w-fit text-emerald">{`EXTERNAL_COUNT ${k.externalCount}`}</span></>} />
-        <p className="border-y border-emerald/40 py-3 text-sm italic text-faint">First outside user: not yet. Written here when it happens.</p>
+          hint={<><span>{`outside addresses, exactly as computed; ${k.externalActed ?? 0} acted, ${k.externalRescued ?? 0} only had a loan rescued`}</span><span className="stamp mt-2 flex w-fit text-emerald">{`EXTERNAL_COUNT ${k.externalCount}`}</span></>} />
+        <p className="border-y border-emerald/40 py-3 text-sm italic text-faint">{outsideUserLine(k)}</p>
         <p className="mt-6 text-sm text-faint">QIELend as a whole (the market, not Kinline users)</p>
         <Row label="Have ever borrowed" value={m.everBorrowed} />
         <Row label="Hold a loan right now" value={m.liveDebtNow} />

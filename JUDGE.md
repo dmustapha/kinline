@@ -27,7 +27,7 @@ Honesty first: the TEAM wallets (deployer, demo borrowers, backers, both callers
 
 ## All ten claims
 
-Update 2026-11-30 (block 12,292,043): `pnpm verify-claims` now prints 16 borrowers ever, 6 with live debt, 53 repays of which 5 are third-party (all 5 ours: the Phase 0 probe and the vault's 4 rescues, one of them on the real third-party loan above), 0 liquidations, and a feed age of 15,590 s (the feed updated at about 18:40 UTC on Nov 30). The census in row 6 now reads "5 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 are external", and that one is the rescued borrower, not a user. Rows 1, 2, 4 and 6 below keep the values we read at their `last-verified` block.
+Update 2026-11-30 (block 12,292,043): `pnpm verify-claims` now prints 16 borrowers ever, 6 with live debt, 53 repays of which 5 are third-party (all 5 ours: the Phase 0 probe and the vault's 4 rescues, one of them on the real third-party loan above), 0 liquidations, and a feed age of 15,590 s (the feed updated at about 18:40 UTC on Nov 30). The census in row 6 now reads "5 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 are external", and that one is the rescued borrower, not a user. Since Dec 1 the census words this as "5 addresses appear in Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 is outside. Outside addresses that acted: 0. Outside borrowers rescued: 1." Rows 1, 2, 4 and 6 below keep the values we read at their `last-verified` block.
 
 | # | Claim | Command | Expect | last-verified |
 |---|-------|---------|--------|---------------|

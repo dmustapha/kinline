@@ -41,7 +41,13 @@ export interface Census {
   deployed: boolean;
   headline: string;
   market: { everBorrowed: number; liveDebtNow: number; repaysTotal: number; thirdPartyRepays: number; liquidationsEver: number; liveBorrowers?: string[] };
-  kinline: { participants: Participant[]; pledgedBorrowers: string[]; tierA: number; tierB: number; externalCount: number; activePledges: number };
+  kinline: {
+    participants: Participant[]; pledgedBorrowers: string[]; tierA: number; tierB: number; externalCount: number; activePledges: number;
+    /** Outside addresses that sent a transaction of their own (a pledge, or a borrower's decline). Optional: older snapshots lack it. */
+    externalActed?: number;
+    /** Outside borrowers whose loan was rescued. A rescue needs nothing from the borrower, so these are not users. */
+    externalRescued?: number;
+  };
   team: TeamWallet[];
   external: string[];
   rescues: RescueRow[];
@@ -119,11 +125,25 @@ export function classify(address: string, team: readonly TeamWallet[], fundedByT
   return { address: a, tier: "C", label: null };
 }
 
-export function buildHeadline(c: { deployed: boolean; total: number; a: number; b: number; ext: number; live: number; ever: number }): string {
+const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
+
+export function buildHeadline(c: { deployed: boolean; total: number; a: number; b: number; ext: number; acted: number; rescued: number; live: number; ever: number }): string {
   const market = `On QIELend as a whole, ${c.live} addresses hold a loan right now and ${c.ever} have ever borrowed (these are the market, not Kinline users).`;
   if (!c.deployed) return `Kinline is not deployed on mainnet yet, so it has no users to count. ${market}`;
   if (c.total === 0) return `Kinline is deployed and nobody has used it yet. ${market}`;
-  return `${c.total} addresses have used Kinline so far: ${c.a} are our own team wallets, ${c.b} were funded by us, and ${c.ext} are external. ${market}`;
+  const counts = `${c.total} ${plural(c.total, "address appears", "addresses appear")} in Kinline so far: ${c.a} ${plural(c.a, "is our own team wallet", "are our own team wallets")}, ${c.b} ${plural(c.b, "was", "were")} funded by us, and ${c.ext} ${plural(c.ext, "is", "are")} outside.`;
+  const outside = c.ext === 0 ? "" : ` Outside addresses that acted: ${c.acted}. Outside borrowers rescued: ${c.rescued}.`;
+  return `${counts}${outside} ${market}`;
+}
+
+/** The "first outside user" line. Only an outside address that acted counts as a user; a backed or rescued borrower did nothing. */
+export function outsideUserLine(k: Census["kinline"]): string {
+  const acted = k.externalActed ?? 0;
+  if (acted > 0) return `${acted} outside ${plural(acted, "address has", "addresses have")} acted in Kinline, listed on the evidence page.`;
+  if (k.externalCount === 0) return "First outside user: not yet. Written here when it happens.";
+  const rescued = k.externalRescued ?? 0;
+  const rescuedNote = rescued > 0 ? ` (${rescued} rescued)` : "";
+  return `First outside user: not yet. ${k.externalCount} outside ${plural(k.externalCount, "borrower was", "borrowers were")} backed without acting${rescuedNote}, so not counted as a user.`;
 }
 
 export function computeCensus(input: CensusInput): Census {
@@ -136,6 +156,10 @@ export function computeCensus(input: CensusInput): Census {
   const external = participants.filter((p) => p.tier === "C").map((p) => p.address);
   const tierA = participants.filter((p) => p.tier === "A").length;
   const tierB = participants.filter((p) => p.tier === "B").length;
+  const actors = new Set(distinct([...input.pledges.map((p) => p.backer), ...input.releases.filter((r) => r.why === "declined").map((r) => r.borrower)]));
+  const rescuedSet = new Set(distinct(input.rescues.map((r) => r.borrower)));
+  const externalActed = external.filter((a) => actors.has(a)).length;
+  const externalRescued = external.filter((a) => rescuedSet.has(a) && !actors.has(a)).length;
   const state = ["MARKET_COUNTS_ARE_NOT_KINLINE_USERS"];
   if (tierA > 0) state.push("TEAM_LABELLED");
   if (tierB > 0) state.push("FUNDED_BY_TEAM");
@@ -144,9 +168,9 @@ export function computeCensus(input: CensusInput): Census {
     schema: "kinline.census.v1",
     block: input.block,
     deployed: input.deployed,
-    headline: buildHeadline({ deployed: input.deployed, total: participants.length, a: tierA, b: tierB, ext: external.length, live: live.length, ever: ever.length }),
+    headline: buildHeadline({ deployed: input.deployed, total: participants.length, a: tierA, b: tierB, ext: external.length, acted: externalActed, rescued: externalRescued, live: live.length, ever: ever.length }),
     market: { everBorrowed: ever.length, liveDebtNow: live.length, repaysTotal: input.repays.length, thirdPartyRepays: thirdParty, liquidationsEver: input.liquidations, liveBorrowers: live },
-    kinline: { participants, pledgedBorrowers: distinct(input.pledges.map((p) => p.borrower)), tierA, tierB, externalCount: external.length, activePledges: input.activePledges },
+    kinline: { participants, pledgedBorrowers: distinct(input.pledges.map((p) => p.borrower)), tierA, tierB, externalCount: external.length, activePledges: input.activePledges, externalActed, externalRescued },
     team: [...input.team],
     external,
     rescues: input.rescues,
@@ -158,6 +182,7 @@ export function computeCensus(input: CensusInput): Census {
       "team-wallets.json for TEAM labels",
       "funding hops: the first 50 normal transactions of each address from Blockscout txlist, two hops deep; funding through internal transactions is not seen, nor funding through token transfers (such as QUSDC) or after an address's first 50 transactions, and a failed lookup fails the whole census instead of counting anyone as external",
       "participants are pledge borrowers, pledge backers and rescued borrowers; the address that called rescue is not counted as a participant",
+      "an outside address counts as having acted only if it sent its own transaction to the vault (a pledge, or a borrower's decline); a borrower who was backed or rescued needs to do nothing, so it is counted as outside but not as a user",
     ],
   };
 }

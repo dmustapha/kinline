@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { TEAM_BANNER, Wrap } from "@/components/Shell";
 import { TeamTag } from "@/components/ui";
-import type { Census } from "@/lib/census-core";
+import { outsideUserLine, type Census } from "@/lib/census-core";
 import { shortAddress } from "@/lib/format";
 import { teamLabel } from "@/lib/team";
 
@@ -30,13 +30,13 @@ function Register({ census }: { census: Census }) {
   return (
     <div className="plate rounded-xl px-6 py-7 sm:px-8">
       <h3 className="text-sm font-semibold text-dim">Kinline</h3>
-      <Row label="Addresses that used Kinline" value={k.participants.length} />
+      <Row label="Addresses in Kinline's records" value={k.participants.length} />
       <Row label="Ours, labelled TEAM" value={k.tierA} />
       <Row label="Funded by us" value={k.tierB} />
-      <Row label="Everyone else" hint="outside users, exactly as computed" value={k.externalCount} tone={zero ? "text-emerald" : "text-text"}>
+      <Row label="Everyone else" hint={`outside addresses, exactly as computed; ${k.externalActed ?? 0} acted, ${k.externalRescued ?? 0} only had a loan rescued`} value={k.externalCount} tone={zero ? "text-emerald" : "text-text"}>
         <span data-testid="external-count" className="stamp mt-1.5 inline-block font-mono text-emerald">EXTERNAL_COUNT {k.externalCount}</span>
       </Row>
-      <p className="pb-1 pt-4 text-sm italic text-faint">{zero ? "First outside user: not yet. Written here when it happens." : `${k.externalCount} outside ${k.externalCount === 1 ? "address has" : "addresses have"} used Kinline, listed on the evidence page.`}</p>
+      <p className="pb-1 pt-4 text-sm italic text-faint">{outsideUserLine(k)}</p>
       <h3 className="mt-6 text-sm font-semibold text-dim">QIELend as a whole</h3>
       <Row label="Have ever borrowed" value={m.everBorrowed} />
       <Row label="Hold a loan right now" value={m.liveDebtNow} />

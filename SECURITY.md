@@ -54,7 +54,7 @@ cd contracts && forge inspect KinVault methodIdentifiers
 pnpm test:contracts
 
 # the named invariant tests
-cd contracts && forge test --fork-url https://rpc5mainnet.qie.digital --match-test 'test_T7|test_T_A2|test_T_A3'
+cd contracts && forge test --fork-url https://rpc5mainnet.qie.digital --fork-block-number 12271465 --match-test 'test_T7|test_T_A2|test_T_A3'
 
 # every headline number, recomputed from chain state into evidence/claims.json
 pnpm verify-claims

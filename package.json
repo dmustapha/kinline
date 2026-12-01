@@ -12,7 +12,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p scripts/keeper/tsconfig.json && pnpm --filter @kinline/web typecheck",
     "test:ts": "tsx --test scripts/keeper/decide.test.ts scripts/keeper/keeper.stub.test.ts scripts/dust/drip-core.test.ts scripts/dust/debug-p6-drip-core.test.ts scripts/debug-p6-seed-demo.test.ts scripts/keeper/debug-p6-keeper-state.test.ts scripts/keeper/debug-p6-keeper-stub.test.ts scripts/keeper/wire-w2-rpc.test.ts scripts/vault-address.test.ts scripts/keeper/stress-keeper.test.ts",
-    "test:contracts": "cd contracts && ([ -d lib/forge-std ] || forge install foundry-rs/forge-std@v1.17.0 --no-git --shallow) && forge test --fork-url https://rpc5mainnet.qie.digital --no-match-contract KinVaultInvariantTest",
+    "test:contracts": "cd contracts && ([ -d lib/forge-std ] || forge install foundry-rs/forge-std@v1.17.0 --no-git --shallow) && forge test --fork-url https://rpc5mainnet.qie.digital --fork-block-number 12271465 --no-match-contract KinVaultInvariantTest",
     "keeper": "pnpm --filter @kinline/keeper start",
     "keeper:once": "pnpm --filter @kinline/keeper once",
     "verify-claims": "tsx scripts/verify-claims.ts",

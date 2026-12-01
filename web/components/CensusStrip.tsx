@@ -15,7 +15,7 @@ const STAMP_WORDS: Record<string, string> = {
 /** A recorded state as a stamp: plain words first, the machine code under it for anyone recomputing. */
 function StateStamp({ code }: { code: string }) {
   const external = code.startsWith("EXTERNAL");
-  const words = STAMP_WORDS[code] ?? (external ? `External users: ${code.replace(/\D+/g, "") || "0"}` : code);
+  const words = STAMP_WORDS[code] ?? (external ? `Outside addresses: ${code.replace(/\D+/g, "") || "0"}` : code);
   return (
     <span className={`stamp max-w-full flex-col items-start gap-0 py-1 ${external ? "text-amber" : "text-dim"}`}>
       <span>{words}</span>
@@ -33,8 +33,8 @@ export function CensusStrip({ census, stale, variant = "full" }: { census: Censu
       <div className="mt-6 grid gap-x-10 sm:grid-cols-12">
         <div className="min-w-0 sm:col-span-12">
           <p className="text-xs text-faint">Kinline</p>
-          <Stat label="Kinline addresses" value={k.participants.length} hint="used the vault" />
-          <Stat label="External" value={k.externalCount} hint={k.externalCount === 0 ? "none yet, shown as computed" : "not ours"} />
+          <Stat label="Kinline addresses" value={k.participants.length} hint="in the vault's records" />
+          <Stat label="External" value={k.externalCount} hint={k.externalCount === 0 ? "none yet, shown as computed" : `not ours; ${k.externalActed ?? 0} acted, ${k.externalRescued ?? 0} only rescued`} />
           <p className="mt-5 text-xs text-faint">The market (all of QIELend, not Kinline users)</p>
           <Stat label="Live loans (market)" value={census.market.liveDebtNow} hint="all of QIELend" />
           <Stat label="Borrowed ever (market)" value={census.market.everBorrowed} hint="all of QIELend" />
@@ -49,7 +49,7 @@ export function CensusStrip({ census, stale, variant = "full" }: { census: Censu
         <div className="mt-4 flex items-baseline gap-3 border-y border-emerald/40 py-3">
           <span className="text-base text-text">First outside user</span>
           <span aria-hidden="true" className="leader" />
-          <span className="text-sm italic text-faint">not yet, written here when it happens</span>
+          <span className="text-sm italic text-faint">{(k.externalActed ?? 0) > 0 ? "listed on the evidence page" : "not yet, written here when it happens"}</span>
         </div>
       ) : null}
       {stale ? <div className="mt-5"><Notice tone="warn">The explorer did not answer, so this is the last good snapshot at block {census.block}.</Notice></div> : null}

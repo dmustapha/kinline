@@ -16,7 +16,7 @@ export const metadata = { title: "Census - Kinline" };
 const TIERS: { tier: Tier; title: string; note: string }[] = [
   { tier: "A", title: "Tier A: TEAM wallets", note: "Ours, listed and labelled." },
   { tier: "B", title: "Tier B: funded by TEAM within two hops", note: "Not ours on paper, but our money started them. Never counted as external." },
-  { tier: "C", title: "Tier C: external", note: "Everyone else who used Kinline. This is the only tier that counts as outside users." },
+  { tier: "C", title: "Tier C: external", note: "Everyone else in Kinline's records. Only the ones that sent their own transaction count as outside users; a backed or rescued borrower did nothing." },
 ];
 
 function TierList({ participants }: { participants: Participant[] }) {
@@ -45,12 +45,12 @@ export default async function CensusPage() {
   try { result = await getCensus(); } catch { result = null; }
   return (
     <div className="mx-auto max-w-read space-y-8">
-      <PageHead title="Census" lede="Every number here is computed from chain logs, never typed in. Tier A wallets are ours and labelled. Tier B wallets were funded by us within two hops. Tier C is everyone else who used Kinline. Zero stays zero." />
+      <PageHead title="Census" lede="Every number here is computed from chain logs, never typed in. Tier A wallets are ours and labelled. Tier B wallets were funded by us within two hops. Tier C is everyone else in Kinline's records; only those that acted are outside users. Zero stays zero." />
       {result ? <CensusStrip census={result.census} stale={result.stale} /> : <Notice tone="bad" title="The explorer did not answer">No earlier snapshot exists yet. Try again shortly, or recompute from the command below.</Notice>}
       <Card><Recompute origin={origin} /></Card>
       {result ? (
         <Card>
-          <SheetTitle aside={<>Counted at block {result.census.block}. Addresses, not people.</>}>Who used Kinline, by tier</SheetTitle>
+          <SheetTitle aside={<>Counted at block {result.census.block}. Addresses, not people.</>}>Who appears in Kinline, by tier</SheetTitle>
           <TierList participants={result.census.kinline.participants} />
         </Card>
       ) : null}

@@ -1,7 +1,7 @@
 # Limitations
 
 ## In scope (built for this submission)
-- KinVault, one contract with five layers: price guard, pledge in QUSDC or QIE, activation against QIELend's own debt, narrow rescue executor, standing record as events. 68 mainnet-fork contract tests in the standing gate `forge test --fork-url ... --no-match-contract KinVaultInvariantTest` (42 build, 5 debug witnesses in `contracts/test/DebugP2.t.sol`, 21 adversarial stress classes in `contracts/test/StressFork.t.sol`), all passing, plus a long invariant run kept outside the gate.
+- KinVault, one contract with five layers: price guard, pledge in QUSDC or QIE, activation against QIELend's own debt, narrow rescue executor, standing record as events. 68 mainnet-fork contract tests in the standing gate `forge test --fork-url ... --fork-block-number 12271465 --no-match-contract KinVaultInvariantTest` (pinned, so a fresh clone gets the same 68) (42 build, 5 debug witnesses in `contracts/test/DebugP2.t.sol`, 21 adversarial stress classes in `contracts/test/StressFork.t.sol`), all passing, plus a long invariant run kept outside the gate.
 - A web app on chain 1990: guided borrow with an advisory cap, pledge, rescue with a dry run before every press, public rescue pages, census with TEAM tiers and a one-curl recompute, proof page with recompute commands, status-truth panel, and a presenter guided demo.
 - A keeper that presses activate, rescue and release only, with a free-VM unit and a free scheduled-job fallback.
 - A capped gas drip (0.03 QIE per address, 0.30 QIE total) from a disclosed TEAM wallet.

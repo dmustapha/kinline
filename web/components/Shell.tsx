@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { ConnectButton } from "./WalletProvider";
 import { KinlineMark } from "./Mark";
 import { REPO_URL } from "@/lib/config";
+import { routePath } from "@/lib/route-path";
 
 /** The disclosure on every route. It must describe the stats under it (F-24). */
 export const TEAM_BANNER = "TEAM wallets are listed and labelled. Counts are addresses, not people. Live-debt and ever-borrowed counts are labelled as such.";
@@ -102,7 +103,7 @@ function Footer() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const path = usePathname() ?? "/";
+  const path = routePath(usePathname());
   const bleed = path === "/" || BLEED.some((b) => matches(path, b));
   return (
     <div className="flex min-h-screen flex-col">

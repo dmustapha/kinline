@@ -34,7 +34,8 @@ describe("landing v2 copy", () => {
     const src = read("components/landing/RegisterBand.tsx");
     expect(src).toContain("Demand today is zero.");
     expect(src).toContain("EXTERNAL_COUNT {k.externalCount}");
-    expect(src).toContain("First outside user: not yet. Written here when it happens.");
+    expect(src).toContain("{outsideUserLine(k)}");
+    expect(read("lib/census-core.ts")).toContain("First outside user: not yet. Written here when it happens.");
     expect(src.indexOf("{TEAM_BANNER}")).toBeLessThan(src.indexOf("<Register census"));
   });
   it("keeps the families note and its 'Proposal, not built' label", () => {

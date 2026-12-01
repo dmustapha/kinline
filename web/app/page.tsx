@@ -94,7 +94,7 @@ export default async function Landing() {
             <TwoEnds hf={money.hfBefore} after={money.hfAfter} pledge={money.pledge}
               borrower={end(ends.borrower)} backer={ends.backer ? end(ends.backer) : null}
               label={`Two people hold one cord. The borrower's loan hung at health ${money.hfBefore.toFixed(2)}, under the ${TRIGGER_HF} line, with the backer's ${money.pledge} pledge tied on. After one press it rose to ${money.hfAfter.toFixed(2)}.`}
-              caption={`The one real rescue, drawn from the chain at block ${money.block.toLocaleString("en-US")}. Both ends are our own TEAM wallets.`} />
+              caption={`The first rescue, drawn from the chain at block ${money.block.toLocaleString("en-US")}. Both ends are our own TEAM wallets.`} />
           ) : null}
         </div>
         <Wrap className="relative">

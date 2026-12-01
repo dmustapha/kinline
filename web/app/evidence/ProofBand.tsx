@@ -1,5 +1,5 @@
 // File: web/app/evidence/ProofBand.tsx
-// #proof: the one real rescue as the money rope, its loan's tape (live logs plus the two recorded refusals), and every
+// #proof: the first rescue as the money rope, its loan's tape (live logs plus the two recorded refusals), and every
 // mainnet transaction in order, grouped into the four acts of the test, each opening on the explorer.
 import { MoneyRope, Tape } from "@/components/harbour";
 import { Wrap } from "@/components/Shell";
@@ -104,7 +104,7 @@ export function ProofBand({ money, tape }: { money: RescueMoney | null; tape: Re
       <Wrap className="relative py-24 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <h2 id="proof-h" className="max-w-md text-3xl font-semibold tracking-tight text-text">The one real rescue, and every transaction around it.</h2>
+            <h2 id="proof-h" className="max-w-md text-3xl font-semibold tracking-tight text-text">The first rescue, and every transaction around it.</h2>
             <p className="mt-5 max-w-prose text-base text-dim">A backer put aside {money?.pledge ?? "a pledge"} dollars for one loan. A wallet in the stranger&apos;s role pressed Rescue; the vault repaid part of the loan through QIELend, paid the presser a tip, and the rest went home when the loan was repaid.</p>
             <p className="mt-4 max-w-prose text-base text-dim">The borrower, the backer and the presser were <strong className="font-medium text-text">all our own wallets, labelled TEAM</strong>. It proves the call works against real QIELend. It does not show anyone outside using it.</p>
           </div>

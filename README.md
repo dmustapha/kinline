@@ -94,9 +94,9 @@ cast call 0xedf560be4cd840f4cf1b31f980567e9ee9d67873 'tipBps()(uint256)' --rpc-u
 curl -s https://mainnet.qie.digital/api/v2/transactions/0xeb8028a0951c7ed55035c0d4198bef3662f95c7b9b956b332e4cd45a3cc9f2d5 | jq -r '[.status,.method,.from.hash]|join(" ")'
 # -> ok rescue 0x1C4Be73B603f5060e5Aa0c1e84Accc11D427c726
 
-# 4. The census recomputes live and counts TEAM wallets as TEAM. Its one "external" address is the rescued third-party borrower, who took no action.
+# 4. The census recomputes live and counts TEAM wallets as TEAM. Its one outside address is the rescued third-party borrower, who took no action.
 curl -s https://kinline-eta.vercel.app/api/census.json | jq '{headline, external}'
-# -> {"headline": "5 addresses have used Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 are external. ...", "external": ["0x8cda928514d6f03a2f3b6d0c592bd45c92218300"]}
+# -> {"headline": "5 addresses appear in Kinline so far: 4 are our own team wallets, 0 were funded by us, and 1 is outside. Outside addresses that acted: 0. Outside borrowers rescued: 1. ...", "external": ["0x8cda928514d6f03a2f3b6d0c592bd45c92218300"]}
 
 # 5. Re-derive every headline number from chain logs (16 borrowers ever, 53 repays, 5 third-party, all 5 ours, 0 liquidations, at block 12,292,043).
 git clone https://github.com/dmustapha/kinline && cd kinline && pnpm install && pnpm verify-claims
@@ -119,7 +119,7 @@ git clone https://github.com/dmustapha/kinline && cd kinline && pnpm install && 
 | First third-party `repayBorrowBehalf` on QIELend (our probe, before the vault existed) | `0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49` | [tx](https://mainnet.qie.digital/tx/0x80a5c88728850eca7c029d09e414d8b8e49251bbaa4e205590b5b3a1db3cdd49) |
 | Second press refused | no transaction: a read-only call 6 blocks after the rescue reverts `Cooldown()` (`0xb0782df7`), recorded in [`evidence/proof-txs.json`](evidence/proof-txs.json) | |
 
-The 29 transactions recorded through Nov 29, in order, are on the [proof page](https://kinline-eta.vercel.app/proof) and in [`submission/proof.md`](submission/proof.md). The Nov 30 re-arm, pledges and rescues are in [`evidence/spend-ledger.json`](evidence/spend-ledger.json) and on the explorer; the vault has emitted 4 `Rescued` and 2 `Released` events in all.
+The 29 transactions recorded through Nov 29, in order, are on the [proof page](https://kinline-eta.vercel.app/proof) and in [`submission/proof.md`](submission/proof.md). The Nov 30 re-arm (wrap, approve, mint, borrow) is in [`evidence/spend-ledger.json`](evidence/spend-ledger.json); the Nov 30 pledges and rescues, including the fourth rescue `0xeef4ec81`, have no ledger row and are cited by hash in the table above, each with its explorer link; the vault has emitted 4 `Rescued` and 2 `Released` events in all.
 
 Source verification: the explorer lists KinVault as verified with a partial match (`is_verified` true, `is_fully_verified` false). Two re-submissions did not change the badge, and Sourcify has no chain 1990. To check the source is the deployed code yourself, `bash scripts/wire/bytecode-match.sh` compiles the committed standard-json input with solc 0.8.24 and prints `MATCH-OUTSIDE-IMMUTABLES`.
 
@@ -211,7 +211,7 @@ Today nobody pays: the vault takes no fee, and the 5 percent tip goes to whoever
 
 The longer list of known limits, each with its reason, is in [`LIMITATIONS.md`](LIMITATIONS.md). The ones a judge should know first:
 
-- Every backer and presser so far is a TEAM wallet, and demand is zero. The only non-TEAM address on chain is the borrower our pledge rescued, which the live census lists as "external" although it took no action.
+- Every backer and presser so far is a TEAM wallet, and demand is zero. The only non-TEAM address on chain is the borrower our pledge rescued, which the live census lists as its one outside address, with 0 outside addresses that acted and 1 outside borrower rescued.
 - In a fast crash while the QIE/USD feed is more than a day old (it was for most of the build), a pool move of more than 5 percent makes `rescue` revert `FeedStaleUncorroborated` until the feed updates or the pool comes back. The guard refuses to act on a price nothing corroborates, so a rescue can be delayed exactly when prices move most.
 - A borrower can press Rescue on their own loan and collect the 5 percent tip (at most about 0.024 QUSDC on a pledge at the 0.50 starting cap, 0.26 at the 5.50 ceiling).
 - Anyone can take a borrower's single pledge slot with a minimum pledge, and the standing record behind the cap can be raised by one wallet looping pledge and release, so treat the cap history as a display, not as trust.
@@ -258,7 +258,7 @@ bash scripts/verify.sh            # -> VERIFY-OK (offline tiers; live tier not r
 ```bash
 pnpm verify-claims                # re-derives evidence/claims.json from chain logs
 pnpm test:web:live                # read-only live integration tests
-pnpm test:contracts               # forge fork tests against the deployed vault (Foundry needed)
+pnpm test:contracts               # forge fork tests against the deployed vault, pinned at block 12271465 (Foundry needed)
 bash scripts/clean-room.sh        # fresh clone, secret scan, offline gate, regenerate the claims and diff them
 ```
 
@@ -279,13 +279,13 @@ With no environment set, the app reads the committed `deployments/mainnet.json`,
 
 | Suite | Command | What it asserts |
 |---|---|---|
-| Contract, mainnet fork (68) | `pnpm test:contracts` | The deployed bytecode at its real address: pledge, activate, rescue, release and refund paths; QIELend codes 12, 13 and 9 revert; the ABI has no destination-taking function; 21 adversarial classes (pool dump and pump around a rescue, stale-feed boundary, slot squatting, reentrancy through the real router, record gaming), each with a loss bound |
-| Keeper and drip core (60 pass, 1 skipped) | `pnpm test:ts` | The keeper presses only the three allowed actions, never sends unarmed, survives a corrupt or future state file, a reorg, a stuck nonce and a lost lock; the drip cap holds at exactly 0.30 QIE |
-| Web unit (353 pass, 11 skipped) | `pnpm test:web` | Health maths, the dry-run gate, the byte-for-byte builder check, the census tiers, the drip route under abuse, the status-truth decoder, copy rules (no em dashes in shipped text), design tokens |
+| Contract, mainnet fork (68 pass, pinned at block 12,271,465) | `pnpm test:contracts` | The deployed bytecode at its real address, on a fork pinned to one block so a fresh clone gets the same 68 whatever the chain does next: pledge, activate, rescue, release and refund paths; QIELend codes 12, 13 and 9 revert; the ABI has no destination-taking function; 21 adversarial classes (pool dump and pump around a rescue, stale-feed boundary, slot squatting, reentrancy through the real router, record gaming), each with a loss bound |
+| Keeper and drip core (61 pass, 1 skipped) | `pnpm test:ts` | The keeper presses only the three allowed actions, never sends unarmed, survives a corrupt or future state file, a reorg, a stuck nonce and a lost lock; the drip cap holds at exactly 0.30 QIE |
+| Web unit (433 pass, 12 skipped from a fresh clone) | `pnpm test:web` | Health maths, the dry-run gate, the byte-for-byte builder check, the census tiers, the drip route under abuse, the status-truth decoder, copy rules (no em dashes in shipped text), design tokens |
 | Live, read-only (12) | `pnpm test:web:live` | The same code against QIE mainnet; excluded from the default gate on purpose |
 | Browser, Playwright (26 pass, 1 skipped) | `pnpm e2e` | The journeys with an injected wallet that refuses writes, five viewports, slow network and RPC failover |
 
-The skipped tests are the live tier, which only runs under `RUN_LIVE=1`.
+Eleven of the skipped web tests are the live tier, which only runs under `RUN_LIVE=1`; the twelfth checks a local design mirror (`DESIGN-V2/tokens.json`) that is not in the repo.
 
 ## Project structure
 

@@ -77,7 +77,8 @@ contract PriceGuardHarnessImpl {
     }
 }
 
-/// Run: forge test --fork-url https://rpc5mainnet.qie.digital   (fork-local only, no broadcast)
+/// Run: forge test --fork-url https://rpc5mainnet.qie.digital --fork-block-number 12271465   (fork-local only, no broadcast;
+/// pinned so the result does not move with live chain state; `pnpm test:contracts` passes the same pin)
 contract KinVaultForkTest is Test {
     address constant QUSDC = 0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5;
     address constant QQUSDC = 0x3EcD3b3fa22Cc251301BA78F4Ba014f78B6FE542;

@@ -1,6 +1,6 @@
 // File: web/app/evidence/page.tsx
-// The evidence room: one page a skeptic can re-derive every claim from. Five anchored bands, each its own ground:
-// #census (ledger), #proof (deck), #status-truth (ripple), #recompute (lamp), #limits (drive). /census, /proof and
+// The evidence room: one page a skeptic can re-derive every claim from. Six anchored bands, each its own ground:
+// #third-party (deck), #census (ledger), #proof (deck), #status-truth (ripple), #recompute (lamp), #limits (drive). /census, /proof and
 // /status-truth redirect here (next.config.ts).
 import { headers } from "next/headers";
 import { AddChainCard } from "@/components/AddChainCard";
@@ -10,6 +10,7 @@ import { CensusBand } from "./CensusBand";
 import { LimitsBand } from "./LimitsBand";
 import { ProofBand } from "./ProofBand";
 import { RecomputeBand } from "./RecomputeBand";
+import { ThirdPartyBand } from "./ThirdPartyBand";
 import { TruthBand } from "./TruthBand";
 import { readCensus, rescueMoney, rescueTape } from "./data";
 
@@ -17,8 +18,9 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Evidence - Kinline" };
 
 const INDEX: { id: string; title: string; line: string }[] = [
-  { id: "census", title: "The count", line: "Who has used Kinline, ours first and named." },
-  { id: "proof", title: "The one real rescue", line: "Where the pledge went, and every transaction." },
+  { id: "third-party", title: "A loan not ours", line: "A real QIELend loan rescued, health 1.125 to 1.50." },
+  { id: "census", title: "The count", line: "Who appears in Kinline, ours first and named." },
+  { id: "proof", title: "The first rescue", line: "Where the pledge went, and every transaction." },
   { id: "status-truth", title: "What disagrees", line: "A success receipt that lent nothing." },
   { id: "recompute", title: "Recompute it", line: "One command per number." },
   { id: "limits", title: "The limits", line: "What this is not, stated plainly." },
@@ -59,6 +61,7 @@ export default async function EvidencePage({ searchParams }: { searchParams: Pro
   return (
     <>
       <Head />
+      <ThirdPartyBand />
       <CensusBand read={read} origin={origin} />
       <ProofBand money={money} tape={tape} />
       <TruthBand initialTx={tx && /^0x[0-9a-fA-F]{64}$/.test(tx) ? tx : ""} />
